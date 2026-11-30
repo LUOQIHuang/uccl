@@ -1,0 +1,20 @@
+{
+  "controls_stable": true,
+  "paired_max": {
+    "node": "paired_max",
+    "full_gap_us": 698.9937888251407,
+    "half_gap_us": 140.31638039482914,
+    "reduced_gap_us": 558.6774084303115,
+    "full_pre_gap_us": 724.6790991889102,
+    "full_post_gap_us": 673.308478461372,
+    "local_gap_us": 689.8061964246954,
+    "locally_reduced_gap_us": 9.187592400445283,
+    "local_minus_half_gap_us": 549.4898160298662
+  },
+  "note": "Both interventions reduce output workload at 204 by a similar token count. The local intervention preserves remote routing in both directions. It also changes local GPU packing and local forwarding. The difference is workload sensitivity, not a measured device-stage duration.",
+  "remote_tokens_removed": 2030,
+  "local_tokens_removed": 2035,
+  "max_control_drift_us": 38.91192542182034,
+  "max_cv_pct": 1.5916796378855609,
+  "reverse_signal_reproduced": true
+}
