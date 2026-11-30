@@ -60,6 +60,11 @@ case "$STUDY" in
             rdma_pre rdma_short_pre rdma_half rdma_short_half rdma_short_post rdma_post)
         profile=(--reference-profile legacy)
         ;;
+    write)
+        JOB=${JOB:-normal_duplex_write_01}; PORT=${PORT:-34500}
+        cases=(urma_r1 urma_r2 urma_r3 rdma_r1 rdma_r2 rdma_r3)
+        profile=(--reference-profile legacy)
+        ;;
     stream|waits)
         if [ "$STUDY" = waits ]; then
             PORT=${PORT:-34340}; JOB=${JOB:-normal_same_kernel_waits_02}; variant=waits_v2
@@ -70,13 +75,13 @@ case "$STUDY" in
         VERBS_BUILD=${VERBS_BUILD:-"$URMA_DIAG_HOME/metax_dev/normal_${variant}_build/verbs_v1"}
         URMA_BUILD=${URMA_BUILD:-"$URMA_DIAG_HOME/metax_dev/normal_${variant}_build/urma_v1"}
         ;;
-    *) echo 'study must be gap, receive, reverse, relief, payload, stream or waits' >&2; exit 2;;
+    *) echo 'study must be gap, receive, reverse, relief, payload, write, stream or waits' >&2; exit 2;;
 esac
 [[ ( "$RANK" == 0 || "$RANK" == 1 ) && "$JOB" =~ ^[a-zA-Z0-9_-]+$ ]] || exit 2
 [[ "$ACTION" == check || "$ACTION" == run || ( "$ACTION" == setup && ( "$STUDY" == stream || "$STUDY" == waits ) ) ]] || exit 2
 case "$PART" in
     all) ;;
-    urma|rdma) [[ "$STUDY" == relief ]] || exit 2;;
+    urma|rdma) [[ "$STUDY" == relief || "$STUDY" == write ]] || exit 2;;
     smoke) [[ "$STUDY" == relief && "$ACTION" == run ]] || exit 2;;
     *) echo 'part must be all, urma, rdma or smoke' >&2; exit 2;;
 esac
@@ -137,12 +142,17 @@ fi
 run_one() {
     local action=$1 name=$2 backend=$3 plan=$4 port=$5 cadence=${6:-paced} rc=0 collected=0
     local console="$ROOT/$name/console/node$RANK" entry build
+    local driver_action=$action warmups=5 samples=10
     local build_record=() launch=(bash)
     mkdir -p -- "$console"
     if [ "$action" = check ]; then console=$(mktemp -d "$console/check.XXXXXX"); fi
-    local args=(--action "$action" --job "$name" --node-rank "$RANK" --master-addr "$MASTER"
+    if [ "$STUDY" = write ]; then
+        warmups=20; samples=50
+        if [ "$action" = run ]; then driver_action=micro; fi
+    fi
+    local args=(--action "$driver_action" --job "$name" --node-rank "$RANK" --master-addr "$MASTER"
         --port "$port" --ifname "$IFACE" --output "$ROOT" --expected-kernel "$KERNEL"
-        --mode normal --normal-tokens 4096 --warmups 5 --samples 10 --case-timeout 600 "${profile[@]}")
+        --mode normal --normal-tokens 4096 --warmups "$warmups" --samples "$samples" --case-timeout 600 "${profile[@]}")
     if [ "$backend" = verbs ]; then
         entry="$SOURCE/verbs_baseline/run.sh"; build=$VERBS_BUILD
         args+=(--variant current --hca "$HCA" --gid-index "$GID")
@@ -163,6 +173,11 @@ run_one() {
         fi
     fi
     if [ "$action" != check ]; then build_record=(--trace-build "$build"); fi
+    if [ "$STUDY" = write ]; then
+        args+=(--micro-suite write-isolation --micro-threads 4)
+        if [ "$action" = run ]; then args+=(--micro-repeat "${name##*_r}"); fi
+        if [ "$backend" = verbs ]; then args+=(--gpu-pci "${URMA_DIAG_GPU_PCI:-0000:21:00.0}"); fi
+    fi
     if [[ ( "$STUDY" == stream || "$STUDY" == waits ) && "$action" == run && "$RANK" == 0 && "$name" == *_probe ]]; then
         if [ "$STUDY" = waits ]; then launch=(env NORMAL_RECEIVER_WAITS=1 bash)
         else launch=(env NORMAL_STREAM_TIMING=1 bash); fi
@@ -194,7 +209,10 @@ if [ "$ACTION" = setup ]; then
 fi
 if [ "$PART" != urma ]; then run_one check check_verbs verbs default "$PORT"; fi
 if [ "$STUDY" = gap ]; then run_one check check_urma_all_on urma all-on "$PORT"; fi
-if [ "$PART" != rdma ]; then run_one check check_urma_tail_off urma peer-tail-off "$PORT"; fi
+if [ "$PART" != rdma ]; then
+    if [ "$STUDY" = write ]; then run_one check check_urma urma peer-off "$PORT"
+    else run_one check check_urma_tail_off urma peer-tail-off "$PORT"; fi
+fi
 if [ "$ACTION" != run ]; then
     echo "SAME_KERNEL_${STUDY^^}_${ACTION^^}_PASSED rank=$RANK job=$JOB part=$PART"
     exit 0
@@ -206,6 +224,7 @@ if [ "$STUDY" != gap ]; then
         if [[ "$PART" != all && "$name" != "${PART}_"* ]]; then continue; fi
         backend=verbs; plan=default; cadence=paced
         if [[ "$name" == urma_* ]]; then backend=urma; plan=peer-tail-off; fi
+        if [[ "$STUDY" == write && "$backend" == urma ]]; then plan=peer-off; fi
         if [[ "$STUDY" == receive && "$name" == *_probe ]]; then cadence=on; fi
         run_one run "$name" "$backend" "$plan" "$((PORT + 2*i))" "$cadence"
     done

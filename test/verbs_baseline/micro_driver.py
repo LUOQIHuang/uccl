@@ -10,7 +10,8 @@ from split_support import affinity
 
 def run(args,preflight,environment,snapshot):
     root=args.output/args.job/f'node{args.node_rank}';root.mkdir(parents=True,exist_ok=False)
-    notify=args.micro_suite=='notify'
+    isolation=args.micro_suite=='write-isolation'
+    notify=args.micro_suite in ('notify','write-isolation')
     error=None;meta=dict(job=args.job,suite='verbs_notify_micro' if notify else 'verbs_write_micro',threads=args.micro_threads,kernel=os.uname().release,
         repeat=getattr(args,'micro_repeat',1),warmups=args.warmups,samples=args.samples,hca=args.hca,gid_index=args.gid_index,diagnostics=common.diagnostics())
     try:
@@ -20,16 +21,18 @@ def run(args,preflight,environment,snapshot):
             from notify_support import matched_geometries
             matched_geometries(args.micro_plan)
             meta['matched_plan_sha']=common.sha(args.micro_plan)
-        else:select_geometries(args.micro_layout)
+        elif not isolation:select_geometries(args.micro_layout)
         placement=affinity(args)
         meta.update(identity=identity,torch=runtime['torch'],libraries=runtime['selected_library_hashes'])
         for name,data in [('module_manifest.json',manifest),('runtime.json',runtime),('affinity.json',placement)]:
             (root/name).write_text(json.dumps(data,indent=2))
         common.legacy.snapshot_host(root,args.hca)
     except Exception as exc:error=str(exc)
+    if isolation:meta.update(isolation=True,ifname=args.ifname)
+    shared=common.legacy.shared_fingerprint(meta) if isolation else meta
     (root/'setup.json').write_text(json.dumps(dict(fingerprint=meta,error=error),indent=2))
     if error:print('VERBS_MICRO_SETUP_ERROR '+error,flush=True)
-    common.legacy.pair(args,dict(stage='micro_setup',meta=common.digest(meta),rc=int(bool(error))))
+    common.legacy.pair(args,dict(stage='micro_setup',meta=common.digest(shared),rc=int(bool(error))))
     case=root/'micro';case.mkdir();rc=0
     try:common.legacy.idle_check(case,args.hca,args)
     except Exception as exc:rc=1;(case/'preflight_error.txt').write_text(str(exc))
@@ -42,6 +45,12 @@ def run(args,preflight,environment,snapshot):
         (case/'matched_plan.json').write_bytes(args.micro_plan.read_bytes())
     (case/'request.json').write_text(json.dumps(request,indent=2))
     if args.micro_layout:(case/'layout_input.jsonl').write_bytes(args.micro_layout.read_bytes())
+    if isolation:
+        from normal_notify_support import write_isolation_points
+        request['peer_fingerprint']=shared
+        expected=len(write_isolation_points(args.micro_repeat))
+    else:
+        expected=8 if notify else 6
     env=environment(args);env['VM_CASE']=str(case)
     for key,name in [('TMPDIR','tmpdir'),('XDG_CACHE_HOME','cache')]:
         (case/name).mkdir();env[key]=str(case/name)
@@ -52,7 +61,7 @@ def run(args,preflight,environment,snapshot):
         except subprocess.TimeoutExpired:common.legacy.terminate(process);rc=124
         except KeyboardInterrupt:common.legacy.terminate(process);raise
     text=(case/'bench.log').read_text(errors='replace')
-    checks=dict(done='VERBS_MICRO_ALL_PASSED' in text,points=text.count('VERBS_MICRO_POINT ')==(8 if notify else 6),
+    checks=dict(done='VERBS_MICRO_ALL_PASSED' in text,points=text.count('VERBS_MICRO_POINT ')==expected,
         raw=(case/'micro_samples.jsonl').is_file(),no_errors='Traceback' not in text and 'ERROR' not in text,
         boundary=(case/'measurement_boundary.json').is_file())
     if rc==0 and not all(checks.values()):rc=90

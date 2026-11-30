@@ -9,7 +9,7 @@ import support
 from micro_support import Peer,select_geometries
 from phase_support import distribution
 from split_support import roles
-from normal_notify_support import points
+from normal_notify_support import WRITE_GEOMETRIES, points, write_isolation_points
 
 faulthandler.enable()
 case=Path(os.environ['MICRO_CASE']);request=json.loads((case/'request.json').read_text())
@@ -28,15 +28,23 @@ def append(name,row):
 
 
 try:
-    peer.agree('fingerprint',request['fingerprint'])
-    geometries=select_geometries(request['layout']) if rank==0 else None
-    remote=peer.exchange('plan',geometries)
-    if rank==1:geometries=remote
-    plan=points(geometries,request['fingerprint']['repeat'])
+    peer.agree('fingerprint',request.get('peer_fingerprint',request['fingerprint']))
+    repeat=request['fingerprint']['repeat']
+    if request['fingerprint'].get('suite')=='write-isolation':
+        geometries=WRITE_GEOMETRIES
+        plan=write_isolation_points(repeat)
+        source='fixed cached Normal BF16 full-chunk WRITE sizes'
+        peer.agree('plan',plan)
+    else:
+        geometries=select_geometries(request['layout']) if rank==0 else None
+        remote=peer.exchange('plan',geometries)
+        if rank==1:geometries=remote
+        plan=points(geometries,repeat)
+        source='node0 actual Normal WRITE capture; not full trace replay'
     remote_placement=peer.exchange('placement',placement)
     (case/'affinity_pair.json').write_text(json.dumps({str(rank):placement,str(1-rank):remote_placement},indent=2))
     (case/'plan.json').write_text(json.dumps(dict(geometries=geometries,points=plan,
-        geometry_source='node0 actual Normal WRITE capture; not full trace replay'),indent=2))
+        geometry_source=source),indent=2))
     session=ep.UrmaMicroSession(0,request['threads'],max(g['bytes'] for g in geometries))
     (case/'urma_path.json').write_text(session.metadata())
     descriptors=[bytes(b).hex() for b in session.descriptors(request['threads'])]

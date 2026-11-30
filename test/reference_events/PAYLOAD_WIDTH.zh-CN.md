@@ -1,5 +1,7 @@
 # Normal BF16 Dispatch 的 WRITE 载荷对照
 
+**本轮已完成。** 7168 组稳定缩差 533 μs。3584 组观测缩差 139 μs，CV 8.58%、前后漂移 178 μs，均超过下方门槛。仅看节点 202 时，两个宽度的缩差量分别为 533 μs 和 74 μs。下一轮直接验证纯 WRITE 能否复现差距，并对比加入 FADD 后的变化。 [本轮结果](results/normal_payload_width_01/summary/payload_interaction.csv) · [下一轮微测](DUPLEX_WRITE.zh-CN.md)
+
 等量减负结果把问题收窄到了跨机路径。只减少 202→204 的 2030 个远端 token，BF16 的 URMA−RDMA 差距缩小 **558.68 μs**。减少 204 的 2035 个本地 token 时，只缩小 **9.19 μs**。同批原始 FP8 样本里，减远端缩差约 **53.72 μs**。FP8 还改变了数据格式与 GPU 处理，所以本轮固定 BF16，再检验每批 WRITE 字节量。 [BF16 对照](results/normal_matched_relief_01/summary/comparison.csv) · [原始 BF16/FP8 样本](results/normal_matched_relief_01)
 
 固定每端 4096 tokens、top-k 8、256 experts、SM24、chunk 32、NVL chunk 4、原模块和 URMA 仅 204 tail-off。两个宽度用相同的路由及随机数序列。全量和减远端两种路由分别跨宽度逐行核对。保持每批的 token 数与路由，控住按 token 计的批次尺度。

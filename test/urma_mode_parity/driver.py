@@ -103,7 +103,7 @@ def parser():
     p.add_argument('--dispatch-delay-us',type=int,choices=(0,200),default=0)
     p.add_argument('--micro-layout',type=Path)
     p.add_argument('--micro-threads',type=int,choices=(1,4),default=4)
-    p.add_argument('--micro-suite',choices=('legacy','split','notify'),default='legacy')
+    p.add_argument('--micro-suite',choices=('legacy','split','notify','write-isolation'),default='legacy')
     p.add_argument('--micro-cpus',default='auto',help='split suite: four distinct CPU IDs, or auto on GPU NUMA node')
     p.add_argument('--probe-transports',type=int,choices=(1,4),default=4)
     p.add_argument('--probe-channels',type=int,choices=(1,8),default=8)
@@ -151,11 +151,12 @@ def parser():
     p.add_argument('--urma-device-plan',choices=('same','202c1-204c0'),default='same')
     p.add_argument('--ubctl-selector',default='0,1,1')
     args=p.parse_args()
+    isolation=args.micro_suite=='write-isolation'
     if args.reference_gpu_only and (args.backend!='urma' or args.mode!='normal' or not args.dispatch_focus or not args.api_only or args.reference_events not in ('batch','paced','on') or args.reference_profile!='boundaries' or args.normal_submit_schedule!='lane-mixed' or args.normal_window_plan!='default' or args.normal_retire_plan!='ordered' or args.normal_completion!='all' or args.normal_submit_witness or args.action not in ('check','run') or (args.normal_tokens,args.warmups,args.samples)!=(4096,5,10)):
         p.error('GPU-only reference requires fixed 4096 Normal Dispatch boundaries batch/paced/on check/run, 5/10 samples and default submission/window/retirement/completion')
     if args.urma_device_plan!='same':
         expected='udmac1d1e2' if args.node_rank==0 else 'udmac0d1e2'
-        if args.backend!='urma' or args.mode!='normal' or args.action not in ('check','run') or args.urma_device!=expected:
+        if args.backend!='urma' or args.mode!='normal' or (args.action not in ('check','run') and not (isolation and args.action=='micro')) or args.urma_device!=expected:
             p.error('202c1-204c0 requires URMA Normal check/run with node0=udmac1d1e2 and node1=udmac0d1e2')
     if not re.fullmatch(r'[a-zA-Z0-9_-]+',args.job): p.error('invalid job')
     if args.action=='run' and not args.master_addr: p.error('--master-addr is required to run')
@@ -178,7 +179,12 @@ def parser():
         p.error('both32 requires fixed 4096/7168/256/8 5/10 URMA Normal inactive batch boundaries check/run with peer-tail-off and ordered retirement')
     if args.normal_window_plan=='peer4' and (args.backend!='urma' or args.mode!='normal' or not args.dispatch_focus or args.reference_events not in ('paced','on') or args.normal_submit_schedule!='lane-mixed' or args.action not in ('check','run')):
         p.error('peer4 requires Normal Dispatch focus paced/on check/run with default submission schedule')
-    if args.normal_fadd_fence_plan!='default' and (args.backend!='urma' or args.mode!='normal' or not args.dispatch_focus or args.reference_events not in ('batch','paced','on') or (args.normal_submit_schedule!='lane-mixed' and not batch_submit) or args.normal_window_plan not in ('default','both32') or args.normal_completion!='all' or args.action not in ('check','run')):
+    if isolation and (args.backend!='urma' or args.mode!='normal' or args.action not in ('check','micro')
+                      or not args.dispatch_focus or args.reference_events!='paced' or args.reference_profile!='legacy'
+                      or args.normal_fadd_fence_plan!='peer-off' or args.urma_device_plan!='202c1-204c0'
+                      or (args.micro_threads,args.warmups,args.samples)!=(4,20,50)):
+        p.error('write isolation requires same-kernel paced URMA build, peer-off and fixed 4/20/50 micro settings')
+    if args.normal_fadd_fence_plan!='default' and (args.backend!='urma' or args.mode!='normal' or not args.dispatch_focus or args.reference_events not in ('batch','paced','on') or (args.normal_submit_schedule!='lane-mixed' and not batch_submit) or args.normal_window_plan not in ('default','both32') or args.normal_completion!='all' or (args.action not in ('check','run') and not isolation)):
         p.error('FADD fence experiment requires URMA Normal Dispatch focus batch/paced/on check/run with default window/submission/completion')
     if args.normal_retire_plan!='ordered' and (args.backend!='urma' or args.mode!='normal' or not args.dispatch_focus or args.reference_events!='paced' or args.reference_profile!='legacy' or args.normal_window_plan!='default' or args.normal_submit_schedule!='lane-mixed' or args.normal_completion!='all' or args.normal_fadd_fence_plan not in ('default','all-on') or args.action not in ('check','run')):
         p.error('peer-ready requires URMA Normal inactive paced default window/order/fence/completion check/run')
@@ -193,7 +199,7 @@ def parser():
     if args.reference_events:
         if args.gpu_stages or args.gpu_stage_build or args.gpu_stage_roles_only or args.dispatch_compiled_off:p.error('reference events exclude old GPU tracing')
         if (args.reference_events=='build')!=(args.action=='build'):p.error('reference-events build is for build only; off/on require check/run')
-        if args.action!='build' and (args.action not in ('check','run') or not args.dispatch_focus):p.error('reference events require Normal Dispatch focus check/run')
+        if args.action!='build' and ((args.action not in ('check','run') and not isolation) or not args.dispatch_focus):p.error('reference events require Normal Dispatch focus check/run')
     if args.reference_profile=='boundaries' and (args.reference_events not in ('build','batch','paced','on') or args.normal_window_plan not in ('default','both32') or (args.normal_submit_schedule!='lane-mixed' and not batch_submit)):
         p.error('boundary profile requires reference build/batch/paced/on and default window/submission')
     if args.reference_profile=='order' and (args.backend!='urma' or args.mode!='normal' or args.reference_events not in ('build','paced','on') or args.normal_submit_schedule not in ('lane-mixed','tail-interleaved')):
@@ -206,7 +212,7 @@ def parser():
     if args.gpu_stages and not args.dispatch_focus and (not args.timeline or not args.capture_layout):p.error('--gpu-stages requires --timeline --capture-layout')
     if args.micro_suite=='notify' and args.micro_threads!=4:p.error('notification micro requires four threads')
     if args.dispatch_delay_us and not args.dispatch_trial:p.error('--dispatch-delay-us requires --dispatch-trial')
-    if args.action=='micro' and (args.backend!='urma' or args.mode!='normal' or args.normal_completion!='all' or not args.master_addr or not args.micro_layout):
+    if args.action=='micro' and (args.backend!='urma' or args.mode!='normal' or args.normal_completion!='all' or not args.master_addr or not (isolation or args.micro_layout)):
         p.error('micro requires URMA Normal all, master address and --micro-layout')
     if args.micro_cpus!='auto' and not re.fullmatch(r'\d+,\d+,\d+,\d+',args.micro_cpus):p.error('--micro-cpus requires four comma-separated CPU IDs')
     if args.action=='probe' and (args.backend!='urma' or args.mode=='both' or args.probe_bytes<1):
@@ -279,7 +285,7 @@ def preflight(args):
     if args.capture_layout and not metadata.get('layout_diagnostics'):raise RuntimeError('LAYOUT_DIAGNOSTICS_REQUIRES_REBUILD')
     if args.dispatch_trial and not metadata.get('dispatch_trial'):raise RuntimeError('DISPATCH_TRIAL_REQUIRES_REBUILD')
     if args.action=='micro' and not metadata.get('micro_diagnostics'):raise RuntimeError('MICRO_DIAGNOSTICS_REQUIRES_REBUILD')
-    if (getattr(args,'notification_check',False) or getattr(args,'timeline',False) or args.micro_suite=='notify') and metadata.get('notify_version')!=1:raise RuntimeError('URMA_NOTIFICATION_SUITE_REQUIRES_REBUILD')
+    if (getattr(args,'notification_check',False) or getattr(args,'timeline',False) or args.micro_suite in ('notify','write-isolation')) and metadata.get('notify_version')!=1:raise RuntimeError('URMA_NOTIFICATION_SUITE_REQUIRES_REBUILD')
     if args.micro_suite=='split' and metadata.get('micro_version')!=2:raise RuntimeError('MICRO_SPLIT_REQUIRES_REBUILD_V2')
     if getattr(args,'gpu_stages',False) and metadata.get('gpu_stage_version')!=2:raise RuntimeError('GPU_STAGE_REQUIRES_REBUILD')
     if getattr(args,'dispatch_focus',False) and metadata.get('dispatch_trace_version')!=1:raise RuntimeError('DISPATCH_FOCUS_REQUIRES_REBUILD')

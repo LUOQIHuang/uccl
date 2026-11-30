@@ -8,6 +8,7 @@ import time
 import common
 from micro_support import Peer,select_geometries
 from notify_support import points,matched_geometries
+from normal_notify_support import WRITE_GEOMETRIES, write_isolation_points
 faulthandler.enable()
 case=Path(os.environ['VM_CASE']);r=json.loads((case/'request.json').read_text());rank=r['rank']
 ep,runtime=common.load_extension(Path(r['module']))
@@ -16,13 +17,19 @@ os.sched_setaffinity(0,{r['placement']['controller']});peer=Peer(rank,r['master_
 def append(name,row):
     with (case/name).open('a') as f:f.write(json.dumps(row)+'\n')
 try:
-    peer.agree('fingerprint',r['fingerprint'])
-    if r.get('matched_plan') and common.sha(Path(r['matched_plan']))!=r['fingerprint']['matched_plan_sha']:raise RuntimeError('matched plan SHA changed')
-    local_geometry=matched_geometries(Path(r['matched_plan'])) if r.get('matched_plan') else select_geometries(r['layout'])
-    g=local_geometry if rank==0 else None;other=peer.exchange('geometry',g)
-    if rank==1:g=other
-    if r.get('matched_plan') and g!=local_geometry:raise RuntimeError('matched geometry differs between peers')
-    plan=points(g,r['fingerprint']['repeat'])
+    peer.agree('fingerprint',r.get('peer_fingerprint',r['fingerprint']))
+    repeat=r['fingerprint']['repeat']
+    if r.get('suite')=='write-isolation':
+        g=WRITE_GEOMETRIES
+        plan=write_isolation_points(repeat)
+        peer.agree('plan',plan)
+    else:
+        if r.get('matched_plan') and common.sha(Path(r['matched_plan']))!=r['fingerprint']['matched_plan_sha']:raise RuntimeError('matched plan SHA changed')
+        local_geometry=matched_geometries(Path(r['matched_plan'])) if r.get('matched_plan') else select_geometries(r['layout'])
+        g=local_geometry if rank==0 else None;other=peer.exchange('geometry',g)
+        if rank==1:g=other
+        if r.get('matched_plan') and g!=local_geometry:raise RuntimeError('matched geometry differs between peers')
+        plan=points(g,repeat)
     (case/'plan.json').write_text(json.dumps(dict(geometries=g,points=plan),indent=2))
     placement=peer.exchange('placement',r['placement'])
     (case/'affinity_pair.json').write_text(json.dumps({str(rank):r['placement'],str(1-rank):placement},indent=2))

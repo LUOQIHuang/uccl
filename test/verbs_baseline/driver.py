@@ -26,7 +26,7 @@ def parser():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--action', choices=('check', 'run', 'collect', 'build','micro'), default='check')
     p.add_argument('--micro-repeat',type=int,choices=(1,2,3),default=1)
-    p.add_argument('--micro-suite',choices=('write','notify'),default='write')
+    p.add_argument('--micro-suite',choices=('write','notify','write-isolation'),default='write')
     p.add_argument('--timeline',action='store_true')
     p.add_argument('--stage-suite',action='store_true')
     p.add_argument('--gpu-stages',action='store_true')
@@ -84,7 +84,12 @@ def parser():
     args.backend = 'verbs'
     if getattr(args,'gid_index',None) is not None and not 0<=getattr(args,'gid_index',None)<256:p.error('invalid GID index')
     if getattr(args,'cpu_diagnostics',False) and (args.variant not in ('current','archived') or args.mode!='normal' or not args.no_profile):p.error('CPU diagnostics requires current/archived Normal --no-profile')
-    if args.action=='micro' and (args.variant not in ('current','archived') or args.mode!='normal' or getattr(args,'gid_index',None) is None or not (args.micro_layout or args.micro_plan)):p.error('micro requires current/archived Normal, --gid-index and layout/plan')
+    isolation=args.micro_suite=='write-isolation'
+    if isolation and (args.variant!='current' or args.mode!='normal' or args.action not in ('check','micro')
+                      or not args.dispatch_focus or args.reference_events!='paced' or args.reference_profile!='legacy'
+                      or (args.micro_threads,args.warmups,args.samples)!=(4,20,50)):
+        p.error('write isolation requires same-kernel paced verbs build and fixed 4/20/50 micro settings')
+    if args.action=='micro' and (args.variant not in ('current','archived') or args.mode!='normal' or getattr(args,'gid_index',None) is None or not (isolation or args.micro_layout or args.micro_plan)):p.error('micro requires current/archived Normal, --gid-index and layout/plan')
     if args.micro_plan and args.micro_suite!='notify':p.error('--micro-plan is for notification micro only')
     if args.cpu_light and (not args.cpu_diagnostics or args.timeline):p.error('--cpu-light requires CPU diagnostics without timeline')
     if args.timeline and not args.cpu_diagnostics:p.error('--timeline requires --cpu-diagnostics')
@@ -97,7 +102,7 @@ def parser():
     if args.reference_events:
         if args.gpu_stages or args.gpu_stage_build or args.gpu_stage_roles_only or args.dispatch_compiled_off:p.error('reference events exclude old GPU tracing')
         if (args.reference_events=='build')!=(args.action=='build'):p.error('reference-events build is for build only; off/on require check/run')
-        if args.action!='build' and (args.action not in ('check','run') or not args.dispatch_focus):p.error('reference events require Normal Dispatch focus check/run')
+        if args.action!='build' and ((args.action not in ('check','run') and not isolation) or not args.dispatch_focus):p.error('reference events require Normal Dispatch focus check/run')
     if args.reference_profile=='boundaries' and (args.reference_events not in ('build','batch','paced','on') or args.normal_window_plan!='default'):p.error('boundary profile requires reference build/batch/paced/on with default window')
     if args.dispatch_compiled_off and (not args.dispatch_focus or args.gpu_stages or args.gpu_stage_build or args.action not in ('check','run')):p.error('compiled-off requires Dispatch focus check/run without GPU capture/build switches')
     if args.gpu_stage_roles_only and not ((args.action=='build' and args.gpu_stage_build) or args.dispatch_compiled_off):p.error('roles-only currently requires trace build or compiled-off; active capture is gated on the disabled-cost result')
@@ -206,7 +211,7 @@ def preflight(args):
     if getattr(args,'reference_profile','legacy')=='boundaries' and (info.get('reference_boundary_version')!=1 or info.get('reference_profile')!='boundaries'):raise RuntimeError('REFERENCE_BOUNDARY_PROFILE_REQUIRES_REBUILD')
     expected_window=4 if getattr(args,'normal_window_plan','default')=='peer4' and args.node_rank==1 else 8
     if (getattr(args,'normal_window_plan','default')!='default' or info.get('normal_max_inflight') is not None) and info.get('normal_max_inflight')!=expected_window:raise RuntimeError('NORMAL_WINDOW_RUNTIME_MISMATCH_OR_REBUILD_REQUIRED')
-    if (getattr(args,'notify_check',False) or getattr(args,'timeline',False) or getattr(args,'micro_suite','write')=='notify') and info.get('verbs_notify_version')!=1:raise RuntimeError('NOTIFICATION_SUITE_REQUIRES_REBUILD')
+    if (getattr(args,'notify_check',False) or getattr(args,'timeline',False) or getattr(args,'micro_suite','write') in ('notify','write-isolation')) and info.get('verbs_notify_version')!=1:raise RuntimeError('NOTIFICATION_SUITE_REQUIRES_REBUILD')
     if getattr(args,'campaign_check',False) and (info.get('verbs_diag_version')!=1 or not info.get('verbs_micro')):raise RuntimeError('CAMPAIGN_REQUIRES_REBUILD')
     if getattr(args,'cpu_diagnostics',False) and info.get('verbs_diag_version')!=1:raise RuntimeError('VERBS_DIAGNOSTICS_REQUIRES_REBUILD')
     if getattr(args,'gpu_stages',False) and info.get('gpu_stage_version')!=2:raise RuntimeError('GPU_STAGE_REQUIRES_REBUILD')
