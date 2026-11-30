@@ -48,6 +48,11 @@ case "$STUDY" in
         cases=(rdma_pre rdma_half rdma_post urma_pre urma_half urma_post)
         profile=(--reference-profile legacy)
         ;;
+    relief)
+        JOB=${JOB:-normal_matched_relief_01}; PORT=${PORT:-34380}
+        cases=(rdma_pre rdma_half rdma_local rdma_post urma_pre urma_half urma_local urma_post)
+        profile=(--reference-profile legacy)
+        ;;
     stream|waits)
         if [ "$STUDY" = waits ]; then
             PORT=${PORT:-34340}; JOB=${JOB:-normal_same_kernel_waits_02}; variant=waits_v2
@@ -58,11 +63,11 @@ case "$STUDY" in
         VERBS_BUILD=${VERBS_BUILD:-"$URMA_DIAG_HOME/metax_dev/normal_${variant}_build/verbs_v1"}
         URMA_BUILD=${URMA_BUILD:-"$URMA_DIAG_HOME/metax_dev/normal_${variant}_build/urma_v1"}
         ;;
-    *) echo 'study must be gap, receive, reverse, stream or waits' >&2; exit 2;;
+    *) echo 'study must be gap, receive, reverse, relief, stream or waits' >&2; exit 2;;
 esac
 [[ ( "$RANK" == 0 || "$RANK" == 1 ) && "$JOB" =~ ^[a-zA-Z0-9_-]+$ ]] || exit 2
 [[ "$ACTION" == check || "$ACTION" == run || ( "$ACTION" == setup && ( "$STUDY" == stream || "$STUDY" == waits ) ) ]] || exit 2
-[[ "$PORT" =~ ^[1-9][0-9]{3,4}$ ]] && (( PORT >= 1024 && PORT + 11 <= 65535 )) || exit 2
+[[ "$PORT" =~ ^[1-9][0-9]{3,4}$ ]] && (( PORT >= 1024 && PORT + 2*${#cases[@]} - 1 <= 65535 )) || exit 2
 [[ "$GID" =~ ^[0-9]+$ ]] || exit 2
 [[ $(uname -r) == "$KERNEL" ]] || { echo "expected $KERNEL; running $(uname -r)" >&2; exit 2; }
 if [ "$RANK" = 0 ]; then
@@ -134,9 +139,12 @@ run_one() {
         if [ "$STUDY" = waits ]; then launch=(env NORMAL_RECEIVER_WAITS=1 bash)
         else launch=(env NORMAL_STREAM_TIMING=1 bash); fi
     fi
-    if [[ "$STUDY" == reverse && "$action" == run ]]; then
-        if [[ "$name" == *_half ]]; then launch=(env NORMAL_REVERSE_LOAD=half_reverse bash)
-        else launch=(env NORMAL_REVERSE_LOAD=both bash); fi
+    if [[ ( "$STUDY" == reverse || "$STUDY" == relief ) && "$action" == run ]]; then
+        case "$name" in
+            *_half) launch=(env NORMAL_REVERSE_LOAD=half_reverse bash);;
+            *_local) launch=(env NORMAL_REVERSE_LOAD=half_local_204 bash);;
+            *) launch=(env NORMAL_REVERSE_LOAD=both bash);;
+        esac
     fi
     "${launch[@]}" "$entry" "${args[@]}" --build-dir "$build" 2>&1 | tee "$console/$action.log" || rc=$?
     "$URMA_DIAG_PYTHON" "$HERE/../gpu_stage_recovery/collect.py" "$ROOT/$name" \
