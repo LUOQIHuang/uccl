@@ -52,17 +52,19 @@ def timings(backend, node, phases):
     return row
 
 
-def summarize(root, output, matched_relief=False):
+def summarize(root, output, matched_relief=False, urma_root=None):
     signatures, full_routes, active_routes = {}, {}, {}
     controls, geometry = [], []
     phases = RELIEF_PHASES if matched_relief else PHASES
     for prefix,backend in BACKENDS.items():
+        backend_root = urma_root if prefix=='urma' and urma_root is not None else root
         samples = {}
         for rank in (0,1):
             local = None
             for phase in phases:
                 name = f'{prefix}_{phase}'
-                data = base.case_data(root/name,rank,False,reference_events='paced')
+                data = base.case_data(backend_root/name,rank,False,reference_events='paced',
+                                      allow_recorded_benchmark_sha=urma_root is not None)
                 ident = data['identity']
                 if (data['c']['job']!=name or ident['kernel']!=KERNEL or ident['backend']!=backend
                         or ident['reference_profile']!='legacy' or ident['normal_window_plan']!='default'
@@ -78,8 +80,10 @@ def summarize(root, output, matched_relief=False):
                     raise ValueError('source, module, runtime or boot changed')
                 local = current
                 shared = shared_signature(ident)
-                if signatures.setdefault(rank,shared)!=shared:
-                    raise ValueError('cross-backend workload, boot or runtime changed')
+                expected = signatures.setdefault(rank,shared)
+                if expected != shared:
+                    keys = ', '.join(sorted(key for key in shared if shared[key] != expected[key]))
+                    raise ValueError(f'cross-backend identity differs for rank {rank}: {keys}')
                 row = routing(data['case'],rank,phase,matched_relief)
                 route = {k:row[k] for k in ('original_sha','remote_before','local','eligible')}
                 if full_routes.setdefault(rank,route)!=route:
@@ -138,5 +142,8 @@ if __name__=='__main__':
     p.add_argument('--root',type=Path,required=True)
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--matched-relief',action='store_true')
+    p.add_argument('--urma-root',type=Path,help='separate URMA archive from a resumed matched-relief campaign')
     args = p.parse_args()
-    summarize(args.root,args.output,args.matched_relief)
+    if args.urma_root is not None and not args.matched_relief:
+        p.error('--urma-root requires --matched-relief')
+    summarize(args.root,args.output,args.matched_relief,args.urma_root)

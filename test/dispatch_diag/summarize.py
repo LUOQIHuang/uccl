@@ -21,7 +21,7 @@ def write(p,data):
         if data:
             w=csv.DictWriter(f,fieldnames=list(data[0]));w.writeheader();w.writerows(data)
 
-def case_data(root,rank,trace,compiled_off=False,reference_events=None,token_sweep=None,bf16_only=False,reference_gpu_only=False,*,fifo_cpu=False,stream_probe=False,receiver_probe=False):
+def case_data(root,rank,trace,compiled_off=False,reference_events=None,token_sweep=None,bf16_only=False,reference_gpu_only=False,*,fifo_cpu=False,stream_probe=False,receiver_probe=False,allow_recorded_benchmark_sha=False):
     # Explicit opt-in for the inactive tokens experiment; historical callers
     # retain their fixed 4096-token and sampling acceptance rules.
     tokens=4096
@@ -92,7 +92,13 @@ def case_data(root,rank,trace,compiled_off=False,reference_events=None,token_swe
     libraries={k:v for k,v in libraries.items() if k.startswith('libmcruntime.so')}
     if not libraries:raise ValueError('actual MACA runtime unrecorded')
     bench=node/('normal.py' if backend=='urma' else 'benchmark/test_internode.py')
-    identity=dict(backend=backend,host=host['host'],boot=host['boot_id'],kernel=c['kernel'],torch=runtime['torch'],sources=manifest['sources'],flags=flags,sdk=manifest.get('sdk',{}),libraries=c['libraries'],maca=libraries,gpu_versions=[v.strip() for v in versions],benchmark_sha=sha(bench),diagnostics=c.get('diagnostics_hash',c.get('diagnostics')))
+    if allow_recorded_benchmark_sha and backend=='verbs' and not bench.is_file():
+        # The verbs driver recorded this digest from the prepared file before launch.
+        benchmark_sha=c.get('benchmark',{}).get('prepared_hashes',{}).get('test_internode.py','')
+        if not re.fullmatch('[0-9a-f]{64}',benchmark_sha):raise ValueError('missing prepared benchmark hash')
+    else:
+        benchmark_sha=sha(bench)
+    identity=dict(backend=backend,host=host['host'],boot=host['boot_id'],kernel=c['kernel'],torch=runtime['torch'],sources=manifest['sources'],flags=flags,sdk=manifest.get('sdk',{}),libraries=c['libraries'],maca=libraries,gpu_versions=[v.strip() for v in versions],benchmark_sha=benchmark_sha,diagnostics=c.get('diagnostics_hash',c.get('diagnostics')))
     profile=c.get('reference_profile','legacy')
     if profile not in ('legacy','boundaries','order'):raise ValueError('unknown reference profile')
     if profile=='boundaries' and (runtime.get('reference_boundary_version')!=1 or runtime.get('reference_profile')!=profile):raise ValueError('boundary runtime capability mismatch')

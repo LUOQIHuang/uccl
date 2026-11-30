@@ -10,7 +10,7 @@ export VERBS_DIAG_LIBRARY_DIR="$URMA_DIAG_LIBRARY_DIR"
 export URMA_DIAG_INCLUDE_DIR=${URMA_DIAG_INCLUDE_DIR:-"$URMA_DIAG_HOME/metax_dev/urma_sdk_private_include"}
 
 KERNEL=6.6.0-gdr_f00955680_diag
-RANK= ACTION=check STUDY=gap JOB= MASTER=141.61.17.202 PORT= GID=3 HCA= IFACE=
+RANK= ACTION=check STUDY=gap PART=all JOB= MASTER=141.61.17.202 PORT= GID=3 HCA= IFACE=
 VERBS_BUILD= URMA_BUILD= STREAM_TREE=
 ROOT="$URMA_DIAG_HOME/metax_dev/same_kernel_gap_results"
 while [ "$#" -gt 0 ]; do
@@ -18,6 +18,7 @@ while [ "$#" -gt 0 ]; do
         --node-rank) RANK=${2:?};;
         --action) ACTION=${2:?};;
         --study) STUDY=${2:?};;
+        --part) PART=${2:?};;
         --job) JOB=${2:?};;
         --master-addr) MASTER=${2:?};;
         --port) PORT=${2:?};;
@@ -67,6 +68,12 @@ case "$STUDY" in
 esac
 [[ ( "$RANK" == 0 || "$RANK" == 1 ) && "$JOB" =~ ^[a-zA-Z0-9_-]+$ ]] || exit 2
 [[ "$ACTION" == check || "$ACTION" == run || ( "$ACTION" == setup && ( "$STUDY" == stream || "$STUDY" == waits ) ) ]] || exit 2
+case "$PART" in
+    all) ;;
+    urma|rdma) [[ "$STUDY" == relief ]] || exit 2;;
+    smoke) [[ "$STUDY" == relief && "$ACTION" == run ]] || exit 2;;
+    *) echo 'part must be all, urma, rdma or smoke' >&2; exit 2;;
+esac
 [[ "$PORT" =~ ^[1-9][0-9]{3,4}$ ]] && (( PORT >= 1024 && PORT + 2*${#cases[@]} - 1 <= 65535 )) || exit 2
 [[ "$GID" =~ ^[0-9]+$ ]] || exit 2
 [[ $(uname -r) == "$KERNEL" ]] || { echo "expected $KERNEL; running $(uname -r)" >&2; exit 2; }
@@ -84,8 +91,22 @@ VERBS_BUILD=${VERBS_BUILD:-"$URMA_DIAG_HOME/metax_dev/verbs_same_kernel_build/cu
 URMA_BUILD=${URMA_BUILD:-"$URMA_DIAG_HOME/metax_dev/writes_first_batch_build/urma_v1"}
 unset UCCL_IB_MAX_INFLIGHT_BYTES NORMAL_STREAM_TIMING NORMAL_RECEIVER_WAITS NORMAL_REVERSE_LOAD
 
+if [ "$PART" = smoke ]; then
+    if [[ -e "$ROOT/urma_smoke/node$RANK" || -e "$DEST/urma_smoke/node$RANK" ]]; then
+        echo 'smoke result exists; choose a new --job on both nodes' >&2; exit 2
+    fi
+    bash "$HERE/recover.sh" --step paced --job urma_smoke --node-rank "$RANK" \
+        --master-addr "$MASTER" --port "$PORT" --ifname "$IFACE" --build-dir "$URMA_BUILD" \
+        --gpu-pci "${URMA_DIAG_GPU_PCI:-0000:21:00.0}" --atomic-port auto \
+        --urma-device "$DEVICE" --urma-device-plan 202c1-204c0 --normal-fadd-fence-plan peer-tail-off \
+        --output "$ROOT" --destination "$DEST"
+    echo "SAME_KERNEL_RELIEF_SMOKE_PASSED rank=$RANK destination=$DEST/urma_smoke"
+    exit 0
+fi
+
 if [ "$ACTION" = run ]; then
     for name in "${cases[@]}"; do
+        if [[ "$PART" != all && "$name" != "${PART}_"* ]]; then continue; fi
         if [[ -e "$ROOT/$name/node$RANK" || -e "$DEST/$name/node$RANK" ]]; then
             echo 'result exists; choose a new --job on both nodes' >&2; exit 2
         fi
@@ -157,23 +178,24 @@ if [ "$ACTION" = setup ]; then
     run_one build build_verbs verbs default "$PORT"
     run_one build build_urma urma default "$PORT"
 fi
-run_one check check_verbs verbs default "$PORT"
+if [ "$PART" != urma ]; then run_one check check_verbs verbs default "$PORT"; fi
 if [ "$STUDY" = gap ]; then run_one check check_urma_all_on urma all-on "$PORT"; fi
-run_one check check_urma_tail_off urma peer-tail-off "$PORT"
+if [ "$PART" != rdma ]; then run_one check check_urma_tail_off urma peer-tail-off "$PORT"; fi
 if [ "$ACTION" != run ]; then
-    echo "SAME_KERNEL_${STUDY^^}_${ACTION^^}_PASSED rank=$RANK job=$JOB"
+    echo "SAME_KERNEL_${STUDY^^}_${ACTION^^}_PASSED rank=$RANK job=$JOB part=$PART"
     exit 0
 fi
 
 if [ "$STUDY" != gap ]; then
     for i in "${!cases[@]}"; do
         name=${cases[i]}
+        if [[ "$PART" != all && "$name" != "${PART}_"* ]]; then continue; fi
         backend=verbs; plan=default; cadence=paced
         if [[ "$name" == urma_* ]]; then backend=urma; plan=peer-tail-off; fi
         if [[ "$STUDY" == receive && "$name" == *_probe ]]; then cadence=on; fi
         run_one run "$name" "$backend" "$plan" "$((PORT + 2*i))" "$cadence"
     done
-    echo "SAME_KERNEL_${STUDY^^}_RUN_PASSED rank=$RANK destination=$DEST"
+    echo "SAME_KERNEL_${STUDY^^}_RUN_PASSED rank=$RANK destination=$DEST part=$PART"
     exit 0
 fi
 
