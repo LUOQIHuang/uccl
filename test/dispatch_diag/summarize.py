@@ -21,7 +21,7 @@ def write(p,data):
         if data:
             w=csv.DictWriter(f,fieldnames=list(data[0]));w.writeheader();w.writerows(data)
 
-def case_data(root,rank,trace,compiled_off=False,reference_events=None,token_sweep=None,bf16_only=False,reference_gpu_only=False,*,fifo_cpu=False,stream_probe=False,receiver_probe=False,allow_recorded_benchmark_sha=False):
+def case_data(root,rank,trace,compiled_off=False,reference_events=None,token_sweep=None,bf16_only=False,reference_gpu_only=False,*,fifo_cpu=False,stream_probe=False,receiver_probe=False,allow_recorded_benchmark_sha=False,normal_hidden=7168):
     # Explicit opt-in for the inactive tokens experiment; historical callers
     # retain their fixed 4096-token and sampling acceptance rules.
     tokens=4096
@@ -47,7 +47,8 @@ def case_data(root,rank,trace,compiled_off=False,reference_events=None,token_swe
     if (trace and compiled_off) or bool(c.get('dispatch_compiled_off'))!=compiled_off:raise ValueError('wrong compiled-off configuration')
     if runtime.get('dispatch_trace_version')!=1 or runtime['queue_backend']!='fifo' or runtime['gpu_stage_version']!=(2 if trace or compiled_off else 0):raise ValueError('wrong runtime capability')
     if c.get('reference_events')!=reference_events or runtime.get('reference_events_version',0)!=int(bool(reference_events)):raise ValueError('wrong reference event configuration')
-    shape_ok=c['normal_tokens']==tokens if backend=='verbs' else c['shape']==[tokens,128,7168,256,8]
+    shape_ok=(c['normal_tokens']==tokens and c.get('normal_hidden',7168)==normal_hidden
+              if backend=='verbs' else c['shape']==[tokens,128,normal_hidden,256,8])
     if not shape_ok:raise ValueError('formal comparison requires fixed %d shape'%tokens)
     if (c['warmups'],c['samples'])!=sampling:raise ValueError('wrong formal samples')
     if backend=='urma':

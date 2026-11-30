@@ -208,7 +208,8 @@ def measured_profile(fn, kernel_names, *args, **kwargs):
 utils.bench_kineto = measured_profile
 sys.argv = [str(bundle / ('test_internode.py' if mode == 'normal' else 'test_low_latency.py')),
             '--num-processes=1', '--num-tokens=' + (os.environ.get('VB_NORMAL_TOKENS','4096') if mode == 'normal' else '128'),
-            '--hidden=7168', '--num-experts=256', '--num-topk=8', '--pressure-test-mode=0']
+            '--hidden=' + (os.environ.get('VB_NORMAL_HIDDEN','7168') if mode == 'normal' else '7168'),
+            '--num-experts=256', '--num-topk=8', '--pressure-test-mode=0']
 if mode == 'normal':
     sys.argv += ['--num-topk-groups=2', '--test-ll-compatibility']
 print('VERBS_MEASUREMENT_CONFIG ' + json.dumps(dict(profile=profile, warmups=warmups, samples=samples)), flush=True)

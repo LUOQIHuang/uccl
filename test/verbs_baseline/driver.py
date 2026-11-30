@@ -61,6 +61,7 @@ def parser():
     p.add_argument('--gid-index',type=int)
     p.add_argument('--samples', type=int, default=50)
     p.add_argument('--normal-tokens',type=int,choices=(64,128,256,512,1024,2048,4096),default=4096)
+    p.add_argument('--normal-hidden',type=int,choices=(3584,7168),default=7168)
     p.add_argument('--normal-window-plan',choices=('default','peer4'),default='default',help='Normal pending-command limit: default=8 on both; peer4=8 on node0 and 4 on node1')
     profile = p.add_mutually_exclusive_group()
     profile.add_argument('--no-profile', action='store_true')
@@ -90,6 +91,8 @@ def parser():
     if args.stage_suite and (args.variant!='current' or args.mode!='normal' or not args.no_profile or args.repeats!=1):p.error('--stage-suite requires current Normal --no-profile --repeats 1')
     if args.dispatch_focus and (args.variant!='current' or args.mode!='normal' or not args.no_profile or args.repeats!=1 or args.cpu_diagnostics or args.timeline or args.stage_suite):p.error('dispatch focus requires current Normal no-profile repeats=1, without CPU/timeline/stage-suite')
     if args.dispatch_focus and args.gpu_stages and args.gpu_stage_mode not in ('bypass','dispatch_access','dispatch_clock','dispatch'):p.error('invalid Dispatch focus GPU mode')
+    if args.normal_hidden!=7168 and (not args.dispatch_focus or args.reference_events!='paced' or args.reference_profile!='legacy' or args.normal_tokens!=4096):
+        p.error('reduced hidden requires the fixed paced Normal Dispatch payload experiment')
     if args.normal_window_plan!='default' and (not args.dispatch_focus or args.reference_events not in ('paced','on') or args.action not in ('check','run')):p.error('peer4 requires current Normal Dispatch focus paced/on check/run')
     if args.reference_events:
         if args.gpu_stages or args.gpu_stage_build or args.gpu_stage_roles_only or args.dispatch_compiled_off:p.error('reference events exclude old GPU tracing')
@@ -273,7 +276,7 @@ def run_case(args, root, tag, mode, profile, module, module_sha):
                VB_PROFILE=str(int(profile)), VB_WARMUPS=str(args.warmups), VB_SAMPLES=str(args.samples),
                VB_CPU_LIGHT=str(int(getattr(args,'cpu_light',False))),VB_CPU_DIAG=str(int(getattr(args,'cpu_diagnostics',False))), VB_TIMELINE=str(int(getattr(args,'timeline',False))),
                UCCL_TORCHRUN_NODE_RANK=str(args.node_rank), UCCL_EXIT_GUARD='1')
-    env.update(VB_NORMAL_TOKENS=str(getattr(args,'normal_tokens',4096)),VB_GPU_STAGE_MODE=getattr(args,'gpu_stage_mode','all'),VB_GPU_STAGES=str(int(getattr(args,'gpu_stages',False))),VB_STAGE_SUITE=str(int(getattr(args,'stage_suite',False))))
+    env.update(VB_NORMAL_TOKENS=str(getattr(args,'normal_tokens',4096)),VB_NORMAL_HIDDEN=str(getattr(args,'normal_hidden',7168)),VB_GPU_STAGE_MODE=getattr(args,'gpu_stage_mode','all'),VB_GPU_STAGES=str(int(getattr(args,'gpu_stages',False))),VB_STAGE_SUITE=str(int(getattr(args,'stage_suite',False))))
     env['VB_DISPATCH_FOCUS']=str(int(getattr(args,'dispatch_focus',False)))
     env['VB_REFERENCE_EVENTS']=str(int(getattr(args,'reference_events',None)=='on'))
     env['VB_REFERENCE_CONTROL']=args.reference_events if getattr(args,'reference_events',None) in ('batch','paced') else ''
@@ -283,7 +286,7 @@ def run_case(args, root, tag, mode, profile, module, module_sha):
         env[key] = str(path)
     (case / 'config.json').write_text(json.dumps(dict(tag=tag, mode=mode, profile=profile,
         warmups=args.warmups, samples=args.samples, shape=dict(tokens=getattr(args,'normal_tokens',4096) if mode == 'normal' else 128,
-        hidden=7168, experts=256, topk=8), env={k:v for k,v in env.items() if k.startswith(('UCCL_', 'VB_', 'MCCL_', 'NCCL_'))}), indent=2))
+        hidden=getattr(args,'normal_hidden',7168) if mode=='normal' else 7168, experts=256, topk=8), env={k:v for k,v in env.items() if k.startswith(('UCCL_', 'VB_', 'MCCL_', 'NCCL_'))}), indent=2))
     command = [sys.executable, str(HERE.parent / 'verbs_diag/exit_guard.py'), '--nnodes=2', '--nproc_per_node=1',
                f'--node_rank={args.node_rank}', f'--master_addr={args.master_addr}', f'--master_port={args.port + 1}',
                '--no-python', sys.executable, '-u', str(HERE / 'worker.py')]
@@ -384,6 +387,8 @@ def run(args):
             no_profile=args.no_profile, profile_only=args.profile_only, hca=args.hca, ifname=args.ifname, gpu=args.gpu)
         meta.update(cpu_light=getattr(args,'cpu_light',False),cpu_diagnostics=getattr(args,'cpu_diagnostics',False),timeline=getattr(args,'timeline',False),gid_index=getattr(args,'gid_index',None))
         meta.update(normal_tokens=getattr(args,'normal_tokens',4096),stage_suite=getattr(args,'stage_suite',False),gpu_stages=getattr(args,'gpu_stages',False),gpu_stage_mode=getattr(args,'gpu_stage_mode','all'))
+        if getattr(args,'normal_hidden',7168)!=7168:
+            meta['normal_hidden']=args.normal_hidden
         meta['dispatch_focus']=getattr(args,'dispatch_focus',False)
         meta['reference_events']=getattr(args,'reference_events',None)
         meta['reference_gpu_only']=args.reference_gpu_only

@@ -28,6 +28,12 @@ def prepare_benchmark(source, suite):
         source=source.replace(old,new)
     if os.environ.get('NORMAL_REVERSE_LOAD'):
         source=prepare_reverse_load(source)
+    if os.environ.get('NORMAL_FIXED_RNG_WIDTH')=='1':
+        random_x = 'x_pure_rand = torch.randn((num_tokens, hidden), dtype=torch.bfloat16, device="cuda")'
+        if source.count(random_x)!=1:
+            raise ValueError('unexpected Normal random payload generation')
+        # Keep the CUDA RNG position before routing independent of tensor width.
+        source=source.replace(random_x, 'x_pure_rand = torch.randn((num_tokens, 7168), dtype=torch.bfloat16, device="cuda")[:, :hidden].contiguous()')
     return source
 
 

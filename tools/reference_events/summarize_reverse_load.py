@@ -52,7 +52,7 @@ def timings(backend, node, phases):
     return row
 
 
-def summarize(root, output, matched_relief=False, urma_root=None):
+def summarize(root, output, matched_relief=False, urma_root=None, *, payload_width=None, payload_identities=None):
     signatures, full_routes, active_routes = {}, {}, {}
     controls, geometry = [], []
     phases = RELIEF_PHASES if matched_relief else PHASES
@@ -62,9 +62,10 @@ def summarize(root, output, matched_relief=False, urma_root=None):
         for rank in (0,1):
             local = None
             for phase in phases:
-                name = f'{prefix}_{phase}'
+                name = f'{prefix}_short_{phase}' if payload_width==3584 else f'{prefix}_{phase}'
                 data = base.case_data(backend_root/name,rank,False,reference_events='paced',
-                                      allow_recorded_benchmark_sha=urma_root is not None)
+                                      allow_recorded_benchmark_sha=urma_root is not None,
+                                      normal_hidden=payload_width or 7168)
                 ident = data['identity']
                 if (data['c']['job']!=name or ident['kernel']!=KERNEL or ident['backend']!=backend
                         or ident['reference_profile']!='legacy' or ident['normal_window_plan']!='default'
@@ -79,6 +80,12 @@ def summarize(root, output, matched_relief=False, urma_root=None):
                 if local is not None and current!=local:
                     raise ValueError('source, module, runtime or boot changed')
                 local = current
+                if payload_identities is not None:
+                    if current != payload_identities.setdefault((backend,rank),current):
+                        raise ValueError(f'payload widths used different modules or environments: {backend} rank {rank}')
+                    shape_line = f'[config] num_tokens=4096, hidden={payload_width}, num_topk_groups=2, num_topk=8'
+                    if shape_line not in (data['case']/'bench.log').read_text(errors='replace').splitlines():
+                        raise ValueError(f'bench did not report the planned hidden width: {name} rank {rank}')
                 shared = shared_signature(ident)
                 expected = signatures.setdefault(rank,shared)
                 if expected != shared:
@@ -135,15 +142,46 @@ def summarize(root, output, matched_relief=False, urma_root=None):
         base.write(output/f'{name}.csv',rows)
     (output/'decision.json').write_text(json.dumps(decision,indent=2)+'\n',encoding='utf-8')
     print(json.dumps(decision,indent=2))
+    return decision, geometry, controls
+
+
+def summarize_payload(root, output):
+    identities = {}
+    full, full_routes, full_controls = summarize(root, output/'hidden7168', payload_width=7168,
+                                                 payload_identities=identities)
+    short, short_routes, short_controls = summarize(root, output/'hidden3584', payload_width=3584,
+                                                    payload_identities=identities)
+    if full_routes != short_routes:
+        raise ValueError('routing or actual token counts changed with BF16 hidden width')
+    rows = []
+    for width, result, controls in ((7168,full,full_controls), (3584,short,short_controls)):
+        rows.append(dict(hidden=width, **result['paired_max'],
+                         max_cv_pct=max(row['max_cv_pct'] for row in controls),
+                         max_drift_us=max(abs(row['post_us']-row['pre_us']) for row in controls)))
+    full_pair, short_pair = rows
+    decision = dict(
+        controls_stable=all(row['max_cv_pct']<=2 and row['max_drift_us']<=100 for row in rows),
+        wide_reverse_signal_reproduced=(full_pair['full_gap_us']>=400 and full_pair['reduced_gap_us']>=350),
+        wide_minus_narrow_relief_us=full_pair['reduced_gap_us']-short_pair['reduced_gap_us'],
+        note='Both widths use BF16 with identical routes and chunk32. Width changes WRITE size and GPU memory traffic '
+             'for both directions. The reverse-load interaction still includes GPU memory access, transport and completion.')
+    base.write(output/'payload_interaction.csv',rows)
+    (output/'decision.json').write_text(json.dumps(decision,indent=2)+'\n',encoding='utf-8')
+    print(json.dumps(decision,indent=2))
 
 
 if __name__=='__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--root',type=Path,required=True)
     p.add_argument('--output',type=Path,required=True)
-    p.add_argument('--matched-relief',action='store_true')
+    studies=p.add_mutually_exclusive_group()
+    studies.add_argument('--matched-relief',action='store_true')
+    studies.add_argument('--payload-width-contrast',action='store_true')
     p.add_argument('--urma-root',type=Path,help='separate URMA archive from a resumed matched-relief campaign')
     args = p.parse_args()
     if args.urma_root is not None and not args.matched_relief:
         p.error('--urma-root requires --matched-relief')
-    summarize(args.root,args.output,args.matched_relief,args.urma_root)
+    if args.payload_width_contrast:
+        summarize_payload(args.root,args.output)
+    else:
+        summarize(args.root,args.output,args.matched_relief,args.urma_root)

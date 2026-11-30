@@ -54,6 +54,12 @@ case "$STUDY" in
         cases=(rdma_pre rdma_half rdma_local rdma_post urma_pre urma_half urma_local urma_post)
         profile=(--reference-profile legacy)
         ;;
+    payload)
+        JOB=${JOB:-normal_payload_width_01}; PORT=${PORT:-34400}
+        cases=(urma_pre urma_short_pre urma_half urma_short_half urma_short_post urma_post
+            rdma_pre rdma_short_pre rdma_half rdma_short_half rdma_short_post rdma_post)
+        profile=(--reference-profile legacy)
+        ;;
     stream|waits)
         if [ "$STUDY" = waits ]; then
             PORT=${PORT:-34340}; JOB=${JOB:-normal_same_kernel_waits_02}; variant=waits_v2
@@ -64,7 +70,7 @@ case "$STUDY" in
         VERBS_BUILD=${VERBS_BUILD:-"$URMA_DIAG_HOME/metax_dev/normal_${variant}_build/verbs_v1"}
         URMA_BUILD=${URMA_BUILD:-"$URMA_DIAG_HOME/metax_dev/normal_${variant}_build/urma_v1"}
         ;;
-    *) echo 'study must be gap, receive, reverse, relief, stream or waits' >&2; exit 2;;
+    *) echo 'study must be gap, receive, reverse, relief, payload, stream or waits' >&2; exit 2;;
 esac
 [[ ( "$RANK" == 0 || "$RANK" == 1 ) && "$JOB" =~ ^[a-zA-Z0-9_-]+$ ]] || exit 2
 [[ "$ACTION" == check || "$ACTION" == run || ( "$ACTION" == setup && ( "$STUDY" == stream || "$STUDY" == waits ) ) ]] || exit 2
@@ -90,6 +96,7 @@ SOURCE="$HERE/.."
 VERBS_BUILD=${VERBS_BUILD:-"$URMA_DIAG_HOME/metax_dev/verbs_same_kernel_build/current_v1"}
 URMA_BUILD=${URMA_BUILD:-"$URMA_DIAG_HOME/metax_dev/writes_first_batch_build/urma_v1"}
 unset UCCL_IB_MAX_INFLIGHT_BYTES NORMAL_STREAM_TIMING NORMAL_RECEIVER_WAITS NORMAL_REVERSE_LOAD
+unset NORMAL_FIXED_RNG_WIDTH
 
 if [ "$PART" = smoke ]; then
     if [[ -e "$ROOT/urma_smoke/node$RANK" || -e "$DEST/urma_smoke/node$RANK" ]]; then
@@ -160,12 +167,19 @@ run_one() {
         if [ "$STUDY" = waits ]; then launch=(env NORMAL_RECEIVER_WAITS=1 bash)
         else launch=(env NORMAL_STREAM_TIMING=1 bash); fi
     fi
-    if [[ ( "$STUDY" == reverse || "$STUDY" == relief ) && "$action" == run ]]; then
+    if [[ ( "$STUDY" == reverse || "$STUDY" == relief || "$STUDY" == payload ) && "$action" == run ]]; then
         case "$name" in
             *_half) launch=(env NORMAL_REVERSE_LOAD=half_reverse bash);;
             *_local) launch=(env NORMAL_REVERSE_LOAD=half_local_204 bash);;
             *) launch=(env NORMAL_REVERSE_LOAD=both bash);;
         esac
+    fi
+    if [[ "$STUDY" == payload && "$action" == run ]]; then
+        launch=(env NORMAL_FIXED_RNG_WIDTH=1 "${launch[@]:1}")
+        if [[ "$name" == *_short_* ]]; then
+            if [ "$backend" = verbs ]; then args+=(--normal-hidden 3584)
+            else args+=(--hidden 3584); fi
+        fi
     fi
     "${launch[@]}" "$entry" "${args[@]}" --build-dir "$build" 2>&1 | tee "$console/$action.log" || rc=$?
     "$URMA_DIAG_PYTHON" "$HERE/../gpu_stage_recovery/collect.py" "$ROOT/$name" \

@@ -2,7 +2,7 @@
 
 上一轮只减少 202→204 的远端 token，从 4076 降到 2046。双机 URMA−RDMA 差距从 **650.38 μs** 降到 **135.11 μs**。这同时减少了跨机传输、204 接收侧的远端处理和相关反馈。本轮保持双向跨机路由全量，再对 204 做一次接近等量的本地减负。 [上一轮数据](results/normal_reverse_load_02/summary/comparison.csv)
 
-**`normal_matched_relief_01` 的 RDMA 四轮已完成。** URMA 停在全量 `urma_pre`，先见完成错误，后续尝试在 202 绑定 jetty 失败。恢复时从下方「只补 URMA」开始。 [现场日志与错误报告](results/normal_matched_relief_01/MATCHED_RELIEF_ERROR_REPORT.zh-CN.md)
+**`normal_matched_relief_01` 已完成。** 双机 BF16 Dispatch 的 URMA−RDMA 差距为全量 698.99 μs、减远端 140.32 μs、减本地 689.81 μs。减远端缩差 558.68 μs，减本地缩差 9.19 μs。下方恢复流程留作历史复现。 [最终结果](results/normal_matched_relief_01/summary/comparison.csv) · [下一轮 BF16 字节量对照](PAYLOAD_WIDTH.zh-CN.md)
 
 | 负载 | 202→204 远端 token | 204→202 远端 token | 204 本地 token | 204 总输出 token |
 | --- | ---: | ---: | ---: | ---: |
