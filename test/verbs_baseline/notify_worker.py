@@ -17,9 +17,10 @@ os.sched_setaffinity(0,{r['placement']['controller']});peer=Peer(rank,r['master_
 def append(name,row):
     with (case/name).open('a') as f:f.write(json.dumps(row)+'\n')
 try:
-    peer.agree('fingerprint',r.get('peer_fingerprint',r['fingerprint']))
+    isolation=r.get('suite')=='write-isolation'
+    peer.agree('fingerprint',r['peer_fingerprint'] if isolation else r['fingerprint'])
     repeat=r['fingerprint']['repeat']
-    if r.get('suite')=='write-isolation':
+    if isolation:
         g=WRITE_GEOMETRIES
         plan=write_isolation_points(repeat)
         peer.agree('plan',plan)

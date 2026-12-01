@@ -5,13 +5,52 @@ import socket
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 HERE=Path(__file__).resolve().parents[1];sys.path.insert(0,str(HERE))
 import common
 from summarize_notifications import summarize,timeline_rows
 LABELS=['layout','dispatch_fp8_chunk32','dispatch_bf16_chunk32','combine_chunk12','combine_chunk16']
 
 class NotificationTests(unittest.TestCase):
+    def test_write_isolation_serializes_shared_fingerprint_before_worker_launch(self):
+        import micro_driver
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            requests=[]
+            topo=[('enp40s0','rocep161s0f0'),('enp34s0f5u1u4','rocep40s0f0')]
+
+            def worker(_, *, env, stdout, **kwargs):
+                case=Path(env['VM_CASE'])
+                requests.append(json.loads((case/'request.json').read_text()))
+                (case/'micro_samples.jsonl').touch()
+                (case/'measurement_boundary.json').touch()
+                stdout.write('VERBS_MICRO_POINT \n'*4+'VERBS_MICRO_ALL_PASSED\n')
+                return SimpleNamespace(wait=lambda timeout:0)
+
+            for rank,(ifname,hca) in enumerate(topo):
+                args=SimpleNamespace(output=root,job='rdma_r1',node_rank=rank,micro_suite='write-isolation',
+                    micro_threads=4,micro_repeat=1,warmups=20,samples=50,ifname=ifname,hca=hca,gid_index=3,
+                    master_addr='127.0.0.1',port=34500,micro_layout=None,case_timeout=10)
+                preflight=lambda _: (root/'ep.so',{}, {},dict(verbs_micro=True,torch='torch',
+                    selected_library_hashes={},module_sha='module'), '')
+                with patch.object(micro_driver.os,'uname',return_value=SimpleNamespace(release='kernel'),create=True), \
+                     patch.object(common,'diagnostics',return_value={}), \
+                     patch.object(common.legacy,'snapshot_host'), patch.object(common.legacy,'idle_check'), \
+                     patch.object(common.legacy,'pair'), patch.object(micro_driver,'affinity',return_value={}), \
+                     patch.object(micro_driver.subprocess,'Popen',side_effect=worker):
+                    micro_driver.run(args,preflight,lambda _: {},lambda *args: None)
+                status=json.loads((root/args.job/f'node{rank}/micro/status.json').read_text())
+                self.assertEqual(status['rc'],0)
+                self.assertTrue(all(status['checks'].values()))
+            self.assertEqual(requests[0]['peer_fingerprint'], requests[1]['peer_fingerprint'])
+            for request,(ifname,hca) in zip(requests,topo):
+                self.assertEqual(request['fingerprint']['ifname'],ifname)
+                self.assertEqual(request['hca'],hca)
+                self.assertNotIn('ifname',request['peer_fingerprint'])
+                self.assertNotIn('hca',request['peer_fingerprint'])
+
     def test_protocol_sampling_modes_and_strict_summary(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);layout=root/'layout.jsonl'

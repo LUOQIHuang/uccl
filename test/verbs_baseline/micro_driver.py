@@ -43,7 +43,6 @@ def run(args,preflight,environment,snapshot):
     if getattr(args,'micro_plan',None):
         request['matched_plan']=str((case/'matched_plan.json').resolve())
         (case/'matched_plan.json').write_bytes(args.micro_plan.read_bytes())
-    (case/'request.json').write_text(json.dumps(request,indent=2))
     if args.micro_layout:(case/'layout_input.jsonl').write_bytes(args.micro_layout.read_bytes())
     if isolation:
         from normal_notify_support import write_isolation_points
@@ -51,6 +50,7 @@ def run(args,preflight,environment,snapshot):
         expected=len(write_isolation_points(args.micro_repeat))
     else:
         expected=8 if notify else 6
+    (case/'request.json').write_text(json.dumps(request,indent=2))
     env=environment(args);env['VM_CASE']=str(case)
     for key,name in [('TMPDIR','tmpdir'),('XDG_CACHE_HOME','cache')]:
         (case/name).mkdir();env[key]=str(case/name)

@@ -2,6 +2,8 @@
 
 7168 宽度下，减半 202→204 流量让 Normal BF16 Dispatch 的 URMA−RDMA 差距缩小 533 μs。3584 宽度下观测到缩小 139 μs，该组稳定性未达门槛。此次直接比较两后端的双向 GPU WRITE，并在相同 WRITE 批量上加入 FADD，检验两种载荷大小的差距在哪种条件下出现。 [上轮原始结果](results/normal_payload_width_01/summary/payload_interaction.csv)
 
+**首轮运行状态。** `normal_duplex_write_01` 已上传 202 的三轮 URMA 原始数据。报告记载两端 URMA 都已通过，RDMA 停在两端指纹握手，尚未提交 WRITE。verbs worker 的请求文件已修复，先写入用于对端校验的共享指纹，再落盘。本轮环境重启后，204 的 GPU 未被 PCIe 枚举，待设备恢复后使用下方新任务名。 [首轮报告](results/normal_duplex_write_01/status_report.md)
+
 | 点位 | 每端发送的 WRITE | 每端 FADD | 每端等待的完成记录 |
 | --- | --- | ---: | ---: |
 | 大 WRITE | 32 × 459264 B | 0 | 32 |
@@ -28,6 +30,19 @@ bash test/reference_events/run_same_kernel_gap.sh --study write --action run --n
 ```
 
 先 URMA 再 RDMA，各独立三轮，每轮四个点并轮换顺序。默认任务 `normal_duplex_write_01`，端口 `34500–34511`。两端出现 `SAME_KERNEL_WRITE_RUN_PASSED` 表示已完成。若上轮用了自定义 `--ifname`、`--hca`、`--gid-index`、`--verbs-build`、`--urma-build` 或 `URMA_DIAG_GPU_PCI`，本轮沿用。如只能分开跑，可在两条命令加 `--part urma` 或 `--part rdma`，同一任务下两端都须保持同一 boot 和 CPU 放置才能合并。遇失败保留现有目录，以首个失败点定位。
+
+### 设备恢复后续跑
+
+由机器维护者恢复 204 GPU 后，确认 `lspci -s 21:00.0` 能列出 GPU，`mx-smi` 显示 C500 Available，两端内核与上轮一致。保留 `_01`。两端已经重启，正式跨后端对照用同一新 boot 内重新完成的六轮：
+
+```bash
+bash test/reference_events/run_same_kernel_gap.sh --study write --action check \
+  --job normal_duplex_write_02 --node-rank "$RANK"
+bash test/reference_events/run_same_kernel_gap.sh --study write --action run \
+  --job normal_duplex_write_02 --node-rank "$RANK"
+```
+
+后续提供两端 `normal_duplex_write_02/`，使用下文汇总命令时把两处任务名同时改为 `_02`。
 
 ## 提供日志与判定
 
