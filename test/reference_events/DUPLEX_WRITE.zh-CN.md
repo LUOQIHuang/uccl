@@ -17,30 +17,35 @@ URMA WRITE 保持 RELAX，FADD 保持 STRONG。202 的 FADD fence 开，204 的 
 
 ## 当前阻断与所需证据
 
-短验证的 202 日志显示显存注册成功，随后 UB 管理消息（MAD）的发送完成返回 `status 4`，TP 创建请求约 30 秒后超时。202 加载的扩展 SHA 和已记录的运行库哈希与首轮成功微测一致。当前已加载的 `udma`、`ubcore`、`uburma` `srcversion` 均与源码归档中的模块记录一致。按归档 ubcore 枚举，`status 4` 对应本端访问错误 `UBCORE_CR_LOC_ACCESS_ERR`。维护者可优先查 202 的 MAD 发送缓冲区与内核映射，现有日志未给出具体失败地址或映射项。 [内核日志增量](results/normal_duplex_write_02/urma_smoke/console/node0/connection/kernel_delta.txt) · [归档状态枚举](results/urma_kernel_sources_01/node0/sources/kernel/include/ub/urma/ubcore_opcode.h#L82)
+补齐 204 数据后，确认两端都复现了相同的故障链。两端的 GPU 显存注册完成，随后各有 48 条 UB 管理消息（MAD）发送 `status 4` 的日志和 4 条 TP 会话超时，间隔约 30 秒。两端的 `udma`、`ubcore`、`uburma` `srcversion` 均与源码归档中的模块记录一致。按归档 ubcore 枚举，`status 4` 对应本端访问错误 `UBCORE_CR_LOC_ACCESS_ERR`。在 MAD 发送代码中，这里的 `user_ctx` 用来回收内核 `send_seg` 的 SGE 槽位，日志未给出硬件实际报错的映射项。 [202 内核日志](results/normal_duplex_write_02/urma_smoke/console/node0/connection/kernel_delta.txt) · [204 内核日志](results/normal_duplex_write_02/urma_smoke/console/node1/connection/kernel_delta.txt) · [状态枚举](results/urma_kernel_sources_01/node0/sources/kernel/include/ub/urma/ubcore_opcode.h#L82)
 
-首轮成功的三轮微测，202 上传的描述符中，每轮 4 个 Proxy 的 36 个本端 jetty 和 36 个对端 jetty 都分别使用下列两个完整 EID。短验证前后，202 设备的 `eid0` 仍等于历史本端 EID，`df04:0b00` 是 `eid1`。提交说明中的 `df01:4b00` 也出现在 202 开机时的 `sentry` 客户端配置列表里。当前上传缺少 204 的原始快照及失败运行的 RC 描述符，UM/RM 条目无法对应到本次失败的 RC 连接。现有证据不足以认定 EID 不匹配或 HCA 改名是根因。 [成功描述符](https://github.com/LUOQIHuang/uccl/blob/ab0c6d06/test/reference_events/results/normal_duplex_write_01/urma_r1/node0/micro/descriptors.json) · [202 失败前设备快照](results/normal_duplex_write_02/urma_smoke/console/node0/connection/connection_before.json#L48) · [旧的启动日志](results/normal_duplex_write_02/urma_smoke/console/node0/connection/journal_after.txt#L1685)
+成功微测描述符与这次两端设备的 `eid0` 一致。204 使用同版 SDK 查询得到的首项也是 index 0，值为历史 EID。首选 EID 在重启后变更的说法缺少证据。现有日志能确认 MAD 发送先报错，但还未记录失败时内核实际使用的管理面路由和发送缓冲区映射。 [成功描述符](https://github.com/LUOQIHuang/uccl/blob/ab0c6d06/test/reference_events/results/normal_duplex_write_01/urma_r1/node0/micro/descriptors.json) · [202 设备快照](results/normal_duplex_write_02/urma_smoke/console/node0/connection/connection_before.json#L48) · [204 SDK 查询](results/normal_duplex_write_02/eid_query/node1/eid_inventory.json#L116)
 
 | 历史成功连接 | UDMA 设备 | 实际 jetty EID |
 | --- | --- | --- |
 | 202 | `udmac1d1e2` | `0000:0000:0041:0200:0010:0000:df04:0200` |
 | 204 | `udmac0d1e2` | `0000:0000:0001:0200:0010:0000:df00:0200` |
 
-优先补交已有的 `test/reference_events/results/normal_duplex_write_02/urma_smoke/console/node1/` 和 `node1/normal/bench.log`，无需再跑 benchmark。若 204 的现有快照拿不到，在 204 执行一次 SDK EID 查询。它使用微测的 SDK，不需要 GPU 或两端同时启动，输出的 `selected_first_eid` 可和表中历史 EID 比较。
+### 用主机内存验证同一条 RC 建连路径
+
+用已有的 `urma_perftest`，在同一内核和私有 UMDK 下固定上述设备、EID index 0、RC/RTP、单 jetty、64 B、16 次。它会先走 `urma_bind_jetty`，建连成功才发出主机内存 WRITE。这样可以判断相同故障是否脱离 UCCL 和 GPU 仍出现。无需重新编译扩展或占用 GPU。 [归档 perftest 绑定代码](../metax_dev/urma_after_kernel_20261029/diag/vendor_atomic_hold_4ba20e8d/src/perftest_resources.c#L1629)
+
+两端在仓库根目录使用已安装的 `urma_perftest`。如果它不在 `PATH`，先将 `URMA_PERFTEST_BIN` 设为本机可执行文件的绝对路径。使用自定义私有库时沿用之前的 `URMA_DIAG_LIBRARY_DIR`。默认控制连接指向 202 的 `141.61.17.202:34540`。202 先启动，随后 204 启动。
 
 ```bash
-DIAG_HOME=${URMA_DIAG_HOME:-/home/h00918771}
-PY=${URMA_DIAG_PYTHON:-$DIAG_HOME/metax_dev/venv-maca-py312/bin/python}
-BUILD=$DIAG_HOME/metax_dev/writes_first_batch_build/urma_v1
-INCLUDE=${URMA_DIAG_INCLUDE_DIR:-$DIAG_HOME/metax_dev/urma_sdk_private_include}
-LIB=${URMA_DIAG_LIBRARY_DIR:-$DIAG_HOME/metax_dev/urma_after_kernel_20261029/diag/umdk_private_618957c3/lib}
-"$PY" test/reference_events/eid_inventory.py \
-  --device udmac0d1e2 --include-dir "$INCLUDE" --lib-dir "$LIB" \
-  --build-manifest "$BUILD/manifest.json" \
-  --output "$PWD/test/reference_events/results/normal_duplex_write_02/eid_query/node1"
+# 202
+bash test/reference_events/urma_host_rc.sh 0
+# 204
+bash test/reference_events/urma_host_rc.sh 1
 ```
 
-使用自定义构建时填写实际的 `BUILD`。只需提供该 `eid_query/node1/` 下的 `eid_inventory.json`、`query.log`、`compile.log`。若首项变了，由维护者核对该 EID 所属 UB 物理端口和远端配置。若首项与历史一致，继续查 202 的 MAD 发送完成错误及 204 是否收到 TP 创建请求。系统配置恢复后再执行下方短验证。
+两端各提供 `test/reference_events/results/normal_duplex_write_host_rc_01/node*/`，含 `bench.log`、`status.txt`、`command.txt`、依赖记录和 `connection/`。以两端的首个错误、实际装载库和内核增量判定，延迟数字仅用于确认测试跑到了数据路径。
+
+| 结果 | 下一步 |
+| --- | --- |
+| 主机 RC 也出现 `Failed to bind jetty`，并伴随 MAD `status 4` / TP 超时 | 把两端证据交给 UB 驱动维护者，优先查 MAD 的 `send_seg` 注册和 UDMA 内核发送完成状态。暂停应用性能复测 |
+| 主机 RC 正常输出 WRITE 结果，两个进程均退出 0 | 同一环境至少能建立单 jetty 的主机 RC。再用现有模块核对 UCCL 实际交换的 jetty 描述符和绑定并发 |
+| 在程序装载、参数、TCP 或内存注册阶段失败 | 按首个报错判断，尚未触发用于对照的 RC bind |
 
 ## 环境恢复后的短验证
 

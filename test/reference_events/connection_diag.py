@@ -202,7 +202,7 @@ def snapshot(output, phase, device, ifname, gpu_pci=None, atomic_port='auto'):
 
 def diagnose(output, run_root, snapshot_root=None, peer_root=None):
     output.mkdir(parents=True, exist_ok=True)
-    benches = sorted(run_root.glob('normal/bench.log'))
+    benches = sorted(run_root.glob('normal/bench.log')) or sorted(run_root.glob('bench.log'))
     text = '\n'.join(p.read_text(encoding='utf-8', errors='replace') for p in benches)
     kernel = kernel_delta(snapshot_root or output, run_root)
     delta = kernel.pop('text')
@@ -215,14 +215,15 @@ def diagnose(output, run_root, snapshot_root=None, peer_root=None):
             ('device_activation', re.compile('wait activate dev resp timeout|failed to activate ubase dev|udrv activate.*failed')),
             ('ummu', re.compile(r'ummu.*event 0x[0-9a-fA-F]+ received')),
             ('tp_events', re.compile('trigger TP level AE|udma_ae_tp_level_error'))]}
-    bind = 'urma_bind_jetty failed' in text
+    bind_error = next((line for line in text.splitlines() if
+                       'urma_bind_jetty failed' in line or 'Failed to bind jetty:' in line), None)
     completion = next((line for line in text.splitlines() if '[URMA_COMPLETION_ERROR]' in line), None)
     fields = dict(re.findall(r'(\w+)=(\d+)', completion)) if completion else {}
     ack_timeout = fields.get('status') == '9'
     internal_atomic = fields.get('wr_id') == str(2**64-1) and fields.get('atomic') == '1'
     cpu_timeout = 'DeepEP error: timeout (dispatch CPU)' in text
-    result = dict(classification='URMA_BIND_FAILED' if bind else 'INSPECT_RUN_STATUS',
-        primary_error=next((line for line in text.splitlines() if 'urma_bind_jetty failed' in line), None),
+    result = dict(classification='URMA_BIND_FAILED' if bind_error else 'INSPECT_RUN_STATUS',
+        primary_error=bind_error,
         dmesg_scope=kernel['scope'] if kernel['source']=='dmesg' else 'unavailable_see_kernel_log',
         kernel_log=kernel, evidence=evidence, ummu_events=ummu_matches(delta, run_root, peer_root),
         note='TP/MAD evidence narrows the failure to connection setup. It does not prove reboot age, firmware failure, a specific port, or that trace activation is unrelated. Compare the no-trace baseline first.')
