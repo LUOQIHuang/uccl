@@ -1,0 +1,9 @@
+/home/h00918771/uccl-ep-xpu-integration-new/test/verbs_baseline/common.py:100: UserWarning: Could not find flash_attn package installed. Please try to install flash_attn whl pacakge using pip command and make sure it can be imported properly
+  import torch
+Traceback (most recent call last):
+  File "/home/h00918771/uccl-ep-xpu-integration-new/test/verbs_baseline/notify_worker.py", line 20, in <module>
+    peer.agree('fingerprint',r.get('peer_fingerprint',r['fingerprint']))
+  File "/home/h00918771/uccl-ep-xpu-integration-new/test/urma_mode_parity/micro_support.py", line 89, in agree
+    if self.exchange(tag,value)!=value:raise RuntimeError('micro peer configuration/status mismatch: '+tag)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: micro peer configuration/status mismatch: fingerprint
