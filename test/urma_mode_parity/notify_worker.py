@@ -49,8 +49,8 @@ try:
     (case/'urma_path.json').write_text(session.metadata())
     descriptors=[bytes(b).hex() for b in session.descriptors(request['threads'])]
     remote=peer.exchange('descriptors',descriptors)
-    session.connect([bytes.fromhex(b) for b in remote])
     (case/'descriptors.json').write_text(json.dumps(dict(local=descriptors,remote=remote)))
+    session.connect([bytes.fromhex(b) for b in remote])
     for point in plan:
         label=point['label'];g=point['geometry']
         peer.agree('prepare_'+label,dict(label=label))

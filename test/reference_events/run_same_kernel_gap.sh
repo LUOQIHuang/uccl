@@ -82,7 +82,7 @@ esac
 case "$PART" in
     all) ;;
     urma|rdma) [[ "$STUDY" == relief || "$STUDY" == write ]] || exit 2;;
-    smoke) [[ "$STUDY" == relief && "$ACTION" == run ]] || exit 2;;
+    smoke) [[ ( "$STUDY" == relief || "$STUDY" == write ) && "$ACTION" == run ]] || exit 2;;
     *) echo 'part must be all, urma, rdma or smoke' >&2; exit 2;;
 esac
 [[ "$PORT" =~ ^[1-9][0-9]{3,4}$ ]] && (( PORT >= 1024 && PORT + 2*${#cases[@]} - 1 <= 65535 )) || exit 2
@@ -112,7 +112,7 @@ if [ "$PART" = smoke ]; then
         --gpu-pci "${URMA_DIAG_GPU_PCI:-0000:21:00.0}" --atomic-port auto \
         --urma-device "$DEVICE" --urma-device-plan 202c1-204c0 --normal-fadd-fence-plan peer-tail-off \
         --output "$ROOT" --destination "$DEST"
-    echo "SAME_KERNEL_RELIEF_SMOKE_PASSED rank=$RANK destination=$DEST/urma_smoke"
+    echo "SAME_KERNEL_${STUDY^^}_SMOKE_PASSED rank=$RANK destination=$DEST/urma_smoke"
     exit 0
 fi
 
