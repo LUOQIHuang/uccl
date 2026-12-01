@@ -1,46 +1,41 @@
 /home/h00918771/uccl-ep-xpu-integration-new/test/urma_mode_parity/support.py:36: UserWarning: Could not find flash_attn package installed. Please try to install flash_attn whl pacakge using pip command and make sure it can be imported properly
   import torch
 [URMA_ALLOC] control raw=0xa0f400000 aligned=0xa0f400000 logical=81960 backing=90112 alignment=4096 finegrained=1
-[URMA] rank=0 thread=0 using device 4/6: udmac1d1e2
-[URMA_REG] rank=0 thread=0 stage=begin kind=host va=0xaaaafd967000 len=8192 atomic=0 cfg_size=56 gpu_flag_offset=48 access=6
-[URMA_REG] rank=0 thread=0 stage=success kind=host va=0xaaaafd967000 len=8192 atomic=0
-[URMA_REG] rank=0 thread=0 stage=begin kind=host va=0xaaaafd96a000 len=64 atomic=1 cfg_size=56 gpu_flag_offset=48 access=14
-[URMA_REG] rank=0 thread=0 stage=success kind=host va=0xaaaafd96a000 len=64 atomic=1
+[URMA] rank=0 thread=0 using device 5/6: udmac1d1e2
+[URMA_REG] rank=0 thread=0 stage=begin kind=host va=0xaaab27344000 len=8192 atomic=0 cfg_size=56 gpu_flag_offset=48 access=6
+[URMA_REG] rank=0 thread=0 stage=success kind=host va=0xaaab27344000 len=8192 atomic=0
+[URMA_REG] rank=0 thread=0 stage=begin kind=host va=0xaaab27347000 len=64 atomic=1 cfg_size=56 gpu_flag_offset=48 access=14
+[URMA_REG] rank=0 thread=0 stage=success kind=host va=0xaaab27347000 len=64 atomic=1
 [URMA] mode=normal channels=8 endpoints=9 batch=linked capacity=1024 wire=2 write_order=relax atomic_fence=per_request normal_completion=all normal_submit_schedule=lane-mixed normal_fadd_fence=on fadd_order=strong barrier_fence=per_request
 [URMA_REG] rank=0 thread=0 stage=begin kind=gpu va=0xa04400000 len=180707328 atomic=0 cfg_size=56 gpu_flag_offset=48 access=6
 [URMA_REG] rank=0 thread=0 stage=success kind=gpu va=0xa04400000 len=180707328 atomic=0
 [URMA_REG] rank=0 thread=0 stage=begin kind=gpu va=0xa0f400000 len=81960 atomic=1 cfg_size=56 gpu_flag_offset=48 access=14
 [URMA_REG] rank=0 thread=0 stage=success kind=gpu va=0xa0f400000 len=81960 atomic=1
-[URMA] rank=0 thread=1 using device 4/6: udmac1d1e2
-[URMA_REG] rank=0 thread=1 stage=begin kind=host va=0xaaaafff58000 len=8192 atomic=0 cfg_size=56 gpu_flag_offset=48 access=6
-[URMA_REG] rank=0 thread=1 stage=success kind=host va=0xaaaafff58000 len=8192 atomic=0
-[URMA_REG] rank=0 thread=1 stage=begin kind=host va=0xaaaafff5c000 len=64 atomic=1 cfg_size=56 gpu_flag_offset=48 access=14
-[URMA_REG] rank=0 thread=1 stage=success kind=host va=0xaaaafff5c000 len=64 atomic=1
+[URMA] rank=0 thread=1 using device 5/6: udmac1d1e2
+[URMA_REG] rank=0 thread=1 stage=begin kind=host va=0xaaab29989000 len=8192 atomic=0 cfg_size=56 gpu_flag_offset=48 access=6
+[URMA_REG] rank=0 thread=1 stage=success kind=host va=0xaaab29989000 len=8192 atomic=0
+[URMA_REG] rank=0 thread=1 stage=begin kind=host va=0xaaab2998d000 len=64 atomic=1 cfg_size=56 gpu_flag_offset=48 access=14
+[URMA_REG] rank=0 thread=1 stage=success kind=host va=0xaaab2998d000 len=64 atomic=1
 [URMA] mode=normal channels=8 endpoints=9 batch=linked capacity=1024 wire=2 write_order=relax atomic_fence=per_request normal_completion=all normal_submit_schedule=lane-mixed normal_fadd_fence=on fadd_order=strong barrier_fence=per_request
 [URMA_REG] rank=0 thread=1 stage=cache_hit kind=gpu va=0xa04400000 len=180707328 atomic=0
 [URMA_REG] rank=0 thread=1 stage=cache_hit kind=gpu va=0xa0f400000 len=81960 atomic=1
-[URMA] rank=0 thread=2 using device 4/6: udmac1d1e2
-[URMA_REG] rank=0 thread=2 stage=begin kind=host va=0xaaaafffe5000 len=8192 atomic=0 cfg_size=56 gpu_flag_offset=48 access=6
-[URMA_REG] rank=0 thread=2 stage=success kind=host va=0xaaaafffe5000 len=8192 atomic=0
-[URMA_REG] rank=0 thread=2 stage=begin kind=host va=0xaaaafffe9000 len=64 atomic=1 cfg_size=56 gpu_flag_offset=48 access=14
-[URMA_REG] rank=0 thread=2 stage=success kind=host va=0xaaaafffe9000 len=64 atomic=1
+[URMA] rank=0 thread=2 using device 5/6: udmac1d1e2
+[URMA_REG] rank=0 thread=2 stage=begin kind=host va=0xaaab29a16000 len=8192 atomic=0 cfg_size=56 gpu_flag_offset=48 access=6
+[URMA_REG] rank=0 thread=2 stage=success kind=host va=0xaaab29a16000 len=8192 atomic=0
+[URMA_REG] rank=0 thread=2 stage=begin kind=host va=0xaaab29a1a000 len=64 atomic=1 cfg_size=56 gpu_flag_offset=48 access=14
+[URMA_REG] rank=0 thread=2 stage=success kind=host va=0xaaab29a1a000 len=64 atomic=1
 [URMA] mode=normal channels=8 endpoints=9 batch=linked capacity=1024 wire=2 write_order=relax atomic_fence=per_request normal_completion=all normal_submit_schedule=lane-mixed normal_fadd_fence=on fadd_order=strong barrier_fence=per_request
 [URMA_REG] rank=0 thread=2 stage=cache_hit kind=gpu va=0xa04400000 len=180707328 atomic=0
 [URMA_REG] rank=0 thread=2 stage=cache_hit kind=gpu va=0xa0f400000 len=81960 atomic=1
-[URMA] rank=0 thread=3 using device 4/6: udmac1d1e2
-[URMA_REG] rank=0 thread=3 stage=begin kind=host va=0xaaab00072000 len=8192 atomic=0 cfg_size=56 gpu_flag_offset=48 access=6
-[URMA_REG] rank=0 thread=3 stage=success kind=host va=0xaaab00072000 len=8192 atomic=0
-[URMA_REG] rank=0 thread=3 stage=begin kind=host va=0xaaab00076000 len=64 atomic=1 cfg_size=56 gpu_flag_offset=48 access=14
-[URMA_REG] rank=0 thread=3 stage=success kind=host va=0xaaab00076000 len=64 atomic=1
+[URMA] rank=0 thread=3 using device 5/6: udmac1d1e2
+[URMA_REG] rank=0 thread=3 stage=begin kind=host va=0xaaab29aa3000 len=8192 atomic=0 cfg_size=56 gpu_flag_offset=48 access=6
+[URMA_REG] rank=0 thread=3 stage=success kind=host va=0xaaab29aa3000 len=8192 atomic=0
+[URMA_REG] rank=0 thread=3 stage=begin kind=host va=0xaaab29aa7000 len=64 atomic=1 cfg_size=56 gpu_flag_offset=48 access=14
+[URMA_REG] rank=0 thread=3 stage=success kind=host va=0xaaab29aa7000 len=64 atomic=1
 [URMA] mode=normal channels=8 endpoints=9 batch=linked capacity=1024 wire=2 write_order=relax atomic_fence=per_request normal_completion=all normal_submit_schedule=lane-mixed normal_fadd_fence=on fadd_order=strong barrier_fence=per_request
 [URMA_REG] rank=0 thread=3 stage=cache_hit kind=gpu va=0xa04400000 len=180707328 atomic=0
 [URMA_REG] rank=0 thread=3 stage=cache_hit kind=gpu va=0xa0f400000 len=81960 atomic=1
-URMA_MICRO_POINT {"label": "write_459264_only", "bytes": 459264, "src_mod": 0, "dst_mod": 0, "window": 1, "messages": 8, "threads": 4, "operation": 0, "gpu_observed": false, "fadd": false, "observation": "cqe", "direction": "bidir", "send": true, "receive": true, "local": false, "warmups": 20, "samples": 50, "tx_bytes_per_step": 14696448, "tx_GBps_at_mean": 9.365584220502203, "validation": true, "n": 49, "mean_us": 1569.1971428571428, "median_us": 1538.59, "min_us": 1082.34, "max_us": 5045.46, "p90_us": 1557.05, "p95_us": 1580.524, "std_us": 517.1746872287971, "cv": 0.3295791670173082}
-[URMA_FADD_ROLE] role=unknown fence=on order=strong
-[URMA_FADD_ROLE] role=unknown fence=on order=strong
-[URMA_FADD_ROLE] role=unknown fence=on order=strong
-[URMA_FADD_ROLE] role=unknown fence=on order=strong
-URMA_MICRO_POINT {"label": "write_459264_fadd", "bytes": 459264, "src_mod": 0, "dst_mod": 0, "window": 1, "messages": 8, "threads": 4, "operation": 2, "gpu_observed": false, "fadd": true, "observation": "cqe", "direction": "bidir", "send": true, "receive": true, "local": false, "warmups": 20, "samples": 50, "tx_bytes_per_step": 14696448, "tx_GBps_at_mean": 9.856973663624725, "validation": true, "n": 49, "mean_us": 1490.9695918367347, "median_us": 1511.31, "min_us": 1088.45, "max_us": 1547.97, "p90_us": 1531.136, "p95_us": 1536.702, "std_us": 86.82353134808424, "cv": 0.058232932330380925}
-URMA_MICRO_POINT {"label": "write_229888_only", "bytes": 229888, "src_mod": 0, "dst_mod": 0, "window": 1, "messages": 8, "threads": 4, "operation": 0, "gpu_observed": false, "fadd": false, "observation": "cqe", "direction": "bidir", "send": true, "receive": true, "local": false, "warmups": 20, "samples": 50, "tx_bytes_per_step": 7356416, "tx_GBps_at_mean": 10.05952826336968, "validation": true, "n": 49, "mean_us": 731.2883673469388, "median_us": 740.87, "min_us": 634.48, "max_us": 814.87, "p90_us": 747.488, "p95_us": 753.996, "std_us": 35.057995003436446, "cv": 0.047940041943541796}
-URMA_MICRO_POINT {"label": "write_229888_fadd", "bytes": 229888, "src_mod": 0, "dst_mod": 0, "window": 1, "messages": 8, "threads": 4, "operation": 2, "gpu_observed": false, "fadd": true, "observation": "cqe", "direction": "bidir", "send": true, "receive": true, "local": false, "warmups": 20, "samples": 50, "tx_bytes_per_step": 7356416, "tx_GBps_at_mean": 9.91083447848463, "validation": true, "n": 49, "mean_us": 742.26, "median_us": 743.06, "min_us": 633.85, "max_us": 822.97, "p90_us": 761.866, "p95_us": 793.0999999999999, "std_us": 29.68298963159519, "cv": 0.039990016478855375}
-URMA_MICRO_ALL_PASSED
+Traceback (most recent call last):
+  File "/home/h00918771/uccl-ep-xpu-integration-new/test/urma_mode_parity/notify_worker.py", line 52, in <module>
+    session.connect([bytes.fromhex(b) for b in remote])
+RuntimeError: urma_bind_jetty failed: rc=4096 (Unknown error 4096)
