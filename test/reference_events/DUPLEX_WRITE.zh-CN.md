@@ -26,20 +26,29 @@ URMA WRITE 保持 RELAX，FADD 保持 STRONG。202 的 FADD fence 开，204 的 
 | 202 | `udmac1d1e2` | `0000:0000:0041:0200:0010:0000:df04:0200` |
 | 204 | `udmac0d1e2` | `0000:0000:0001:0200:0010:0000:df00:0200` |
 
+### 主机内存 RC 首轮结果复核
+
+首轮主机对照 `normal_duplex_write_host_rc_01` 没有完成 TCP 握手。202 运行 120 秒后返回 124，204 在其退出约 16 秒后才开始采集运行前快照，随后报 TCP `Failed to connect`。归档 perftest 在 TCP 握手后才初始化 URMA 测试资源。两端这次的 `kernel_delta.txt` 都为空。补采的全量 UB 日志里，最后的 bind 错误发生于开机后 3622.05 秒（202）和 3779.12 秒（204），与此前 UCCL 短验证的增量逐条对应。本次对照开始时两端已经分别开机 12678 秒和 12969 秒。首轮结果只能说明未建立 TCP，尚不能用它确认主机内存 RC 复现了 UCCL 的 bind 错误。 [202 状态](results/normal_duplex_write_host_rc_01/node0/status.txt) · [204 应用日志](results/normal_duplex_write_host_rc_01/node1/bench.log) · [perftest 调用顺序](../metax_dev/urma_after_kernel_20261029/diag/vendor_atomic_hold_4ba20e8d/src/urma_perftest.c#L197)
+
 ### 用主机内存验证同一条 RC 建连路径
 
 用已有的 `urma_perftest`，在同一内核和私有 UMDK 下固定上述设备、EID index 0、RC/RTP、单 jetty、64 B、16 次。它会先走 `urma_bind_jetty`，建连成功才发出主机内存 WRITE。这样可以判断相同故障是否脱离 UCCL 和 GPU 仍出现。无需重新编译扩展或占用 GPU。 [归档 perftest 绑定代码](../metax_dev/urma_after_kernel_20261029/diag/vendor_atomic_hold_4ba20e8d/src/perftest_resources.c#L1629)
 
-两端在仓库根目录使用已安装的 `urma_perftest`。如果它不在 `PATH`，先将 `URMA_PERFTEST_BIN` 设为本机可执行文件的绝对路径。使用自定义私有库时沿用之前的 `URMA_DIAG_LIBRARY_DIR`。默认控制连接指向 202 的 `141.61.17.202:34540`。202 先启动，随后 204 启动。
+两端拉取本次更新，在仓库根目录操作。复用上次可正常装载私有库的归档 `urma_perftest`。上次两端的路径是 `/tmp/urma_perftest_custom`。若临时文件已被清理，原始二进制路径见[首轮报告](results/normal_duplex_write_host_rc_01/status_report.md#perftest-binary-compatibility-note)。系统版依赖私有库缺少的 `urma_get_seg_ctx`。使用自定义私有库时沿用之前的 `URMA_DIAG_LIBRARY_DIR`。
 
 ```bash
 # 202
-bash test/reference_events/urma_host_rc.sh 0
-# 204
-bash test/reference_events/urma_host_rc.sh 1
+URMA_PERFTEST_BIN=/tmp/urma_perftest_custom bash test/reference_events/urma_host_rc.sh 0
 ```
 
-两端各提供 `test/reference_events/results/normal_duplex_write_host_rc_01/node*/`，含 `bench.log`、`status.txt`、`command.txt`、依赖记录和 `connection/`。以两端的首个错误、实际装载库和内核增量判定，延迟数字仅用于确认测试跑到了数据路径。
+202 出现 `URMA_HOST_RC_START` 后，在 202 的另一个终端用 `ss -H -ltn 'sport = :34540'` 核对 `LISTEN`。204 在 202 仍监听时立即启动，建议间隔在 30 秒内。202 等待上限为 240 秒，204 运行上限为 120 秒。用 `ss` 查看监听即可，主动探测 TCP 端口会消耗 perftest 等待的连接。
+
+```bash
+# 204
+URMA_PERFTEST_BIN=/tmp/urma_perftest_custom bash test/reference_events/urma_host_rc.sh 1
+```
+
+两端各提供 `test/reference_events/results/normal_duplex_write_host_rc_02/node*/`，含 `bench.log`、`status.txt`、`command.txt`、`run_window.txt`、依赖记录及 `connection/`。以内核增量和 `run_window.txt` 的本次进程时间窗归属错误，延迟数字仅用于确认测试跑到了数据路径。
 
 | 结果 | 下一步 |
 | --- | --- |
