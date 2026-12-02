@@ -2,7 +2,7 @@
 
 7168 宽度下，减半 202→204 流量让 Normal BF16 Dispatch 的 URMA−RDMA 差距缩小 533 μs。3584 宽度下观测到缩小 139 μs，该组稳定性未达门槛。此次直接比较两后端的双向 GPU WRITE，并在相同 WRITE 批量上加入 FADD，检验两种载荷大小的差距在哪种条件下出现。 [上轮原始结果](results/normal_payload_width_01/summary/payload_interaction.csv)
 
-**运行状态。** 首轮保留了 202 的三轮 URMA 原始数据。报告记载两端 URMA 都通过，RDMA 停在指纹握手，随后已修复 verbs worker 的共享指纹落盘顺序。GPU 恢复枚举后，正式微测和 128-token 短验证均停在 `urma_bind_jetty`，没有新增可用性能样本。 [首轮报告](https://github.com/LUOQIHuang/uccl/blob/ab0c6d06/test/reference_events/results/normal_duplex_write_01/status_report.md) · [最新短验证](results/normal_duplex_write_02/urma_smoke/console/node0/connection/connection_diagnosis.json)
+**运行状态。** 主机内存 RC 对照已在无 UCCL、无 GPU 的条件下复现 `urma_bind_jetty` 失败。下一步由 UB 驱动侧排查管理消息（MAD）的发送完成错误。双向 WRITE/FADD 性能对照等待建连恢复，本次没有新增性能样本。首轮留存了 202 的三轮 URMA 数据，RDMA 当时停在指纹握手，随后已修复共享指纹落盘顺序。 [首轮报告](https://github.com/LUOQIHuang/uccl/blob/ab0c6d06/test/reference_events/results/normal_duplex_write_01/status_report.md) · [本轮结果](results/normal_duplex_write_host_rc_02/status_report.md)
 
 | 点位 | 每端发送的 WRITE | 每端 FADD | 每端等待的完成记录 |
 | --- | --- | ---: | ---: |
@@ -16,6 +16,21 @@
 URMA WRITE 保持 RELAX，FADD 保持 STRONG。202 的 FADD fence 开，204 的 FADD fence 关。微测只有这一类通知 FADD，使用该开关复现 Normal 的 204 tail-off 对它的作用。两后端保留全部 CQE。TCP 同步、显存 payload 和远端计数验证都在计时之外。每轮固定 20 预热、50 采样，每点汇总后 49 条，保留首条原始记录。复用已验证的微测 native 入口，不开启 GPU 观察器，也不运行完整 Normal。
 
 ## 当前阻断与所需证据
+
+### 主机内存 RC 已复现建连失败
+
+`normal_duplex_write_host_rc_02` 在两端建立了 TCP，随后使用私有 `liburma`，在相同的 UDMA 设备和 EID index 0 上创建单 RC jetty。两端均完成 8192 B 用户主机内存的注册并报 `Failed to bind jetty: 0!`，进程退出码为 255。两端本次内核增量各记录 12 条 MAD 发送完成 `status 4`，之后各记录一次 TP 会话超时和 bind 失败。表中时长使用各节点的内核单调时钟。 [202 应用日志](results/normal_duplex_write_host_rc_02/node0/bench.log) · [204 应用日志](results/normal_duplex_write_host_rc_02/node1/bench.log)
+
+| 节点 | MAD 发送完成 `status 4` 日志数 | 首条 `status 4` 到 TP 会话超时 | 内核增量 |
+| --- | ---: | ---: | --- |
+| 202 | 12 | 31.54 s | [202 日志](results/normal_duplex_write_host_rc_02/node0/connection/kernel_delta.txt#L5-L20) |
+| 204 | 12 | 30.27 s | [204 日志](results/normal_duplex_write_host_rc_02/node1/connection/kernel_delta.txt#L5-L20) |
+
+两端首条及后续 MAD 发送错误均落在各自进程记录的时间窗内，且仅在同一 boot 的后快照中出现。两端的末条 bind 内核日志分别比 `run_window.txt` 的结束值高约 0.03 s 和 1.66 s。使用应用错误、同一 TID 的注册和绑定记录，以及前后快照共同确认本次复现。表中超时只用于描述内核事件间隔。 [202 进程时间窗](results/normal_duplex_write_host_rc_02/node0/run_window.txt) · [204 进程时间窗](results/normal_duplex_write_host_rc_02/node1/run_window.txt)
+
+**交给 UB 驱动维护者的检查点。** `ub_mad.c` 中的 `ubmad_register_seg()` 分配并注册内核 `send_seg`。`ubmad_do_post_send()` 将该 segment 的地址和长度写入管理消息的本地 SGE。UDMA 将发送 CQE 的原始 `status/substatus` 转为 ubcore `status 4`，`ubmad_send_work_handler()` 读取并打印该完成状态。下一次跟踪应把同一条失败的管理消息的原始 CQE（本端队列 ID、`entry_idx`、`status/substatus`）与本地 SGE（地址、长度、segment/TID 和对应映射权限）关联起来，检查 UDMA 实际使用的映射。现有证据定位到建连管理通路的本端访问错误，具体是驱动映射、设备状态还是配置所致仍待这组原始字段确认。 [MAD 缓冲区注册](results/urma_matching_sources_01/node1/sources/ubcore/ubcm/ub_mad.c#L698) · [MAD 发送](results/urma_matching_sources_01/node1/sources/ubcore/ubcm/ubmad_datapath.c#L901-L920) · [UDMA 发送 CQE 转换](results/urma_kernel_sources_01/node0/sources/kernel/drivers/ub/urma/hw/udma/udma_jfc.c#L1614-L1640)
+
+### UCCL 短测与 EID 复核
 
 补齐 204 数据后，确认两端都复现了相同的故障链。两端的 GPU 显存注册完成，随后各有 48 条 UB 管理消息（MAD）发送 `status 4` 的日志和 4 条 TP 会话超时，间隔约 30 秒。两端的 `udma`、`ubcore`、`uburma` `srcversion` 均与源码归档中的模块记录一致。按归档 ubcore 枚举，`status 4` 对应本端访问错误 `UBCORE_CR_LOC_ACCESS_ERR`。在 MAD 发送代码中，这里的 `user_ctx` 用来回收内核 `send_seg` 的 SGE 槽位，日志未给出硬件实际报错的映射项。 [202 内核日志](results/normal_duplex_write_02/urma_smoke/console/node0/connection/kernel_delta.txt) · [204 内核日志](results/normal_duplex_write_02/urma_smoke/console/node1/connection/kernel_delta.txt) · [状态枚举](results/urma_kernel_sources_01/node0/sources/kernel/include/ub/urma/ubcore_opcode.h#L82)
 
@@ -32,23 +47,25 @@ URMA WRITE 保持 RELAX，FADD 保持 STRONG。202 的 FADD fence 开，204 的 
 
 ### 用主机内存验证同一条 RC 建连路径
 
+以下命令保留作驱动侧复现。恢复双向 WRITE/FADD 性能测试时，从[环境恢复后的短验证](#环境恢复后的短验证)开始。
+
 用已有的 `urma_perftest`，在同一内核和私有 UMDK 下固定上述设备、EID index 0、RC/RTP、单 jetty、64 B、16 次。它会先走 `urma_bind_jetty`，建连成功才发出主机内存 WRITE。这样可以判断相同故障是否脱离 UCCL 和 GPU 仍出现。无需重新编译扩展或占用 GPU。 [归档 perftest 绑定代码](../metax_dev/urma_after_kernel_20261029/diag/vendor_atomic_hold_4ba20e8d/src/perftest_resources.c#L1629)
 
 两端拉取本次更新，在仓库根目录操作。复用上次可正常装载私有库的归档 `urma_perftest`。上次两端的路径是 `/tmp/urma_perftest_custom`。若临时文件已被清理，原始二进制路径见[首轮报告](results/normal_duplex_write_host_rc_01/status_report.md#perftest-binary-compatibility-note)。系统版依赖私有库缺少的 `urma_get_seg_ctx`。使用自定义私有库时沿用之前的 `URMA_DIAG_LIBRARY_DIR`。
 
 ```bash
 # 202
-URMA_PERFTEST_BIN=/tmp/urma_perftest_custom bash test/reference_events/urma_host_rc.sh 0
+URMA_PERFTEST_BIN=/tmp/urma_perftest_custom bash test/reference_events/urma_host_rc.sh 0 normal_duplex_write_host_rc_03
 ```
 
 202 出现 `URMA_HOST_RC_START` 后，在 202 的另一个终端用 `ss -H -ltn 'sport = :34540'` 核对 `LISTEN`。204 在 202 仍监听时立即启动，建议间隔在 30 秒内。202 等待上限为 240 秒，204 运行上限为 120 秒。用 `ss` 查看监听即可，主动探测 TCP 端口会消耗 perftest 等待的连接。
 
 ```bash
 # 204
-URMA_PERFTEST_BIN=/tmp/urma_perftest_custom bash test/reference_events/urma_host_rc.sh 1
+URMA_PERFTEST_BIN=/tmp/urma_perftest_custom bash test/reference_events/urma_host_rc.sh 1 normal_duplex_write_host_rc_03
 ```
 
-两端各提供 `test/reference_events/results/normal_duplex_write_host_rc_02/node*/`，含 `bench.log`、`status.txt`、`command.txt`、`run_window.txt`、依赖记录及 `connection/`。以内核增量和 `run_window.txt` 的本次进程时间窗归属错误，延迟数字仅用于确认测试跑到了数据路径。
+每端提供新任务目录的 `bench.log`、`status.txt`、`command.txt`、`run_window.txt`、依赖记录及 `connection/`。以内核增量和 `run_window.txt` 的本次进程时间窗归属错误，延迟数字仅用于确认测试跑到了数据路径。
 
 | 结果 | 下一步 |
 | --- | --- |
