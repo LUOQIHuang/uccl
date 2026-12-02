@@ -1,0 +1,59 @@
+{
+  "classification": "URMA_BIND_FAILED",
+  "primary_error": "Failed to bind jetty: 0!",
+  "dmesg_scope": "unavailable_see_kernel_log",
+  "kernel_log": {
+    "source": "journal",
+    "scope": "overlapping_tail_added_lines",
+    "collection_errors": {
+      "dmesg_before": {
+        "command": [
+          "dmesg",
+          "--color=never"
+        ],
+        "executable": "/usr/bin/dmesg",
+        "rc": 1,
+        "stdout": "",
+        "stderr": "dmesg: \u8bfb\u53d6\u5185\u6838\u7f13\u51b2\u533a\u5931\u8d25: Operation not permitted\n",
+        "truncated": false
+      },
+      "dmesg_after": {
+        "command": [
+          "dmesg",
+          "--color=never"
+        ],
+        "executable": "/usr/bin/dmesg",
+        "rc": 1,
+        "stdout": "",
+        "stderr": "dmesg: \u8bfb\u53d6\u5185\u6838\u7f13\u51b2\u533a\u5931\u8d25: Operation not permitted\n",
+        "truncated": false
+      }
+    }
+  },
+  "evidence": {
+    "tp_exchange": [
+      "[62619.070415] worker1 kernel: URMA|ubcore|2483|2483|ubcore_session_timeout[128]|Session 7 timeout",
+      "[62619.078794] worker1 kernel: URMA|ubcore|3951351|3951351|ubcore_exchange_tp_info[835]|Failed to send create req message, ret: -1.",
+      "[62619.090329] worker1 kernel: URMA|ubcore|3951351|3951351|ubcore_bind_jetty_reuse_compat[2268]|Failed to exchange tp info, ret: -1."
+    ],
+    "mad_tx": [
+      "[62588.938305] worker1 kernel: URMA|ubcore|71206|71206|ubmad_send_work_handler:[1689]|Tx status error. cr_cnt 1, status 4, comp_len 0, user_ctx: 0xffff800140001000.",
+      "[62588.946122] worker1 kernel: URMA|ubcore|88450|88450|ubmad_send_work_handler:[1689]|Tx status error. cr_cnt 1, status 4, comp_len 0, user_ctx: 0xffff800140001000.",
+      "[62588.957879] worker1 kernel: URMA|ubcore|71206|71206|ubmad_send_work_handler:[1689]|Tx status error. cr_cnt 1, status 4, comp_len 0, user_ctx: 0xffff800140001000.",
+      "[62588.969881] worker1 kernel: URMA|ubcore|88450|88450|ubmad_send_work_handler:[1689]|Tx status error. cr_cnt 1, status 4, comp_len 0, user_ctx: 0xffff800140001000.",
+      "[62588.989883] worker1 kernel: URMA|ubcore|71206|71206|ubmad_send_work_handler:[1689]|Tx status error. cr_cnt 1, status 4, comp_len 0, user_ctx: 0xffff800140001000.",
+      "[62589.025878] worker1 kernel: URMA|ubcore|71206|71206|ubmad_send_work_handler:[1689]|Tx status error. cr_cnt 1, status 4, comp_len 0, user_ctx: 0xffff800140001000.",
+      "[62589.093879] worker1 kernel: URMA|ubcore|71206|71206|ubmad_send_work_handler:[1689]|Tx status error. cr_cnt 1, status 4, comp_len 0, user_ctx: 0xffff800140001000.",
+      "[62589.225892] worker1 kernel: URMA|ubcore|71206|71206|ubmad_send_work_handler:[1689]|Tx status error. cr_cnt 1, status 4, comp_len 0, user_ctx: 0xffff800140001000.",
+      "[62589.501890] worker1 kernel: URMA|ubcore|71206|71206|ubmad_send_work_handler:[1689]|Tx status error. cr_cnt 1, status 4, comp_len 0, user_ctx: 0xffff800140001000.",
+      "[62590.045898] worker1 kernel: URMA|ubcore|71206|71206|ubmad_send_work_handler:[1689]|Tx status error. cr_cnt 1, status 4, comp_len 0, user_ctx: 0xffff800140001000.",
+      "[62591.101920] worker1 kernel: URMA|ubcore|71206|71206|ubmad_send_work_handler:[1689]|Tx status error. cr_cnt 1, status 4, comp_len 0, user_ctx: 0xffff800140001000.",
+      "[62593.213963] worker1 kernel: URMA|ubcore|71206|71206|ubmad_send_work_handler:[1689]|Tx status error. cr_cnt 1, status 4, comp_len 0, user_ctx: 0xffff800140001000."
+    ],
+    "device_activation": [],
+    "ummu": [],
+    "tp_events": []
+  },
+  "ummu_events": [],
+  "note": "TP/MAD evidence narrows the failure to connection setup. It does not prove reboot age, firmware failure, a specific port, or that trace activation is unrelated. Compare the no-trace baseline first."
+}
