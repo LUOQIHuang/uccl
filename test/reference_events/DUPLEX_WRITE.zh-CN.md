@@ -73,6 +73,44 @@ URMA_PERFTEST_BIN=/tmp/urma_perftest_custom bash test/reference_events/urma_host
 | 主机 RC 正常输出 WRITE 结果，两个进程均退出 0 | 同一环境至少能建立单 jetty 的主机 RC。再用现有模块核对 UCCL 实际交换的 jetty 描述符和绑定并发 |
 | 在程序装载、参数、TCP 或内存注册阶段失败 | 按首个报错判断，尚未触发用于对照的 RC bind |
 
+## 先尝试恢复已知可用的环境
+
+历史成功微测的 202 和当前故障环境内核名称相同，但 boot ID 不同。202 的 UDMA 设备及其 sysfs 路径、已记录的私有库哈希均一致，GPU PCIe 路径和 TCP 控制网口发生过变化。此前用主机内存已复现错误，因此仅恢复 GPU PCI 地址或调整应用参数没有证据支持。优先让环境负责人和我们核对是否保留了成功时的 UB 初始化配置、配套内核模块、固件版本和私有 UMDK。若有可还原的已知可用组合，在维护窗口整体恢复，再执行下方短验证。若只有内核版本名相同，仍需核对实际加载模块和初始化配置。 [历史成功设备记录](https://github.com/LUOQIHuang/uccl/blob/ab0c6d06/test/reference_events/results/normal_duplex_write_01/urma_r1/node0/preflight.json) · [当前设备记录](results/normal_duplex_write_02/urma_smoke/node0/preflight.json)
+
+### 无可用快照时用驱动自带诊断缩小范围
+
+两端已上传的 `modinfo udma` 都列出 `dump_aux_info`。归档实现会在完成错误时查询设备辅助信息，状态 4 有相应的诊断项。先只读确认参数是否存在。该开关会影响本机 UDMA 模块，以下一次性采集安排在机器维护窗口。它用来补充错误证据。 [模块参数](results/urma_kernel_sources_01/node0/sources/kernel/drivers/ub/urma/hw/udma/udma_main.c#L1718) · [错误诊断项](results/urma_kernel_sources_01/node0/sources/kernel/drivers/ub/urma/hw/udma/udma_ctl.c#L660-L669)
+
+```bash
+# 202，只读确认
+cat /sys/module/udma/parameters/dump_aux_info
+```
+
+仅当 202 的参数可用时，先在 202 执行下一段，再根据监听状态启动 204。202 需要可写该 sysfs 参数的维护账户，在子 shell 退出时恢复原值。复用上轮的 perftest 二进制和私有库路径。
+
+```bash
+# 202，在有相应权限的维护 shell 中执行
+(
+  set -e
+  param=/sys/module/udma/parameters/dump_aux_info
+  saved=$(cat "$param")
+  trap 'printf "%s\n" "$saved" > "$param"' EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  printf 'Y\n' > "$param"
+  URMA_PERFTEST_BIN=/tmp/urma_perftest_custom bash test/reference_events/urma_host_rc.sh 0 normal_duplex_write_host_rc_aux_01
+)
+```
+
+确认 202 的 `34540` 处于 `LISTEN` 后，在 204 执行。204 使用原有驱动参数。
+
+```bash
+# 204
+URMA_PERFTEST_BIN=/tmp/urma_perftest_custom bash test/reference_events/urma_host_rc.sh 1 normal_duplex_write_host_rc_aux_01
+```
+
+提供两端的 `test/reference_events/results/normal_duplex_write_host_rc_aux_01/node*/`，重点看 202 的 `connection/kernel_delta.txt` 与 `journal_after.txt`。辅助信息可为本端访问错误提供设备告警或计数器线索，仍要核对它与本次失败的关联。若参数缺失或只重复同样的错误，接下来需要与实机匹配的 UDMA `A3473D20CABD75A33EAD171` 构建及补丁，才能有依据地修改 `send_seg` 映射或驱动代码。现有归档中的两个 UDMA 候选构建均不匹配。 [源码版本核对](MATCHING_SOURCES_01_ANALYSIS.zh-CN.md#4-下一步不再安排机器扫描或benchmark)
+
 ## 环境恢复后的短验证
 
 机器维护者确认 UB/UDMA 端口与 EID 后，两端拉取本文档所在版本，使用同一个新任务名。沿用 `6.6.0-gdr_f00955680_diag`、MACA 和已验证的模块构建。先用 `mx-smi` 和 `ip -br addr` 核对本机参数，再设置变量。
