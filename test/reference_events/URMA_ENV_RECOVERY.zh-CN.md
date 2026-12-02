@@ -1,6 +1,14 @@
 # URMA 建连故障分析与环境恢复
 
-当前应先恢复 202 与 204 的 URMA RC 建连。若有上次成功时的环境备份，优先恢复并做一次短验证。若没有备份，只安排一轮带驱动辅助信息的主机内存诊断。恢复后的通过标志为两端均打印 `SAME_KERNEL_WRITE_SMOKE_PASSED`。
+**当前状态。** `normal_duplex_write_host_rc_aux_01` 已完成驱动辅助信息采集，主机内存 RC 仍在绑定阶段失败。202 反复读到 `TP_RCP_INNER_ALM=0x00002006`。下一步需要按实机 UDMA 和固件版本解码该值，确认要修正的设备状态、配置或驱动路径。恢复后的通过标志为两端均打印 `SAME_KERNEL_WRITE_SMOKE_PASSED`。
+
+## 最新驱动诊断结果
+
+202 和 204 均返回 `perftest_rc=255`，应用日志为 `Failed to bind jetty: 0!`。两端的进程时间窗内仍各有 12 条 MAD 发送 `status 4`。202 开启 `dump_aux_info` 后，内核增量记录了 18 种寄存器各 12 次读数，共 216 条。`TP_RCP_INNER_ALM` 的 12 个读数都是 `0x00002006`，其余 17 种寄存器的样本为零。204 沿用原参数，本轮没有对应寄存器数据。按运行报告，202 已将开关恢复为 `N`。 [202 寄存器与内核增量](results/normal_duplex_write_host_rc_aux_01/node0/connection/kernel_delta.txt) · [204 内核增量](results/normal_duplex_write_host_rc_aux_01/node1/connection/kernel_delta.txt) · [运行报告](results/normal_duplex_write_host_rc_aux_01/status_report.md)
+
+归档驱动在收到错误 CQE 后，按完成状态和收发方向查询并打印设备辅助信息。`TP_RCP_INNER_ALM` 属于本端访问错误的查询项。现有代码记录了寄存器名称和数值，缺少对应硬件和固件的位定义。现有日志无法用队列或 CQE 序号逐条关联寄存器输出，也无法据此确定是 `send_seg` 映射、访问权限还是设备状态问题。 [本端访问错误查询项](results/urma_kernel_sources_01/node0/sources/kernel/drivers/ub/urma/hw/udma/udma_ctl.c#L582) · [寄存器打印逻辑](results/urma_kernel_sources_01/node0/sources/kernel/drivers/ub/urma/hw/udma/udma_ctl.c#L691) · [错误 CQE 查询入口](results/urma_kernel_sources_01/node0/sources/kernel/drivers/ub/urma/hw/udma/udma_jfc.c#L1799-L1804)
+
+下一步只需补 **`TP_RCP_INNER_ALM` 的位定义（对应实机硅版本和固件）**，或 **与已加载 `udma.ko` 的 `srcversion=A3473D20CABD75A33EAD171` 一致的驱动构建和配套寄存器资料**。现有归档不足以确认修复点。将两端 `kernel_delta.txt`、`bench.log`、`run_window.txt` 和 `connection_before.json` 用于核对。若需进一步打点，应将同一失败 MAD 的原始 CQE `status/substatus`、队列及条目索引和本端 SGE、segment/TID 关联起来。已完成的 `aux_01` 足以复现现象，待获得解码或有针对性的环境变更后再安排验证。 [匹配源码核对](MATCHING_SOURCES_01_ANALYSIS.zh-CN.md)
 
 ## 已确认的故障
 
@@ -13,6 +21,8 @@
 历史成功的 202 与当前 202 都报告 `6.6.0-gdr_f00955680_diag`，UDMA 设备路径和已记录的私有库哈希也相同，boot ID 则不同。优先核对是否保留了上次成功时的 **UB 初始化配置、配套内核模块、固件版本和私有 UMDK**。同名内核仍需核对加载的模块和设备初始化状态。若有成套备份，在共享机器的维护窗口由环境负责人恢复，随后执行[恢复后验证](#恢复后验证)。 [历史成功环境](https://github.com/LUOQIHuang/uccl/blob/ab0c6d06/test/reference_events/results/normal_duplex_write_01/urma_r1/node0/preflight.json) · [当前环境](results/normal_duplex_write_02/urma_smoke/node0/preflight.json)
 
 ## 无备份时采集一次驱动辅助信息
+
+以下命令保留给驱动侧在明确需要新观测或验证环境变更时复现。本次 `aux_01` 的结果见[最新驱动诊断结果](#最新驱动诊断结果)，同一环境可直接使用已归档的结果。复测时两端使用同一个新任务名。
 
 两端上传的 `modinfo udma` 都列出了 `dump_aux_info`。归档实现可在发送 CQE 出错时查询设备辅助信息。此次只在 202 开启，复用上轮已经触发故障的主机内存 RC，使用单 jetty 和 EID index 0。这一步只需要两台机器的 URMA 设备和控制网口，无需 GPU 或重编 UCCL。 [模块参数](results/urma_kernel_sources_01/node0/sources/kernel/drivers/ub/urma/hw/udma/udma_main.c#L1718) · [错误类型配置](results/urma_kernel_sources_01/node0/sources/kernel/drivers/ub/urma/hw/udma/udma_ctl.c#L660-L669)
 
@@ -38,7 +48,7 @@
      trap 'exit 143' TERM
      printf 'Y\n' > "$param"
      URMA_PERFTEST_BIN="$perftest" \
-       bash test/reference_events/urma_host_rc.sh 0 normal_duplex_write_host_rc_aux_01
+       bash test/reference_events/urma_host_rc.sh 0 normal_duplex_write_host_rc_aux_02
    )
    ```
 
@@ -46,10 +56,10 @@
 
    ```bash
    URMA_PERFTEST_BIN="${URMA_PERFTEST_BIN:-/tmp/urma_perftest_custom}" \
-     bash test/reference_events/urma_host_rc.sh 1 normal_duplex_write_host_rc_aux_01
+     bash test/reference_events/urma_host_rc.sh 1 normal_duplex_write_host_rc_aux_02
    ```
 
-4. **结束后核对并保留结果。** 在 202 再读一次 `dump_aux_info` 核对原值。两端提供 `test/reference_events/results/normal_duplex_write_host_rc_aux_01/`，重点保留 `bench.log`、`status.txt`、`run_window.txt`、`connection/kernel_delta.txt` 和 `connection/journal_after.txt`。以同一 boot 的增量和进程时间窗归属 MAD 错误。
+4. **结束后核对并保留结果。** 在 202 再读一次 `dump_aux_info` 核对原值。两端提供新任务结果目录，重点保留 `bench.log`、`status.txt`、`run_window.txt`、`connection/kernel_delta.txt` 和 `connection/journal_after.txt`。以同一 boot 的增量和进程时间窗归属 MAD 错误。
 
 | 结果 | 后续处理 |
 | --- | --- |
