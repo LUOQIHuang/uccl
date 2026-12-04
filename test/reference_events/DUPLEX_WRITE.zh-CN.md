@@ -13,7 +13,7 @@
 
 两个消息大小来自缓存路由 BF16 Dispatch 的完整 chunk32。每 token 加 8 B 源元数据后按 16 B 对齐，分别为 14352 B 和 7184 B。微测固定四个 worker、每 worker 八条数据 lane，每 lane 一条 WRITE 和可选一条 FADD。两端同时发送，源和目标都是 GPU 显存，地址低 12 位固定为零。verbs 用严格 DMA-BUF，URMA 用实际 GPU segment 并核对导入 MVA 的地址与长度。
 
-URMA WRITE 保持 RELAX，FADD 保持 STRONG。202 的 FADD fence 开，204 的 FADD fence 关。微测只有这一类通知 FADD，使用该开关复现 Normal 的 204 tail-off 对它的作用。两后端保留全部 CQE。TCP 同步、显存 payload 和远端计数验证都在计时之外。每轮固定 20 预热、50 采样，每点汇总后 49 条，保留首条原始记录。复用已验证的微测 native 入口，不开启 GPU 观察器，也不运行完整 Normal。
+URMA WRITE 保持 RELAX，FADD 保持 STRONG。202 的 FADD fence 开，204 的 FADD fence 关。微测只有这一类通知 FADD，使用该开关复现 Normal 的 204 tail-off 对它的作用。两后端保留全部 CQE。TCP 同步、显存 payload 和远端计数验证都在计时之外。每轮固定 20 预热、50 采样，每点汇总后 49 条，保留首条原始记录。复用已验证的微测 native 入口，微测和新增的完整 Dispatch 基线都关闭阶段采集。
 
 ## 当前阻断与所需证据
 
@@ -134,34 +134,40 @@ bash test/reference_events/run_same_kernel_gap.sh --study write --action run \
 
 ## 两端执行正式微测
 
-短验证通过后，在同一个双机窗口、同一 boot 内采集六轮。先执行预检，两端均打印 `SAME_KERNEL_WRITE_CHECK_PASSED` 后再执行第二条命令。
+短验证通过后，在同一个双机窗口、同一 boot 内采集两个后端。每个后端依次执行 **完整 BF16 Dispatch 基线 → 三轮 WRITE/FADD 微测 → 完整 BF16 Dispatch 基线**。基线固定 4096 tokens、hidden 7168、chunk 32、每 FIFO 8 个在途名额，URMA 仅 204 的 tail-off。每次基线 5 次预热、10 次计时，首条丢弃。该基线用来验证故障恢复后原回退仍然存在，并量化微测前后的漂移。
+
+先执行预检，两端均打印 `SAME_KERNEL_WRITE_CHECK_PASSED` 后再执行第二条命令。同一组参数下脚本按 rank 选择 verbs HCA，202 为 `rocep161s0f0`，204 为 `rocep40s0f0`。端口配置变动时用 `--hca` 指定该节点实际设备。
 
 ```bash
-bash test/reference_events/run_same_kernel_gap.sh --study write --action check \
-  --job normal_duplex_write_03 --node-rank "$RANK" --ifname "$IFACE" --hca rocep161s0f0 --gid-index 3
-bash test/reference_events/run_same_kernel_gap.sh --study write --action run \
-  --job normal_duplex_write_03 --node-rank "$RANK" --ifname "$IFACE" --hca rocep161s0f0 --gid-index 3
+bash test/reference_events/run_same_kernel_gap.sh --study write --dispatch-anchor --action check \
+  --job normal_duplex_write_03 --node-rank "$RANK" --ifname "$IFACE" --gid-index 3
+bash test/reference_events/run_same_kernel_gap.sh --study write --dispatch-anchor --action run \
+  --job normal_duplex_write_03 --node-rank "$RANK" --ifname "$IFACE" --gid-index 3
 ```
 
-先 URMA 再 RDMA，各独立三轮，每轮四个点并轮换顺序。端口为 `34500–34511`，两端出现 `SAME_KERNEL_WRITE_RUN_PASSED` 表示完成。若使用自定义构建目录，短验证和正式微测均传入对应的 `--urma-build`，正式微测传入对应的 `--verbs-build`。如需分开跑，可加 `--part urma` 或 `--part rdma`，同一任务下两端须保持 boot 和 CPU 放置一致。若正式微测在 `session.connect()` 失败，保留当轮 `micro/descriptors.json`、`bench.log` 和 `kernel_before.txt`、`kernel_after.txt`。
+先 URMA 再 RDMA，各独立三轮微测，每轮四个点并轮换顺序。端口为 `34500–34519`，两端出现 `SAME_KERNEL_WRITE_RUN_PASSED` 表示当次选择的后端完成。若使用自定义构建目录，短验证和正式微测均传入对应的 `--urma-build`，正式微测传入对应的 `--verbs-build`。只拿到一个后端的机时，在预检和正式运行两条命令都追加 `--part urma` 或 `--part rdma`。另一个后端到手后补跑相应部分。合并为正式同口径对照时，两次必须使用同一个任务名，并满足各自节点的同 boot、配套构建和 CPU 放置要求。若 URMA 仍无法建连，可以先完整收集 verbs 部分。若微测在 `session.connect()` 失败，保留当轮 `micro/descriptors.json`、`bench.log` 和 `kernel_before.txt`、`kernel_after.txt`。
 
 ## 提供日志与判定
 
-提供两端 `test/reference_events/results/normal_duplex_write_03/`，包含六轮和预检。保留每轮两端的 `micro_samples.jsonl`、`micro_summary.jsonl`、`status.json`、`plan.json`、`affinity_pair.json`、路径和显存布局记录、`bench.log`、`console` 及模块和主机身份。分析端可以复算：
+提供两端 `test/reference_events/results/normal_duplex_write_03/`，包含六轮微测、四次完整 Dispatch 基线和预检。保留两端微测原始样本、校验、路径记录和运行环境，以及 `*_dispatch_pre`、`*_dispatch_post` 的 `api_samples.jsonl`、`reference_control.jsonl`、`status.json`、`bench.log` 和构建信息。分析端复算命令如下。
 
 ```bash
 python3 tools/reference_events/summarize_duplex_write.py \
   --root test/reference_events/results/normal_duplex_write_03 \
-  --output test/reference_events/results/normal_duplex_write_03/summary
+  --output test/reference_events/results/normal_duplex_write_03/summary \
+  --require-dispatch-anchor
 ```
 
-主指标为每次两端本地「开始提交工作 → 取得本轮全部 CQE」耗时的较大值，再按轮取 P50。另报告两端各自 P50/P95 和发送吞吐。每点三轮 P50 的最大跨度须在其中位数的 5% 内。重点看大尺寸的纯 WRITE 差距，以及加入 FADD 后额外拉开的差距。三轮方向一致且效应大于轮间波动时，才据此选后续观察点。
+先查 `decision.json` 和 `dispatch_anchors.csv`。基线与微测须在同一节点、同一 boot、同一模块，两个后端的基线须通过匹配检查。基线要求单端及配对 CV ≤ 5%、每个后端配对均值前后漂移 ≤ 3%、后端差额前后变化 ≤ 100 μs。确认正向差距在前后均出现，并核对是否仍与历史约 **619–669 μs** 同量级。
+
+微测主指标为每次两端本地「开始提交工作 → 取得本轮全部 CQE」耗时的较大值，再按轮取 P50。另报告两端各自 P50/P95 和发送吞吐。每点三轮 P50 的最大跨度须在其中位数的 5% 内。重点看大尺寸的纯 WRITE 差距，以及加入 FADD 后额外拉开的差距。三轮方向一致且效应大于轮间波动时，才据此选后续观察点。
 
 | 结果 | 下一步 |
 | --- | --- |
 | 纯 WRITE 已复现稳定的大包劣势 | 细分 GPU DMA 方向、链路与 WRITE 完成，优先排查纯数据路径 |
 | 纯 WRITE 相近，加 FADD 后差距才稳定扩大 | 优先查同 lane WRITE/FADD 排序和 FADD 完成推进 |
 | 两组都有差距 | 分别保留纯 WRITE 差距和加入 FADD 的额外差距 |
-| 两组都未复现，或轮间波动过大 | 保留测量边界，检查 Normal 中独有的持续供给、接收 GPU 消费和 head 反馈 |
+| 微测两组都接近，完整 Dispatch 仍稳定复现差距 | 先验证低扰动的 `cached_notify` 与主 kernel 分界，再查真正最晚完成通道的持续发送及接收 WRITE/tail/epoch。现有同流、接收两类探针尚未通过历史验收 |
+| 完整 Dispatch 基线差距缩小，或任一组波动超门槛 | 先用本次身份和控制记录解释环境差异及波动，保留微测读数作为底层对照 |
 
-本轮覆盖 CPU 提交到完成队列的链路。加入 FADD 的增量包含 FADD 提交、执行、顺序约束及额外完成记录，两后端仍用各自的本地提交方式。完整 Dispatch 中各阶段的绝对贡献仍需回到其真实流水线验证。
+本轮微测覆盖 CPU 提交到完成队列的链路。加入 FADD 的增量包含 FADD 提交、执行、顺序约束及额外完成记录。单向方向效应、真实通道多轮持续补充、GPU 看到通知的时刻仍需后续按结果选择；首轮微测每 lane 一条、地址固定对齐。完整 Dispatch 的分界和具体阶段只在观测扰动验收后量化。 [历史同流探针验收](results/normal_same_kernel_stream_01/summary/decision.json) · [历史 Receiver 探针验收](results/normal_same_kernel_waits_02/summary/decision.json)

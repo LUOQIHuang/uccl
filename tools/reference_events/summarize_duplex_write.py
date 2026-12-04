@@ -5,13 +5,13 @@ import json
 import math
 from pathlib import Path
 import re
-from statistics import median
+from statistics import mean, median, pstdev
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'test/urma_mode_parity'))
 from normal_notify_support import WRITE_GEOMETRIES, write_isolation_points
 from phase_support import distribution
-from summarize_same_kernel_gap import KERNEL, base
+from summarize_same_kernel_gap import KERNEL, LABEL, base, comparable, drift_pct, shared_signature
 
 
 def read_run(node, backend, rank, repeat, identities, environments):
@@ -99,7 +99,49 @@ def read_run(node, backend, rank, repeat, identities, environments):
     return results
 
 
-def summarize(root, output):
+def read_dispatch_anchors(root, identities, environments):
+    controls, common, local, paired = [], {}, {}, {}
+    for backend, plan in (('rdma','verbs'), ('urma','peer-tail-off')):
+        for phase in ('pre','post'):
+            name = f'{backend}_dispatch_{phase}'
+            samples = []
+            for rank in (0,1):
+                data = base.case_data(root/name, rank, False, reference_events='paced')
+                identity = comparable(data, name, plan, rank)
+                module_sha, _, ifname, hca, device = identities[backend,rank]
+                host, boot, torch, maca, versions, _ = environments[rank]
+                if (data['runtime']['module_sha'] != module_sha
+                        or (identity['host'],identity['boot'],identity['torch']) != (host,boot,torch)
+                        or identity['maca'].get('libmcruntime.so') != maca
+                        or identity['gpu_versions'] != [version.strip() for version in versions]
+                        or (identity['ifname'],identity.get('hca'),identity.get('device')) != (ifname,hca,device)):
+                    raise ValueError(f'Dispatch and WRITE micro environment differs: {name}, rank {rank}')
+                signature = shared_signature(identity)
+                if (local.setdefault((backend,rank),identity) != identity
+                        or common.setdefault(rank,signature) != signature):
+                    raise ValueError(f'Dispatch anchor configuration changed: {name}, rank {rank}')
+                raw = base.rows(data['case']/'api_samples.jsonl')
+                samples.append({row['index']:row['us'] for row in raw if row['label']==LABEL and row['used']})
+            if any(set(values)!=set(range(1,10)) for values in samples):
+                raise ValueError(f'expected nine paired BF16 anchor samples: {name}')
+            for node, values in (('202',list(samples[0].values())), ('204',list(samples[1].values())),
+                                 ('paired_max',[max(samples[0][i],samples[1][i]) for i in range(1,10)])):
+                if not all(math.isfinite(value) and value>0 for value in values):
+                    raise ValueError(f'invalid Dispatch anchor timings: {name}/{node}')
+                avg = mean(values)
+                controls.append(dict(backend=backend,phase=phase,node=node,mean_us=avg,cv_pct=pstdev(values)/avg*100))
+                if node=='paired_max':
+                    paired[backend,phase] = avg
+    drift = max(drift_pct(paired[b,'pre'],paired[b,'post']) for b in ('rdma','urma'))
+    pre, post = (paired['urma',p]-paired['rdma',p] for p in ('pre','post'))
+    gap_shift = post-pre
+    max_cv = max(row['cv_pct'] for row in controls)
+    return controls, dict(pre_gap_us=pre,post_gap_us=post,mean_gap_us=mean((pre,post)),gap_shift_us=gap_shift,
+        max_cv_pct=max_cv,max_repeat_drift_pct=drift,stable=max_cv<=5 and drift<=3 and abs(gap_shift)<=100,
+        positive_gap_in_both=pre>0 and post>0)
+
+
+def summarize(root, output, require_dispatch_anchor=False):
     identities, environments, stats = {}, {}, {}
     runs = []
     for backend in ('rdma','urma'):
@@ -126,10 +168,17 @@ def summarize(root, output):
     cell_medians = [[stats[b,repeat,g['bytes'],op] for repeat in (1,2,3)]
                     for b in ('rdma','urma') for g in WRITE_GEOMETRIES for op in (0,2)]
     drift = max((max(v)-min(v))/median(v)*100 for v in cell_medians)
+    anchor_controls, anchor = [], None
+    if require_dispatch_anchor or any(root.glob('*_dispatch_*')):
+        anchor_controls, anchor = read_dispatch_anchors(root, identities, environments)
     output.mkdir(parents=True, exist_ok=False)
     base.write(output/'runs.csv',runs)
     base.write(output/'comparison.csv',comparison)
+    if anchor is not None:
+        base.write(output/'dispatch_anchors.csv',anchor_controls)
     (output/'decision.json').write_text(json.dumps(dict(max_repeat_span_pct=drift,stable=drift<=5,
+        dispatch_anchor=anchor,
+        stable_positive_dispatch_gap=bool(anchor and anchor['stable'] and anchor['positive_gap_in_both']),
         note='CPU submission-to-CQ-drain spans, with TCP coordination and GPU validation outside timing. '
              'The paired maximum uses local durations. The test excludes the Dispatch GPU kernels and head feedback, '
              'so the gap does not measure an additive part of Normal Dispatch.'),indent=2)+'\n')
@@ -139,5 +188,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--require-dispatch-anchor',action='store_true')
     args = parser.parse_args()
-    summarize(args.root,args.output)
+    summarize(args.root,args.output,args.require_dispatch_anchor)

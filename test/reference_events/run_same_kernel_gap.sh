@@ -11,9 +11,10 @@ export URMA_DIAG_INCLUDE_DIR=${URMA_DIAG_INCLUDE_DIR:-"$URMA_DIAG_HOME/metax_dev
 
 KERNEL=6.6.0-gdr_f00955680_diag
 RANK= ACTION=check STUDY=gap PART=all JOB= MASTER=141.61.17.202 PORT= GID=3 HCA= IFACE=
-VERBS_BUILD= URMA_BUILD= STREAM_TREE=
+VERBS_BUILD= URMA_BUILD= STREAM_TREE= DISPATCH_ANCHOR=0
 ROOT="$URMA_DIAG_HOME/metax_dev/same_kernel_gap_results"
 while [ "$#" -gt 0 ]; do
+    if [ "$1" = --dispatch-anchor ]; then DISPATCH_ANCHOR=1; shift; continue; fi
     case "$1" in
         --node-rank) RANK=${2:?};;
         --action) ACTION=${2:?};;
@@ -63,6 +64,10 @@ case "$STUDY" in
     write)
         JOB=${JOB:-normal_duplex_write_01}; PORT=${PORT:-34500}
         cases=(urma_r1 urma_r2 urma_r3 rdma_r1 rdma_r2 rdma_r3)
+        if [ "$DISPATCH_ANCHOR" = 1 ]; then
+            cases=(urma_dispatch_pre urma_r1 urma_r2 urma_r3 urma_dispatch_post
+                rdma_dispatch_pre rdma_r1 rdma_r2 rdma_r3 rdma_dispatch_post)
+        fi
         profile=(--reference-profile legacy)
         ;;
     stream|waits)
@@ -77,6 +82,9 @@ case "$STUDY" in
         ;;
     *) echo 'study must be gap, receive, reverse, relief, payload, write, stream or waits' >&2; exit 2;;
 esac
+[[ "$DISPATCH_ANCHOR" = 0 || ( "$STUDY" = write && "$PART" != smoke ) ]] || {
+    echo '--dispatch-anchor requires --study write with part all, urma or rdma' >&2; exit 2;
+}
 [[ ( "$RANK" == 0 || "$RANK" == 1 ) && "$JOB" =~ ^[a-zA-Z0-9_-]+$ ]] || exit 2
 [[ "$ACTION" == check || "$ACTION" == run || ( "$ACTION" == setup && ( "$STUDY" == stream || "$STUDY" == waits ) ) ]] || exit 2
 case "$PART" in
@@ -146,7 +154,9 @@ run_one() {
     local build_record=() launch=(bash)
     mkdir -p -- "$console"
     if [ "$action" = check ]; then console=$(mktemp -d "$console/check.XXXXXX"); fi
-    if [ "$STUDY" = write ]; then
+    local write_micro=0
+    if [[ "$STUDY" == write && "$name" != *_dispatch_* ]]; then
+        write_micro=1
         warmups=20; samples=50
         if [ "$action" = run ]; then driver_action=micro; fi
     fi
@@ -173,7 +183,7 @@ run_one() {
         fi
     fi
     if [ "$action" != check ]; then build_record=(--trace-build "$build"); fi
-    if [ "$STUDY" = write ]; then
+    if [ "$write_micro" = 1 ]; then
         args+=(--micro-suite write-isolation --micro-threads 4)
         if [ "$action" = run ]; then args+=(--micro-repeat "${name##*_r}"); fi
         if [ "$backend" = verbs ]; then args+=(--gpu-pci "${URMA_DIAG_GPU_PCI:-0000:21:00.0}"); fi
@@ -224,7 +234,7 @@ if [ "$STUDY" != gap ]; then
         if [[ "$PART" != all && "$name" != "${PART}_"* ]]; then continue; fi
         backend=verbs; plan=default; cadence=paced
         if [[ "$name" == urma_* ]]; then backend=urma; plan=peer-tail-off; fi
-        if [[ "$STUDY" == write && "$backend" == urma ]]; then plan=peer-off; fi
+        if [[ "$STUDY" == write && "$backend" == urma && "$name" != *_dispatch_* ]]; then plan=peer-off; fi
         if [[ "$STUDY" == receive && "$name" == *_probe ]]; then cadence=on; fi
         run_one run "$name" "$backend" "$plan" "$((PORT + 2*i))" "$cadence"
     done
