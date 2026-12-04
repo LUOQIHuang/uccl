@@ -8,11 +8,28 @@
 
 | Normal 入口 | 实际执行及计时范围 |
 | --- | --- |
-| Layout 与首次 Dispatch | Python 调用 Layout 生成路由，未缓存的 Dispatch 运行 `notify_dispatch` 交换跨机计数与通道元数据，并取得接收数量，随后运行主 kernel。这里的准备路径也包含 WRITE、QUIET 和屏障。后续计时复用这一步生成的 handle。 [Python 入口](../../ep/bench/buffer.py#L1476-L1587) · [首次通知调用](../../ep/src/uccl_ep.cc#L1035-L1134) · [元数据交换](../../ep/src/internode.cu#L141-L272) |
+| Layout 与首次 Dispatch | Layout kernel 在本地生成路由和计数。未缓存的 Dispatch 运行 `notify_dispatch` 交换每个 rank 和 expert 的 token 数，取得接收数量后启动主 kernel。首次通知包括 **2 次 QUIET、3 次跨机 BARRIER**。后续计时复用这一步生成的 handle。 [Layout 调用](../../ep/src/uccl_ep.cc#L624-L699) · [首次通知调用](../../ep/src/uccl_ep.cc#L1035-L1134) · [元数据交换](../../ep/src/internode.cu#L167-L272) · [第三次 BARRIER](../../ep/src/internode.cu#L386-L391) |
 | 已缓存 BF16 Dispatch | benchmark 将 `x`、`handle`、`config` 一起传给 `buffer.dispatch`。通信流先运行 `cached_notify`，然后运行主 `dispatch` kernel。调用流上的事件包住整个调用，因此 API 耗时含准备及流衔接。计时器自身的 `dist.barrier()` 在事件外。路由的 top-k 为 8，缓存调用未附带 top-k 张量，跨机 payload 不携带这些张量。 [归档 benchmark](results/normal_payload_width_01/urma_pre/node0/normal.py#L447-L485) · [PyTorch 计时边界](event_runtime.py#L89-L129) · [C++ 调用](../../ep/src/uccl_ep.cc#L1177-L1244) |
 | Normal Combine | `cached_notify` 执行跨机准备和接收索引整理，主 kernel 走本地归约、按 chunk WRITE、tail 通知、等待预期 tail、归约写出及 head 反馈。跨机算子仍由同一 Proxy 后端执行。后期两个后端的 Combine 都出现约 133 ms 的数量级变化，本文的性能归因限于 Dispatch。 [C++ 调用](../../ep/src/uccl_ep.cc#L1288-L1338) · [Combine 准备](../../ep/src/internode.cu#L1972-L2020) · [Combine 发送](../../ep/src/internode.cu#L2991-L3037) · [Combine 接收和反馈](../../ep/src/internode.cu#L3090-L3215) · [Combine 口径复核](COMBINE_BASELINE_AUDIT_20261124.zh-CN.md) |
 
 选中 URMA 时，Proxy 初始化完成 URMA transport 后直接返回，跳过 verbs 初始化。运行中的 CQE 轮询、命令提交和屏障也进入对应后端。这里确认的是 UCCL Normal 的跨机操作。进程组初始化及 benchmark 自身的进程组通信有单独路径。 [Proxy 初始化](../../ep/src/proxy.cpp#L372-L512) · [完成轮询选择](../../ep/src/proxy.cpp#L885-L900) · [提交选择](../../ep/src/proxy.cpp#L1603-L1616)
+
+## Normal 算子的实现和调用位置
+
+| GPU 侧入口 | 实测 verbs 后端 | 实测 URMA 后端 |
+| --- | --- | --- |
+| `nvshmemi_ibgda_put_nbi_warp<true>` 发布 `CmdType::WRITE` | `IBV_WR_RDMA_WRITE`，按 FIFO 对应的 RC 数据 QP 提交到对端 DMA-BUF MR。跨 MR 分段时，最后一条子 WR 产生该逻辑命令的 CQE。 | `URMA_OPC_WRITE`，按 FIFO 对应的数据 jetty 提交到对端显存 segment，本轮设置 `RELAX`。GPU 侧共用 Normal 的 4 B 对齐偏移编码。 [GPU 命令](../../ep/include/uccl_ibgda.cuh#L26-L85) · [verbs WRITE](../../ep/src/rdma.cpp#L1890-L2027) · [URMA WRITE](../../ep/src/urma_transport.cpp#L641-L680) |
+| `nvshmemi_ibgda_amo_nonfetch_add<true>` 对远端发布 `CmdType::ATOMIC` | 原生 `IBV_WR_ATOMIC_FETCH_AND_ADD`，按 FIFO 选 QP，置 `IBV_SEND_SIGNALED`，此处无显式 `IBV_SEND_FENCE`。verbs 代码另有根据设备能力选用的原子模拟分支。 | `URMA_OPC_FADD`，按 FIFO 选数据 jetty，目标为对端 GPU 的原子计数区。使用 64 位加法、`STRONG` 和逐请求 fence；204 的 `tail-off` 只关数据 `Tail` 的 fence。两后端都把旧值写入发送端主机 scratch，GPU 调用方不消费该返回值。同 rank 直接走 GPU `atomicAdd`。 [GPU ATOMIC](../../ep/include/uccl_ibgda.cuh#L179-L220) · [verbs 原子与分支](../../ep/src/rdma.cpp#L3628-L3704) · [URMA 角色解码](../../ep/src/proxy.cpp#L1376-L1386) · [URMA FADD](../../ep/src/urma_transport.cpp#L681-L705) |
+| `nvshmem_sync_with_same_gpu_idx` 发布 `CmdType::BARRIER` | 每 rank 的 GPU 只向 Proxy 0 发布一条。对照运行中 204→202 报到、202→204 放行走零字节 `WRITE_WITH_IMM`，对端 Proxy 从接收 CQE 取得控制消息。 | GPU 同样只向 Proxy 0 发布一条。控制 jetty 0 向对端主机内存的到达或放行字执行 `STRONG + fence FADD`。对端 Proxy 读取本机字判断条件。该 FADD 属于 `Kind::Barrier`，不受数据 `Tail` 的 fence 开关控制。代码中的 `barrier_block` 另做节点内 GPU 同步。 [GPU BARRIER](../../ep/include/uccl_ibgda.cuh#L389-L438) · [verbs 控制发送](../../ep/src/proxy.cpp#L2066-L2116) · [verbs 控制接收](../../ep/src/rdma.cpp#L2573-L2615) · [URMA 屏障流程](../../ep/src/proxy.cpp#L2229-L2303) · [控制 jetty 选择](../../ep/src/urma_transport.cpp#L815-L826) · [节点内屏障](../../ep/include/ep_utils.cuh#L1030-L1066) |
+
+Normal 的跨机主 kernel 使用上述算子的顺序如下。
+
+| 程序位置 | 实际调用和等待条件 |
+| --- | --- |
+| 首次及缓存 **Dispatch 主 kernel** | 每条逻辑通道先 WRITE token 计数和前缀到对端元数据区。1 GPU/节点时为 **16 B**，对端等四个元数据字变为负数。随后每批发布 **payload WRITE → 同 FIFO 的 tail FADD**，tail 增加该批 token 数。接收 GPU 先等 tail，再判断 token epoch 并转发。消费进度达到条件后从 **`channel_id + num_channels`** 发 head FADD。旧打点里的首次 WRITE 是首个 **payload** WRITE，前面的元数据 WRITE 已发布。 [元数据发送](../../ep/src/internode.cu#L738-L811) · [元数据等待](../../ep/src/internode.cu#L1252-L1288) · [首次 payload 标记与 tail](../../ep/src/internode.cu#L1155-L1235) · [接收检查](../../ep/src/internode.cu#L1353-L1448) · [head 反馈](../../ep/src/internode.cu#L1581-L1609) |
+| **Combine 主 kernel** | 本地逐批归约后发布 **结果 WRITE → 同 FIFO 的 tail FADD**。目标为 token 的原始来源节点。接收 GPU 用 Dispatch handle 中的索引等待预期 tail，随后读结果并归约输出。MetaX 分支经接收侧协调逻辑发 head FADD。该读取路径没有 Dispatch 的 token epoch 检查。两个主 kernel 的 tail 都传 `NormalAtomicRole::Tail`，所以相同的进程级 `tail-off` 会作用于 **Dispatch 和 Combine**。 [Combine 发送](../../ep/src/internode.cu#L2893-L3043) · [MetaX head 反馈](../../ep/src/internode.cu#L3058-L3113) · [按 tail 等待和读取输出](../../ep/src/internode.cu#L3115-L3160) |
+
+实测 non-EFA Normal 把 payload WRITE 和 tail FADD 发布成独立命令，**GPU 顺序发布、远端看到 tail、发送端 Proxy 取得 CQE**是不同的观测边界。URMA 的数据 FADD 角色、`place_order`、fence 和 CQE 策略也各自独立。本轮 `completion=all`，WRITE 与 FADD 各自请求完成记录。Dispatch 的 fence 优化实测收益不能直接套到 Combine；评估 Combine 的 tail-off 时需要单独核对输出正确性和时延。另一个诊断边界是 Normal 的 Combine WRITE 和 head/tail 调用同样将 `is_combine` 传为 `false`，按该命令位分类的 Proxy 计数不能区分两个 Normal 主 kernel，应按 benchmark 的调用窗口区分。 [独立命令](../../ep/src/internode.cu#L1185-L1233) · [完成策略](../../ep/src/urma_transport.cpp#L655-L690) · [策略分支](../../ep/src/urma_transport.cpp#L707-L731) · [Proxy 诊断分类](../../ep/src/proxy.cpp#L1346-L1357)
 
 ## 共同流程和真正不同的部分
 
