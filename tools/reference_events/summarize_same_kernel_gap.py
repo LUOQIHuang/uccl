@@ -21,9 +21,13 @@ CASES = {
 SHARED_RUNTIME = ('host', 'boot', 'kernel', 'torch', 'maca', 'gpu_versions', 'benchmark_sha', 'ifname', 'gpu')
 SHARED_FLAGS = ('USE_METAX', 'USE_DMABUF', 'MAX_NUM_GPUS', 'NUM_MAX_NVL_PEERS', 'PER_EXPERT_BATCHING')
 NATIVE_SUFFIXES = {'.h', '.hpp', '.cuh', '.cpp', '.cc', '.cu'}
+DEVICE_PLANS = {
+    '202c1-204c0': ('udmac1d1e2', 'udmac0d1e2'),
+    'same': ('udmac0d1e2', 'udmac0d1e2'),
+}
 
 
-def comparable(data, name, plan, rank):
+def comparable(data, name, plan, rank, device_plan='202c1-204c0'):
     identity = dict(data['identity'])
     backend = 'verbs' if plan == 'verbs' else 'urma'
     if data['c']['job'] != name or identity['backend'] != backend or identity['kernel'] != KERNEL:
@@ -44,7 +48,8 @@ def comparable(data, name, plan, rank):
         if identity.pop('normal_fadd_fence_plan') != plan or identity['normal_submit_schedule'] != 'lane-mixed':
             raise ValueError(f'wrong URMA fence or submit plan: {name}, rank {rank}')
         identity.pop('normal_fadd_fence')  # Effective per-rank setting is checked by case_data.
-        if identity['device'] != ('udmac1d1e2', 'udmac0d1e2')[rank]:
+        if (identity['device'] != DEVICE_PLANS[device_plan][rank]
+                or (device_plan == 'same' and data['c'].get('urma_device_plan') != 'same')):
             raise ValueError(f'wrong URMA device: {name}, rank {rank}')
     return identity
 
@@ -80,14 +85,14 @@ def gap_metrics(rounds):
     )
 
 
-def summarize(root, output):
+def summarize(root, output, device_plan='202c1-204c0'):
     backend_signatures, common_signatures = {}, {}
     rounds, paired_calls, contexts = {}, [], []
     for name, plan in CASES.items():
         samples, rank_cvs = [], []
         for rank in (0, 1):
             data = base.case_data(root / name, rank, False, reference_events='paced')
-            identity = comparable(data, name, plan, rank)
+            identity = comparable(data, name, plan, rank, device_plan)
             module_sha = data['runtime']['module_sha']
             signature = (identity, module_sha)
             if backend_signatures.setdefault((rank, identity['backend']), signature) != signature:
@@ -113,6 +118,7 @@ def summarize(root, output):
         rounds[name] = dict(case=name, mean_us=avg, max_cv_pct=max(*rank_cvs, pstdev(values) / avg * 100))
 
     result = gap_metrics(rounds)
+    result['urma_device_plan'] = device_plan
     output.mkdir(parents=True, exist_ok=False)
     base.write(output / 'rounds.csv', list(rounds.values()))
     base.write(output / 'paired_calls.csv', paired_calls)
@@ -127,5 +133,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--urma-device-plan', choices=DEVICE_PLANS, default='202c1-204c0')
     args = parser.parse_args()
-    summarize(args.root, args.output)
+    summarize(args.root, args.output, args.urma_device_plan)

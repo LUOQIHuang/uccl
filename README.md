@@ -13,6 +13,8 @@
 
 </div>
 
+本分支的算子实现、Normal 实测结论和双端复现步骤见 [UCCL-EP URMA Normal 技术交接](docs/URMA_NORMAL_HANDOFF.zh-CN.md)。
+
 ## About 
 
 UCCL is an efficient communication library for GPUs, covering collectives, P2P (e.g., KV cache transfer, RL weight transfer), and EP (e.g., IBGDA), with two key focuses: 

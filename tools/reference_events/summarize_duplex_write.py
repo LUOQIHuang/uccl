@@ -11,10 +11,10 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'test/urma_mode_parity'))
 from normal_notify_support import WRITE_GEOMETRIES, write_isolation_points
 from phase_support import distribution
-from summarize_same_kernel_gap import KERNEL, LABEL, base, comparable, drift_pct, shared_signature
+from summarize_same_kernel_gap import DEVICE_PLANS, KERNEL, LABEL, base, comparable, drift_pct, shared_signature
 
 
-def read_run(node, backend, rank, repeat, identities, environments):
+def read_run(node, backend, rank, repeat, identities, environments, device_plan='202c1-204c0'):
     case = node/'micro'
     setup = base.read(node/'setup.json')
     status = base.read(case/'status.json')
@@ -41,10 +41,11 @@ def read_run(node, backend, rank, repeat, identities, environments):
         runtime = base.read(case/'runtime.json')
         libs = runtime['selected_runtime_hashes']
         manifest = base.read(node/'build_manifest.json')
-        expected_device = ('udmac1d1e2','udmac0d1e2')[rank]
+        expected_device = DEVICE_PLANS[device_plan][rank]
         fence = ('on','off')[rank]
         log = (case/'bench.log').read_text(errors='replace')
         if (config['suite'] != 'write-isolation' or config['device'] != expected_device
+                or config.get('urma_device_plan','202c1-204c0') != device_plan
                 or config['normal_fadd_fence_plan'] != 'peer-off' or runtime['notify_version'] != 1
                 or runtime['normal_fadd_fence'] != fence or f'role=unknown fence={fence} order=strong' not in log
                 or path['channels'] != 8 or path['write_order'] != 'relax' or path['atomic_order'] != 'strong'
@@ -99,7 +100,7 @@ def read_run(node, backend, rank, repeat, identities, environments):
     return results
 
 
-def read_dispatch_anchors(root, identities, environments):
+def read_dispatch_anchors(root, identities, environments, device_plan='202c1-204c0'):
     controls, common, local, paired = [], {}, {}, {}
     for backend, plan in (('rdma','verbs'), ('urma','peer-tail-off')):
         for phase in ('pre','post'):
@@ -107,7 +108,7 @@ def read_dispatch_anchors(root, identities, environments):
             samples = []
             for rank in (0,1):
                 data = base.case_data(root/name, rank, False, reference_events='paced')
-                identity = comparable(data, name, plan, rank)
+                identity = comparable(data, name, plan, rank, device_plan)
                 module_sha, _, ifname, hca, device = identities[backend,rank]
                 host, boot, torch, maca, versions, _ = environments[rank]
                 if (data['runtime']['module_sha'] != module_sha
@@ -141,12 +142,12 @@ def read_dispatch_anchors(root, identities, environments):
         positive_gap_in_both=pre>0 and post>0)
 
 
-def summarize(root, output, require_dispatch_anchor=False):
+def summarize(root, output, require_dispatch_anchor=False, device_plan='202c1-204c0'):
     identities, environments, stats = {}, {}, {}
     runs = []
     for backend in ('rdma','urma'):
         for repeat in (1,2,3):
-            results = [read_run(root/f'{backend}_r{repeat}'/f'node{rank}', backend, rank, repeat, identities, environments)
+            results = [read_run(root/f'{backend}_r{repeat}'/f'node{rank}', backend, rank, repeat, identities, environments, device_plan)
                        for rank in (0,1)]
             for point in write_isolation_points(repeat):
                 label, size = point['label'], point['geometry']['bytes']
@@ -170,13 +171,14 @@ def summarize(root, output, require_dispatch_anchor=False):
     drift = max((max(v)-min(v))/median(v)*100 for v in cell_medians)
     anchor_controls, anchor = [], None
     if require_dispatch_anchor or any(root.glob('*_dispatch_*')):
-        anchor_controls, anchor = read_dispatch_anchors(root, identities, environments)
+        anchor_controls, anchor = read_dispatch_anchors(root, identities, environments, device_plan)
     output.mkdir(parents=True, exist_ok=False)
     base.write(output/'runs.csv',runs)
     base.write(output/'comparison.csv',comparison)
     if anchor is not None:
         base.write(output/'dispatch_anchors.csv',anchor_controls)
     (output/'decision.json').write_text(json.dumps(dict(max_repeat_span_pct=drift,stable=drift<=5,
+        urma_device_plan=device_plan,
         dispatch_anchor=anchor,
         stable_positive_dispatch_gap=bool(anchor and anchor['stable'] and anchor['positive_gap_in_both']),
         note='CPU submission-to-CQ-drain spans, with TCP coordination and GPU validation outside timing. '
@@ -189,5 +191,6 @@ if __name__ == '__main__':
     parser.add_argument('--root',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--require-dispatch-anchor',action='store_true')
+    parser.add_argument('--urma-device-plan', choices=DEVICE_PLANS, default='202c1-204c0')
     args = parser.parse_args()
-    summarize(args.root,args.output,args.require_dispatch_anchor)
+    summarize(args.root,args.output,args.require_dispatch_anchor,args.urma_device_plan)

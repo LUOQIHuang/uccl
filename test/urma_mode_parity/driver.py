@@ -181,9 +181,10 @@ def parser():
         p.error('peer4 requires Normal Dispatch focus paced/on check/run with default submission schedule')
     if isolation and (args.backend!='urma' or args.mode!='normal' or args.action not in ('check','micro')
                       or not args.dispatch_focus or args.reference_events!='paced' or args.reference_profile!='legacy'
-                      or args.normal_fadd_fence_plan!='peer-off' or args.urma_device_plan!='202c1-204c0'
+                      or args.normal_fadd_fence_plan!='peer-off'
+                      or (args.urma_device_plan=='same' and args.urma_device!='udmac0d1e2')
                       or (args.micro_threads,args.warmups,args.samples)!=(4,20,50)):
-        p.error('write isolation requires same-kernel paced URMA build, peer-off and fixed 4/20/50 micro settings')
+        p.error('write isolation requires paced URMA, c1/c0 or c0/c0 devices, peer-off and fixed 4/20/50 micro settings')
     if args.normal_fadd_fence_plan!='default' and (args.backend!='urma' or args.mode!='normal' or not args.dispatch_focus or args.reference_events not in ('batch','paced','on') or (args.normal_submit_schedule!='lane-mixed' and not batch_submit) or args.normal_window_plan not in ('default','both32') or args.normal_completion!='all' or (args.action not in ('check','run') and not isolation)):
         p.error('FADD fence experiment requires URMA Normal Dispatch focus batch/paced/on check/run with default window/submission/completion')
     if args.normal_retire_plan!='ordered' and (args.backend!='urma' or args.mode!='normal' or not args.dispatch_focus or args.reference_events!='paced' or args.reference_profile!='legacy' or args.normal_window_plan!='default' or args.normal_submit_schedule!='lane-mixed' or args.normal_completion!='all' or args.normal_fadd_fence_plan not in ('default','all-on') or args.action not in ('check','run')):

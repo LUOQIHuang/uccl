@@ -12,6 +12,7 @@ export URMA_DIAG_INCLUDE_DIR=${URMA_DIAG_INCLUDE_DIR:-"$URMA_DIAG_HOME/metax_dev
 KERNEL=6.6.0-gdr_f00955680_diag
 RANK= ACTION=check STUDY=gap PART=all JOB= MASTER=141.61.17.202 PORT= GID=3 HCA= IFACE=
 VERBS_BUILD= URMA_BUILD= STREAM_TREE= DISPATCH_ANCHOR=0
+DEVICE_PLAN=202c1-204c0
 ROOT="$URMA_DIAG_HOME/metax_dev/same_kernel_gap_results"
 while [ "$#" -gt 0 ]; do
     if [ "$1" = --dispatch-anchor ]; then DISPATCH_ANCHOR=1; shift; continue; fi
@@ -28,6 +29,7 @@ while [ "$#" -gt 0 ]; do
         --ifname) IFACE=${2:?};;
         --verbs-build) VERBS_BUILD=${2:?};;
         --urma-build) URMA_BUILD=${2:?};;
+        --urma-device-plan) DEVICE_PLAN=${2:?};;
         --stream-tree) STREAM_TREE=${2:?};;
         --output) ROOT=${2:?};;
         *) echo "unknown argument: $1" >&2; exit 2;;
@@ -86,7 +88,12 @@ esac
     echo '--dispatch-anchor requires --study write with part all, urma or rdma' >&2; exit 2;
 }
 [[ ( "$RANK" == 0 || "$RANK" == 1 ) && "$JOB" =~ ^[a-zA-Z0-9_-]+$ ]] || exit 2
-[[ "$ACTION" == check || "$ACTION" == run || ( "$ACTION" == setup && ( "$STUDY" == stream || "$STUDY" == waits ) ) ]] || exit 2
+case "$DEVICE_PLAN" in
+    202c1-204c0) ;;
+    same) [[ "$STUDY" == write || "$STUDY" == gap ]] || exit 2;;
+    *) echo 'URMA device plan must be 202c1-204c0 or same (c0 on both nodes)' >&2; exit 2;;
+esac
+[[ "$ACTION" == check || "$ACTION" == run || ( "$ACTION" == setup && ( "$STUDY" == stream || "$STUDY" == waits || "$STUDY" == write || "$STUDY" == gap ) ) ]] || exit 2
 case "$PART" in
     all) ;;
     urma|rdma) [[ "$STUDY" == relief || "$STUDY" == write ]] || exit 2;;
@@ -101,6 +108,7 @@ if [ "$RANK" = 0 ]; then
 else
     DEFAULT_HCA=rocep40s0f0; DEFAULT_IFACE=enp34s0f5u1u4; DEVICE=udmac0d1e2
 fi
+if [ "$DEVICE_PLAN" = same ]; then DEVICE=udmac0d1e2; fi
 HCA=${HCA:-$DEFAULT_HCA}
 IFACE=${IFACE:-${URMA_DIAG_IFNAME:-$DEFAULT_IFACE}}
 DEST="$HERE/results/$JOB"
@@ -118,7 +126,7 @@ if [ "$PART" = smoke ]; then
     bash "$HERE/recover.sh" --step paced --job urma_smoke --node-rank "$RANK" \
         --master-addr "$MASTER" --port "$PORT" --ifname "$IFACE" --build-dir "$URMA_BUILD" \
         --gpu-pci "${URMA_DIAG_GPU_PCI:-0000:21:00.0}" --atomic-port auto \
-        --urma-device "$DEVICE" --urma-device-plan 202c1-204c0 --normal-fadd-fence-plan peer-tail-off \
+        --urma-device "$DEVICE" --urma-device-plan "$DEVICE_PLAN" --normal-fadd-fence-plan peer-tail-off \
         --output "$ROOT" --destination "$DEST"
     echo "SAME_KERNEL_${STUDY^^}_SMOKE_PASSED rank=$RANK destination=$DEST/urma_smoke"
     exit 0
@@ -155,7 +163,7 @@ run_one() {
     mkdir -p -- "$console"
     if [ "$action" = check ]; then console=$(mktemp -d "$console/check.XXXXXX"); fi
     local write_micro=0
-    if [[ "$STUDY" == write && "$name" != *_dispatch_* ]]; then
+    if [[ "$STUDY" == write && "$action" != build && "$name" != *_dispatch_* ]]; then
         write_micro=1
         warmups=20; samples=50
         if [ "$action" = run ]; then driver_action=micro; fi
@@ -175,7 +183,7 @@ run_one() {
     else
         args+=(--dispatch-focus --reference-events "$cadence")
         if [ "$backend" = verbs ]; then args+=(--no-profile --repeats 1)
-        else args+=(--phase-suite --api-only --urma-device "$DEVICE" --urma-device-plan 202c1-204c0
+        else args+=(--phase-suite --api-only --urma-device "$DEVICE" --urma-device-plan "$DEVICE_PLAN"
             --gpu-pci "${URMA_DIAG_GPU_PCI:-0000:21:00.0}" --atomic-port auto
             --normal-fadd-fence-plan "$plan" --require-normal-atomic-roles --require-normal-retire
             --normal-window-plan default --normal-retire-plan ordered --normal-completion all

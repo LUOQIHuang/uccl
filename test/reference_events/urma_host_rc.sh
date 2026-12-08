@@ -18,6 +18,11 @@ else
     DEVICE=udmac0d1e2
     IFACE=${URMA_DIAG_IFNAME:-enp34s0f5u1u4}
 fi
+case "${URMA_HOST_RC_DEVICE_PLAN:-202c1-204c0}" in
+    202c1-204c0) ;;
+    same) DEVICE=udmac0d1e2 ;;
+    *) echo 'URMA_HOST_RC_DEVICE_PLAN must be 202c1-204c0 or same' >&2; exit 2 ;;
+esac
 DIAG_HOME=${URMA_DIAG_HOME:-/home/h00918771}
 LIB=${URMA_DIAG_LIBRARY_DIR:-$DIAG_HOME/metax_dev/urma_after_kernel_20261029/diag/umdk_private_618957c3/lib}
 PY=${URMA_DIAG_PYTHON:-python3}

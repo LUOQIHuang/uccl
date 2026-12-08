@@ -14,6 +14,25 @@ from test_case_control import namespace
 
 
 class DevicePairTests(unittest.TestCase):
+    def test_write_micro_accepts_both_handoff_device_plans(self):
+        ns = driver_functions('urma')
+        common = ['driver','--action','micro','--job','handoff','--mode','normal',
+                  '--master-addr','127.0.0.1','--phase-suite','--api-only',
+                  '--dispatch-focus','--reference-events','paced',
+                  '--normal-fadd-fence-plan','peer-off','--micro-suite','write-isolation',
+                  '--micro-threads','4','--warmups','20','--samples','50']
+        for plan, devices in (('same', ('udmac0d1e2','udmac0d1e2')),
+                              ('202c1-204c0', ('udmac1d1e2','udmac0d1e2'))):
+            for rank, device in enumerate(devices):
+                argv = common + ['--node-rank',str(rank),'--urma-device-plan',plan,
+                                 '--urma-device',device]
+                with patch.object(sys,'argv',argv):
+                    args = ns['parser']()
+                    self.assertEqual(ns['environment'](args)['UCCL_URMA_DEV_NAME'], device)
+                with patch.object(sys,'argv',argv + ['--urma-device','udmac0d1e3']), \
+                     patch('sys.stderr',io.StringIO()), self.assertRaises(SystemExit):
+                    ns['parser']()
+
     def test_plan_validates_local_devices_and_preserves_shared_workload_checks(self):
         ns=driver_functions('urma')
         base=['driver','--job','pair','--mode','normal','--urma-device-plan','202c1-204c0']
