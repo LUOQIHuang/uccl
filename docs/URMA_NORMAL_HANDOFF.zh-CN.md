@@ -8,6 +8,8 @@
 - [后续试验及运行脚本](#4-后续试验及运行脚本)
 - [代码、测试与原始资料](#5-代码测试与原始资料)
 
+**接手顺序。** 先从第 2 节沿 `test_internode.py → Buffer → internode.cu → Proxy → transport` 读一遍。改动涉及搬运、通知或回收时，先跑第 5 节的 CPU 检查，再用第 4 节在双机完成预检、128-token 正确性和正式对照。202 与 204 在 Normal 中都发送也都接收，节点号始终指观测所在的本机。LL 兼容性和历史数据入口列在第 2、5 节。
+
 ## 1. 算子实现与实验数据
 
 本文的「原版」指实测的 **non-EFA 原生 verbs + DMA-BUF**。最可靠的后端对照来自同一份源码分别构建的 `USE_URMA=0` 和 `USE_URMA=1`。两端较新的构建清单逐项比对，103 个源码哈希一致，记录的编译开关只有 `USE_URMA` 不同。URMA 由 `UCCL_EP_TRANSPORT=urma` 在运行时选择，初始化完成 URMA transport 后跳过 verbs 初始化，后续提交和完成轮询进入相应后端。PyTorch 进程组、MCCL 和 TCP 引导属于单独的通信路径。 [verbs 构建清单](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_payload_width_01/rdma_pre/node0/module_manifest.json) · [URMA 构建清单](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_payload_width_01/urma_pre/node0/build_manifest.json) · [后端选择](../ep/include/ep_backend.hpp#L9-L23) · [Proxy 初始化](../ep/src/proxy.cpp#L372-L512) · [轮询分支](../ep/src/proxy.cpp#L885-L900) · [提交分支](../ep/src/proxy.cpp#L1603-L1616)
@@ -20,6 +22,8 @@
 | **QUIET** · `nvshmemi_ibgda_quiet`。GPU 发控制命令并等 FIFO 确认，供缓冲区复用。 | 每 Proxy 选一条 FIFO，共 **4 条**。CPU helper 连续三次空 CQ 后记 ACK，所选 FIFO 仍按序回收。该 helper 本身没有真实在途计数检查。 | 每 Proxy 的每条 FIFO 都发，共 **32 条**。各命令排在本 FIFO 旧命令之后，Proxy 轮询真实在途 WR 到零，再记 ACK。GPU 等所有 FIFO 确认。QUIET 是本地 GPU→Proxy 命令。 [GPU 发布](../ep/include/uccl_ibgda.cuh#L326-L385) · [verbs QUIET](../ep/src/proxy.cpp#L1748-L1790) · [URMA 在途计数](../ep/src/proxy.cpp#L1300-L1339) · [URMA QUIET](../ep/src/proxy.cpp#L1468-L1483) · [FIFO 回收](../ep/src/proxy.cpp#L925-L959) |
 
 URMA 的 `place_order`、`fence` 和完成顺序是独立设置。按公开接口说明，fence 约束前序 READ/atomic 完成与当前请求的发送，STRONG placement 约束有排序标记的事务执行。当前配置 `completion=all` 为 WRITE 与 FADD 分别请求本端完成记录。在程序里还要区分三个时间点，即**远端 GPU 看到 tail／数据、FADD 旧值回写可读、发送端 CPU 通过 SDK 取得 CQE**。这三点可以在不同时间发生。 [URMA API 说明](https://docs.openeuler.org/zh/docs/24.03_LTS_SP3/unifiedbus/unifiedbus/urma/URMA%20API%20Guide.ch.html) · [完成位及可选合并策略](../ep/src/urma_transport.cpp#L655-L731) · [URMA 完成解析](../ep/src/urma_transport.cpp#L880-L938)
+
+接收 GPU 达到 tail 与数据有效条件后即可消费，发送端的 SDK CQE 另用于释放软件在途名额。在同一 FIFO 中保留 WRITE 与通知的对应关系、GPU 数据可见条件以及回收顺序，是修改后端时的三项验证点。历史 tail-off 下，204 的 WRITE→FADD 两个 SDK 完成观测间隔中位数由 **446.19 μs 变为 0 μs**，FADD 返回槽已可读到 SDK 取得完成仍约 **351–356 μs**。两个完成可在同一轮 poll 返回，局部间隔不能用来直接估计完整 Dispatch 收益。 [返回槽与完成边界](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/fadd_path/WRITE_FADD_PROGRESS.zh-CN.md)
 
 ### 算子实验记录
 
@@ -45,6 +49,8 @@ URMA 的 `place_order`、`fence` 和完成顺序是独立设置。按公开接�
 | Combine | 复用 `cached_notify`，额外整理接收索引。先本地归约，再按批 **结果 WRITE → 同 FIFO 的 tail FADD** 发回 token 来源节点。接收 GPU 等到预期 tail 后读数据、归约并输出，消费进度由 head FADD 回传。该读取路径没有 Dispatch 的 token epoch 检查。 | [C++ 调用](../ep/src/uccl_ep.cc#L1288-L1338) · [索引准备](../ep/src/internode.cu#L1972-L2020) · [Combine 发送](../ep/src/internode.cu#L2893-L3043) · [Combine 接收与 head](../ep/src/internode.cu#L3058-L3160) |
 
 Normal 的模式适配把数据请求按 FIFO 分到各自 QP／jetty。实测每端 **4 个 Proxy × 8 条 FIFO**，URMA 每 Proxy 配 **8 条数据 jetty + 1 条控制 jetty**。24 SM 对应 12 个逻辑通道。数据和 tail 用键 `channel_id`，head 用 `channel_id + 12`。两边都共用每 FIFO **8 个软件在途名额**和按序回收逻辑。普通数据命令在 Proxy 收取时已从 GPU→CPU FIFO pop，拿到 CQE 且顺序允许时才归还软件名额。远端存 token 的环是另外一块缓冲区。URMA 模式适配先建立普通 FIFO、数据/控制端点和显存原子路径，后续 fence A/B 才单独验证性能收益。 [模式适配提交](https://github.com/LUOQIHuang/uccl/commit/27054f25) · [模式和数据 lane](../ep/include/urma_mode.hpp#L71-L89) · [FIFO 映射](../ep/include/uccl_ibgda.cuh#L35-L53) · [收取与额度](../ep/src/proxy.cpp#L1004-L1078) · [FIFO 按序规则](../ep/include/normal_fifo_retire.hpp#L13-L36)
+
+设备端申请的发送队列深度为 **2048**，URMA JFC 和相应 verbs CQ 的申请深度为 **4096**。前述 8 是软件命令上限，数据 WRITE 和通知都占名额。正式完整调用由 runner 禁用 Proxy 应用层绑核，双向微测则每端明确绑定 4 个 worker，并核对两后端在同一节点的放置。 [线程与深度常量](../ep/include/common.hpp#L63-L82) · [URMA 队列](../ep/src/urma_transport.cpp#L269-L315) · [verbs CQ](../ep/src/rdma.cpp#L1065-L1092) · [URMA benchmark 环境](../test/urma_mode_parity/driver.py#L230-L250) · [微测核对](../tools/reference_events/summarize_duplex_write.py#L28-L37)
 
 ### 优化做了什么
 
@@ -74,23 +80,33 @@ FP8 的两轮 tail-off 分别为 **7448.09 / 6290.46 μs**，尚无稳定收益�
 
 **WRITE placement 已有独立 A/B。** 在历史固定 4096-token 配置的两轮 URMA 对照中，202 的 BF16 Dispatch 从 RELAX 的 **7.964 ms** 上升至 STRONG 的 **99.968 ms**。这是 WRITE 的 placement 开关，两轮方向一致。上表的 tail-off A/B 则固定 WRITE 为 RELAX，只改指定 FADD 的 fence。 [WRITE placement 实测](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/urma_mode_parity/results/urma_normal_order_current_02/summary/order_comparison.csv) · [Normal WRITE 开关](../ep/src/urma_transport.cpp#L641-L680)
 
+### 模式适配与历史版本
+
+| 工作 | 已验证结果与代码入口 |
+| --- | --- |
+| **Normal／LL 分流** | LL 每 Proxy 对每远端使用单数据端点，默认 WRITE STRONG，FADD STRONG 及原有 fence。LL Dispatch 以 token 粒度写入并向计数槽通知，Combine 写回结果并递增对应通知，Normal 的 tail-off 开关在 LL 不生效。benchmark 默认 **128 tokens/rank**。 [模式与原子值](../ep/include/urma_mode.hpp#L71-L89) · [LL Dispatch WRITE](../ep/src/internode_ll.cu#L289-L308) · [LL Dispatch FADD](../ep/src/internode_ll.cu#L427-L473) · [LL Combine](../ep/src/internode_ll.cu#L1032-L1140) · [默认参数](../ep/bench/test_low_latency.py#L584-L599) |
+| **GPU 显存注册修复** | v2_01/v2_02 遇到 GPU atomic segment 注册失败。v2_03 使用满足注册页对齐的 fine-grained 视图，同时保留原始分配的所有权，两端 Normal 和 LL 正确性均通过。此次修复覆盖已复现的注册故障。 [对齐修复](https://github.com/LUOQIHuang/uccl/commit/90f1c905) · [对齐分配](../ep/src/uccl_proxy.cpp#L15-L44) · [释放所有权](../ep/src/urma_transport.cpp#L343-L371) · [注册检查](../ep/src/urma_transport.cpp#L464-L479) · [两端验收](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/urma_mode_parity/results/urma_mode_v2_03/ANALYSIS.zh-CN.md) |
+| **早期版本对照** | 204 BF16 Dispatch，私有旧 URMA **7.4452 ms**、v2_03 **8.5632 ms**，为异版本描述性对照。另一组历史 202 的 LL 无 hook 全调用，verbs **2.009 ms**、URMA **21.151 ms**，构建和内核不同，仅有 202 样本。历史私有版本、带 hook 的 SEND/RECV 分段与这组 LL 全调用属于不同口径。上面的 **4.07%** 只以同轮全开 fence 为基线。 [v2_03 与旧私有版](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/urma_mode_parity/results/urma_mode_v2_03/ANALYSIS.zh-CN.md) · [LL 无 hook 基线](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/urma_mode_parity/results/urma_phase_v1/ANALYSIS.zh-CN.md) |
+
 ## 3. 已确认的瓶颈证据
 
 | 已验证项 | 具体证据 | 可下的结论 |
 | --- | --- | --- |
 | **204 tail FADD 的 fence 有净代价** | 同内核单因素 A/B 追回 **344.39 μs**，两组反向配对方向一致。 | 这是目前有实测因果支持的部分成本。 [A/B](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_same_kernel_gap_01/summary/gap.json) |
-| **剩余差距与双向跨机负载相关** | 仅把 202→204 的远端 token 从 **4076 减到 2046**，204→202 保持 **4080**。verbs **7467.04→7379.88 μs**，URMA **8136.33→7515.99 μs**；差距 **669.30→136.11 μs**，缩小 **533.19 μs**。另一独立匹配实验仅减少 204 的本地 token，差距只缩小 **9.19 μs**。 | 定点减远端负载有明显效果。干预同时影响 WRITE 字节数和通知节奏，现阶段可确认的是负载敏感性。 [路由计数](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_payload_width_01/summary/hidden7168/routing.csv) · [7168 控制结果](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_payload_width_01/summary/hidden7168/controls.csv) · [本地减载对照](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_matched_relief_01/summary/comparison.csv) |
-| **等待在选中请求的 CQE 可读前已经累积** | 204 被选中的大 WRITE 从提交到 SDK 交付中位 **2793.87 μs**，CQE 可读后到交付的逐请求上界中位数仅 **4.44 μs**、最大 **7.78 μs**。 | 原始观察支持在该批目标请求中，CPU 晚读已可读 CQE 解释不了毫秒级等待。该组只采 9 次调用中四个 Proxy 的指定 WRITE/FADD，有归档身份缺项；不能推广成每条请求或两后端差距的占比。 [原始事件复核](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/normal_completion/results/normal_completion_01/ANALYSIS.zh-CN.md#2-慢请求的等待发生在哪里) |
+| **剩余差距与双向跨机负载相关** | 仅把 202→204 的远端 token 从 **4076 减到 2046**，204→202 保持 **4080**。verbs **7467.04→7379.88 μs**，URMA **8136.33→7515.99 μs**；差距 **669.30→136.11 μs**，缩小 **533.19 μs**。另一独立匹配实验仅减少 204 的本地 token，差距只缩小 **9.19 μs**。 | 干预同时影响 WRITE 字节数、接收工作量和通知节奏。hidden=3584 的窄负载对照未通过稳定门槛，结论限于通过验收的 7168 点。 [路由计数](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_payload_width_01/summary/hidden7168/routing.csv) · [载荷宽度验收](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_payload_width_01/summary/decision.json) · [7168 控制结果](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_payload_width_01/summary/hidden7168/controls.csv) · [本地减载对照](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_matched_relief_01/summary/comparison.csv) |
+| **实际挡住 204 第 6 块的是第 2 条 WRITE，且等待主要在 CQE 可读前** | `normal_blockers_04` 中，204 每次调用最晚被 Proxy 取走的第 6 块，有 **9/9** 次已在 FIFO、窗口满 8 且同通道第 2 条 WRITE 占住队首。等待下界中位 **677.32 μs**，其中窗口满且 CQE 不可读的下界中位 **671.90 μs**，覆盖累计等待至少 **99.16%**。CQE 可读到 SDK 取到的上界中位约 **4.47 μs**，SDK 返回到名额回收中位 **0.37 μs**。 | 该轮前后对照通过，204 探针相对控制 **+0.47%**。它定位了这批 URMA 请求的本端阻塞链。把第 6 块另延后约 **302 μs** 的独立干预没有稳定改变整体时延，因此不能拿 **671.90 μs** 抵扣整个后端差距。末块只有 2/9 次覆盖到实际 CQE。 [阻塞实测](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/normal_completion/results/normal_blockers_04/ANALYSIS.zh-CN.md) · [定点延后对照](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/normal_chunk_gate/results/normal_chunk6_gate_01/summary/decision.json) |
 | **该配置下可排除等 head 腾远端环空间** | 24 SM→12 通道。每通道最多 `ceil(4096/12)=342` 个输入 token，对一个远端最多写一份。每个远端接收环 **512 槽**，head 初始为 0，最大可能 tail 索引为 **341**，进不了 `tail_idx - head >= 512` 的等待条件。 | head 仍可争用共享资源。此处排除的是本配置下远端 token 环满导致后续 WRITE 停发。 [通道切分](../ep/include/ep_utils.cuh#L1068-L1075) · [512 槽设置](../ep/bench/test_internode.py#L191-L233) · [发送端等空间条件](../ep/src/internode.cu#L878-L918) · [head/tail 清零](../ep/src/internode.cu#L1954-L1968) |
 | **两项软件干预没有追回差距** | 两端每 FIFO 软件在途额度 **8→32**，两配对 BF16 分别 **+1.659%／+0.271%**。URMA 将提交从 `lane-mixed` 改为 `writes-first`，两配对 **+0.033%／−0.124%**。 | 已测试的扩窗和 WRITE/FADD 分阶段提交均没有稳定收益，交接后无需再扫同一参数。 [扩窗数据](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/urma_credit32_01/summary/decision.csv) · [提交组织数据](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/urma_writes_first_batch_01/summary/decision.csv) |
 
-**结案边界。** 已有分段探针显著移动了原来的后端差距，或编译探针本身改变无采集对照，不能作为关键路径分解。不能把历史 WRITE→FADD 完成间隔和 GPU 跨角色包络相加。当前报告在保留证据的同时，将剩余差距留作未闭合项。 [同流计时验收](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_same_kernel_stream_01/summary/decision.json) · [Receiver 验收](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_same_kernel_waits_02/summary/decision.json)
+**整体差异有历史观察，关键路径尚未闭合。** 异内核匹配采样里，202 从首 token 到首次 WRITE 的差约 **20 μs**，从首次 WRITE 发布前到最后入站 token 有效的包络差约 **721 μs**。同期 204 大 WRITE 本地完成 P95 为 verbs **2289.92 μs**、URMA **3449.89 μs**，SDK 提交中位 **0.70／0.75 μs**。这些观察把排查范围缩到提交后的持续推进。随后同内核的 verbs FIFO 探针令 202 慢 **10.48%**，Receiver 时间线把后端差额移动 **872.08 μs**，同流及 Receiver 等待拆分也未通过验收。现有材料不能给出可相加的双后端小阶段归因。 [历史阶段观察](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/NORMAL_REVIEW_20261123.zh-CN.md#3-大区间差距何时开始扩大) · [verbs FIFO 对照](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/verbs_fifo/results/verbs_same_kernel_fifo_01/summary/controls.csv) · [同内核 Receiver](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_same_kernel_receive_01/summary/decision.json) · [同流计时](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_same_kernel_stream_01/summary/decision.json) · [等待计数](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_same_kernel_waits_02/summary/decision.json)
 
 ## 4. 后续试验及运行脚本
 
 ### 优先运行同一窗口的基线和双向微测
 
 最新成功的是 **c0/c0**，两端均为 `udmac0d1e2`。128-token 短测只验证了这个环境能够走通。202 在该次短测的 BF16 Dispatch 为 **2150.02 μs**，仅 2 个有效样本，使用旧 4096-token 数据前，先在新设备组合上重新取得正式基线。若当前 boot 和构建仍是成功短测所用组合，可直接做正式预检。 [最新设备和短测结果](https://github.com/LUOQIHuang/uccl/tree/cbd7c640/test/reference_events/results/urma_c0_smoke_03)
+
+**内核和配套文件。** 原发行版内核 `6.6.0-145.3.34.165.oe2403sp3.aarch64` 已验证 verbs。该部署能枚举 UDMA，但未找到匹配的 MetaX GPU P2P bridge，PCIe Atomic Request 状态也未满足 URMA GPU 预检。诊断内核 `6.6.0-gdr_f00955680_diag` 上已分别跑通原生 verbs + DMA-BUF 和 URMA GPU，正式对照使用该内核。私有 UMDK 库及头文件、MetaX Python/Torch、MACA/KMD 和 UB 配置由实验环境提供。构建的 `manifest.json`、运行的 `preflight.json` 和实际模块 SHA 可核对身份。 [内核差异实测](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/kernel_diag/kernel_env_01_analysis.zh-CN.md) · [诊断内核 verbs 验收](https://github.com/LUOQIHuang/uccl/tree/cbd7c640/test/reference_events/results/verbs_same_kernel_01) · [源码及扩展身份检查](../test/urma_mode_parity/support.py#L19-L51)
 
 在两端拉取 `codex/urma-normal-handoff` 后进入仓库根目录。沿用成功短测的内核、MACA 和私有 UMDK 配套环境。202 设置 `RANK=0; IFACE=enp33s0; export URMA_DIAG_GPU_PCI=0000:26:00.0`。204 设置 `RANK=1; IFACE=enp34s0f5u1u4; export URMA_DIAG_GPU_PCI=0000:21:00.0`。两端用同一个新的 `JOB`。如果机器上的目录有变化，用 `URMA_DIAG_HOME`、`URMA_DIAG_PYTHON`、`URMA_DIAG_LIBRARY_DIR`、`URMA_DIAG_INCLUDE_DIR` 和 `MACA_PATH` 指定账户目录、MetaX Python、私有库、私有头文件和 MACA。使用历史构建时，可用 `--urma-build`、`--verbs-build` 指向各节点实际通过验证的目录。 [默认环境路径](../test/reference_events/run_same_kernel_gap.sh#L4-L16)
 
@@ -122,19 +138,19 @@ python3 tools/reference_events/summarize_duplex_write.py \
   --require-dispatch-anchor --urma-device-plan same
 ```
 
-先看 `decision.json` 和 `dispatch_anchors.csv` 的环境、CV、漂移与后端差额，再看 `comparison.csv` 的纯 WRITE 差、混合差及两种差的差值。完整 Dispatch 要求前后配对均值漂移 ≤3%、单端及配对 CV ≤5%、前后后端差额变化 ≤100 μs。微测每点三轮 P50 跨度 ≤5%，三轮方向一致且效应超过轮间波动后选下一步。历史差额 **619–669 μs** 是旧设备组合的参考，当前一轮用自身前后基线判读。 [汇总脚本](../tools/reference_events/summarize_duplex_write.py)
+先看 `decision.json` 和 `dispatch_anchors.csv` 的环境、CV、漂移与后端差额，再看 `comparison.csv` 的纯 WRITE 差、混合差及两种差的差值。汇总会核对 URMA 微测与完整 Dispatch 的私有库清单。完整 Dispatch 要求前后配对均值漂移 ≤3%、单端及配对 CV ≤5%、前后后端差额变化 ≤100 μs。微测每点三轮 P50 跨度 ≤5%，三轮方向一致且效应超过轮间波动后选下一步。`runs.csv` 的 `tx_GBps` 用单端提交的 WRITE 字节数除以本端完成的计时窗口，配对行取双端本地历时较大值。它是有效发送吞吐，端口线速和完整 Dispatch 带宽另有口径。历史差额 **619–669 μs** 是旧设备组合的参考，当前一轮用自身前后基线判读。 [汇总脚本](../tools/reference_events/summarize_duplex_write.py)
 
 | 同一轮的结果 | 下一步与验收 |
 | --- | --- |
 | 纯 WRITE 已稳定拉开 | 只追加固定尺寸、固定地址布局的单向／双向对照，判断差距是否依赖双向并发。诊断只在复现差距的大小做；当前通知微测强制双向，单向混合点需另实现。 |
-| 纯 WRITE 接近，加入 FADD 后才拉开 | 在同一通道选真正影响输出的 WRITE/FADD 对，区分远端 GPU 看到 tail/epoch 晚、发送端 CQE 生成或读取晚。固定批次的 FADD 增量含额外 CQE 与提交，记录每个边界才能继续归因。 |
+| 纯 WRITE 接近，加入 FADD 后才拉开 | 在同一通道选真正影响输出的 WRITE/FADD 对，区分远端 GPU 看到 tail/epoch 晚、发送端 CQE 生成或读取晚。进一步拆设备内部，需要同一 WR 的执行开始、传输确认和 CQE 事件，能通过 jetty/WQE 序号关联请求。私有 provider 与驱动接口按实机 `srcversion` 核对。 [已归档的接口缺口](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/MATCHING_SOURCES_01_ANALYSIS.zh-CN.md) |
 | 两组微测都接近，完整 Dispatch 仍有稳定差距 | 先把 `cached_notify` 与主 kernel 用低扰动观测分开。若准备慢，只拆 QUIET 和两次 BARRIER。若主 kernel 慢，从最晚通道的元数据有效、末批 tail/epoch 到最终输出关联。现有观测器尚未通过扰动门槛，需经前后无采集对照验收后再使用结果。 |
 | 完整基线未复现，或本次漂移超门槛 | 保留新环境下的功能与底层读数，核对设备、boot、库和构建，再决定是否继续复现历史回退。 |
 
 ### 可选复现和恢复入口
 
 - **重新量化 204 tail-off 收益。** 只有在需要复核当前设备组合上的优化时，用 `run_same_kernel_gap.sh --study gap --urma-device-plan same --action run --job <新任务> --node-rank "$RANK" --ifname "$IFACE"`。它按 verbs pre → URMA 全开、tail-off、tail-off、全开 → verbs post 运行。汇总执行 `python3 tools/reference_events/summarize_same_kernel_gap.py --root <任务目录> --output <新目录> --urma-device-plan same`。 [运行脚本](../test/reference_events/run_same_kernel_gap.sh) · [A/B 汇总](../tools/reference_events/summarize_same_kernel_gap.py)
-- **如果 RC 再次失败。** 同步保留应用报错与内核增量。已有脱离 GPU/UCCL 的 64 B 主机内存单 jetty RC 复现记录。需要验证一次明确环境变更时，在两端设置 `URMA_HOST_RC_DEVICE_PLAN=same URMA_PERFTEST_BIN=/tmp/urma_perftest_custom` 后，按 202 监听、204 连接的顺序运行 `bash test/reference_events/urma_host_rc.sh "$RANK" <同名新任务>`。默认端口 34540，须使用与私有库匹配的 perftest。两端都输出 WRITE 时延且 `perftest_rc=0` 后，才恢复 128-token 短测。 [无 GPU 控制脚本](../test/reference_events/urma_host_rc.sh) · [原始复现与启动次序](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_duplex_write_host_rc_02/status_report.md)
+- **如果 RC 再次失败。** 先比较两端 GPU/PCIe 状态、UDMA/EID、UB 服务和内核增量与成功快照。过去在 `urma_bind_jetty` 失败时，64 B 主机内存单 jetty RC 也复现了故障，当时测试数据尚未开始发送。验证环境变更时，在两端设置 `URMA_HOST_RC_DEVICE_PLAN=same URMA_PERFTEST_BIN=/tmp/urma_perftest_custom`，以 202 监听、204 连接的顺序运行 `bash test/reference_events/urma_host_rc.sh "$RANK" <同名新任务>`。默认端口 34540，使用与私有库匹配的 perftest。两端 `perftest_rc=0` 且输出 WRITE 时延后，再做 128-token 短测。 [无 GPU 控制脚本](../test/reference_events/urma_host_rc.sh) · [原始复现与启动次序](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_duplex_write_host_rc_02/status_report.md) · [UB 配置排查归档](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/URMA_QUICK_TRIAGE.zh-CN.md)
 
 ## 5. 代码、测试与原始资料
 
@@ -143,10 +159,27 @@ python3 tools/reference_events/summarize_duplex_write.py \
 | 通用 GPU 协议、Normal kernel、Python 接口 | [GPU 算子入口](../ep/include/uccl_ibgda.cuh) · [Normal kernel](../ep/src/internode.cu) · [C++ 接口](../ep/src/uccl_ep.cc) · [Python Buffer](../ep/bench/buffer.py) |
 | verbs 和 URMA 生产后端 | [后端分流、提交与回收](../ep/src/proxy.cpp) · [原生 verbs](../ep/src/rdma.cpp) · [URMA 传输](../ep/src/urma_transport.cpp) · [模式和开关](../ep/include/urma_mode.hpp) |
 | 正式试验 | [双端调度](../test/reference_events/run_same_kernel_gap.sh) · [URMA driver](../test/urma_mode_parity/driver.py) · [verbs driver](../test/verbs_baseline/driver.py) · [原生微测](../ep/src/urma_micro.cpp) · [verbs 微测](../ep/src/verbs_write_micro.cpp) |
-| 归档原件 | [原始工作分支快照 `cbd7c640`](https://github.com/LUOQIHuang/uccl/tree/cbd7c640) · [最近成功短测](https://github.com/LUOQIHuang/uccl/tree/cbd7c640/test/reference_events/results/urma_c0_smoke_03) |
+| 无 GPU 的代码检查 | `python3 -m unittest discover -s test/reference_events -p 'test_*.py'` 验证配置和汇总路径。Linux 上有 C++17 编译器和配套头文件时，再跑 `python3 ep/tests/run_urma_tests.py --sdk-include "$URMA_DIAG_INCLUDE_DIR"`，覆盖模式、注册所有权、提交、完成和 FIFO 等。 [C++ 测试入口](../ep/tests/run_urma_tests.py) |
 
-交接分支保留生产代码、可复现的执行和汇总脚本、验证用测试数据及关键证据。大型重复日志按原始提交固定链接，阅读旧试验资料时也可在独立目录打开原始 Git 快照。
+### 历史实验索引
+
+| 归档主题 | 保留的结论和入口 |
+| --- | --- |
+| 初始复测、绑核、调优与 tokens 扫描 | 旧 URMA 的 BF16 绑核收益不到 1%。verbs 64–4096 tokens 扫描有原始值，Dispatch 各点未全部通过稳定门槛，缺匹配 URMA 曲线。旧调优数据保留用于查询配置，当前用第 2 节固定配置。 [URMA 复测](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/bench_results/urma_diag_home_01/ANALYSIS.zh-CN.md) · [verbs 复测](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/bench_results/verbs_diag_home_01/ANALYSIS.zh-CN.md) · [tokens 扫描](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/normal_tokens/results/normal_tokens_01/summary_verbs/REPORT.zh-CN.md) |
+| 提交策略、队列窗口、完成合并和通知 | 缩窗、提前回收、合并 CQE、链内交替、串行/多队列及 FADD 返回值探针均有记录。它们涵盖哪些负载、哪些测量受到扰动，以及为何保留默认配置，可按归档账本核对，优先复用已有数据。 [全实验账本](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/NORMAL_REVIEW_20261123.zh-CN.md#4-大部分实验的证据账本) · [WRITE/FADD 专项](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/fadd_path/WRITE_FADD_PROGRESS.zh-CN.md) |
+| LL 与已有打点 | 参考分支保留已运行的 LL GPU/CPU 打点和 SDK 头文件。交接分支的稀疏 Normal 事件按独立的采集扰动门槛判定。LL WRITE 顺序仍有单变量入口，默认 STRONG。 [参考分支源码位置](https://github.com/LUOQIHuang/uccl/tree/940f7c7b/reference/f00955680_ll28_maca39_build_a3) · [LL 顺序运行文档](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/urma_mode_parity/ORDER_AB.zh-CN.md) · [Normal 事件入口](../test/reference_events/run.sh) |
+
+交接分支保留生产代码、复现脚本、测试数据和关键证据。归档脚本按其原始目录结构运行，旧 runbook 里的相对路径也在原始快照下解析。下面是无需双机即可复核的两项主要结果。 [原始工作分支快照](https://github.com/LUOQIHuang/uccl/tree/cbd7c640)
 
 ```bash
+python3 tools/reference_events/summarize_same_kernel_gap.py \
+  --root test/reference_events/results/normal_same_kernel_gap_01 \
+  --output /tmp/uccl-handoff-gap
+
 git worktree add --detach ../uccl-urma-archive cbd7c640
+(cd ../uccl-urma-archive && python3 tools/reference_events/review_blocker_cq.py \
+  --root test/normal_completion/results/normal_blockers_04 \
+  --output /tmp/uccl-handoff-blockers)
 ```
+
+两条汇总命令各用一个尚未存在的输出目录。若本地浅克隆没有历史快照，先从项目远端补齐历史再建归档 worktree。

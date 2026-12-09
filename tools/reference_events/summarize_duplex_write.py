@@ -37,10 +37,14 @@ def read_run(node, backend, rank, repeat, identities, environments, device_plan=
     gpu = (case/'gpu_before.txt').read_text()
     versions = re.findall(r'(?:Kernel Mode Driver Version|MACA Version)\s*:\s*([^|\n]+)', gpu)
     path = base.read(case/f'{"urma" if backend=="urma" else "verbs"}_path.json')
+    private_libraries = {}
     if backend == 'urma':
         runtime = base.read(case/'runtime.json')
         libs = runtime['selected_runtime_hashes']
         manifest = base.read(node/'build_manifest.json')
+        private_libraries = config.get('libraries')
+        if not private_libraries or private_libraries != base.read(node/'preflight.json').get('libraries'):
+            raise ValueError(f'missing or inconsistent private UMDK manifest: {node}')
         expected_device = DEVICE_PLANS[device_plan][rank]
         fence = ('on','off')[rank]
         log = (case/'bench.log').read_text(errors='replace')
@@ -69,7 +73,7 @@ def read_run(node, backend, rank, repeat, identities, environments, device_plan=
     if (path['control_memory'],path['atomic_return_memory']) != ('gpu','host'):
         raise ValueError(f'wrong atomic memory path: {node}')
     shared = (host['host'],host['boot_id'],runtime['torch'],libs['libmcruntime.so'],versions,placement)
-    identity = (runtime['module_sha'],path,config['ifname'],config.get('hca'),config.get('device'))
+    identity = (runtime['module_sha'],path,config['ifname'],config.get('hca'),config.get('device'),private_libraries)
     if (len(versions) != 2 or runtime['module_sha'] != manifest['module_sha'] or request['module_sha'] != runtime['module_sha']
             or environments.setdefault(rank,shared) != shared
             or identities.setdefault((backend,rank),identity) != identity):
@@ -109,12 +113,13 @@ def read_dispatch_anchors(root, identities, environments, device_plan='202c1-204
             for rank in (0,1):
                 data = base.case_data(root/name, rank, False, reference_events='paced')
                 identity = comparable(data, name, plan, rank, device_plan)
-                module_sha, _, ifname, hca, device = identities[backend,rank]
+                module_sha, _, ifname, hca, device, private_libraries = identities[backend,rank]
                 host, boot, torch, maca, versions, _ = environments[rank]
                 if (data['runtime']['module_sha'] != module_sha
                         or (identity['host'],identity['boot'],identity['torch']) != (host,boot,torch)
                         or identity['maca'].get('libmcruntime.so') != maca
                         or identity['gpu_versions'] != [version.strip() for version in versions]
+                        or (backend == 'urma' and identity['libraries'] != private_libraries)
                         or (identity['ifname'],identity.get('hca'),identity.get('device')) != (ifname,hca,device)):
                     raise ValueError(f'Dispatch and WRITE micro environment differs: {name}, rank {rank}')
                 signature = shared_signature(identity)
