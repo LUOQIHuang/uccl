@@ -97,7 +97,16 @@ Normal 的模式适配把数据请求按 FIFO 分到各自 QP／jetty。实测�
 
 ## 4. 后续试验及运行脚本
 
-### 优先运行同一窗口的基线和双向微测
+### 接手后需新增的测试
+
+两项测试均待实现。第 1 项单向和双向都使用**并发 WRITE**。沿用每个发送端 **4 个 worker × 8 条通道，每批 32 条 WRITE**。单向只有一端发送，双向两端各发 32 条。WRITE+FADD 组在每条通道按 WRITE→对应 FADD 的顺序提交，CPU 无需在提交 FADD 前等待 WRITE 的完成记录。
+
+| 顺序 | 新增测试 | 具体怎么测 | 结果怎么用 |
+| --- | --- | --- | --- |
+| **1. 隔离发送方向与 FADD 的影响** | 给固定批次微测新增单向模式，形成 **单向／双向 × 纯 WRITE／WRITE+FADD** 四组对照。 | 两后端保持相同的 WRITE 大小、地址布局、每端批次数和在途数。比较方向时，保持被测端发送量不变，只在双向组加入反向流量。记录本端从提交到整批 CQE 取齐的耗时。 | 纯 WRITE 就拉开差距，优先查数据搬运与完成路径。加入 FADD 才拉开，优先查通知路径。隔离微测均未拉开，就追完整 Dispatch 的最后完成通道。 |
+| **2. 验证候选等待是否拖慢整次 Dispatch** | 在完整 Dispatch 中，对第 1 项选出的环节做定点观测和单因素干预。 | 关联同一批数据的发送请求、接收端 tail／token 可见和最终输出。先验收打点扰动，再只改变一个候选因素，同时记录最晚通道的输出与完整调用时延。 | 最晚通道提前输出、完整调用的后端差距也稳定缩小后，用缩小的幅度量化追回的时延。若只观察到局部等待缩短，结论限于该局部区间。 |
+
+### 现有基线和双向微测脚本
 
 当前确认可用的 URMA 设备组合为 **c0/c0**（两端均为 `udmac0d1e2`），已通过双端 128-token 正确性短测。4096-token 正式性能对照需在这套设备组合上先取得基线。同内核实测使用 `6.6.0-gdr_f00955680_diag`，两种后端均已在该内核跑通。实验环境提供匹配的私有 UMDK 库及头文件、MetaX Python/Torch、MACA/KMD 和 UB 配置。构建的 `manifest.json`、运行的 `preflight.json` 和模块 SHA 用于核对身份。 [URMA 短测](https://github.com/LUOQIHuang/uccl/tree/cbd7c640/test/reference_events/results/urma_c0_smoke_03) · [诊断内核 verbs 验收](https://github.com/LUOQIHuang/uccl/tree/cbd7c640/test/reference_events/results/verbs_same_kernel_01)
 
@@ -132,13 +141,6 @@ python3 tools/reference_events/summarize_duplex_write.py \
 ```
 
 先看 `decision.json` 和 `dispatch_anchors.csv` 的环境、CV、漂移与后端差额，再看 `comparison.csv` 的纯 WRITE 差、混合差及两种差的差值。汇总会核对 URMA 微测与完整 Dispatch 的私有库清单。完整 Dispatch 要求前后配对均值漂移 ≤3%、单端及配对 CV ≤5%、前后后端差额变化 ≤100 μs。微测每点三轮 P50 跨度 ≤5%，三轮方向一致且效应超过轮间波动后选下一步。`runs.csv` 的 `tx_GBps` 用单端提交的 WRITE 字节数除以本端完成的计时窗口，配对行取双端本地历时较大值。它是有效发送吞吐，端口线速和完整 Dispatch 带宽另有口径。历史差额 **619–669 μs** 是旧设备组合的参考，当前一轮用自身前后基线判读。 [汇总脚本](../tools/reference_events/summarize_duplex_write.py)
-
-| 同一轮的结果 | 下一步与验收 |
-| --- | --- |
-| 纯 WRITE 已稳定拉开 | 只追加固定尺寸、固定地址布局的单向／双向对照，判断差距是否依赖双向并发。诊断只在复现差距的大小做；当前通知微测强制双向，单向混合点需另实现。 |
-| 纯 WRITE 接近，加入 FADD 后才拉开 | 在同一通道选真正影响输出的 WRITE/FADD 对，区分远端 GPU 看到 tail/epoch 晚、发送端 CQE 生成或读取晚。进一步拆设备内部，需要同一 WR 的执行开始、传输确认和 CQE 事件，能通过 jetty/WQE 序号关联请求。私有 provider 与驱动接口按实机 `srcversion` 核对。 [已归档的接口缺口](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/MATCHING_SOURCES_01_ANALYSIS.zh-CN.md) |
-| 两组微测都接近，完整 Dispatch 仍有稳定差距 | 先把 `cached_notify` 与主 kernel 用低扰动观测分开。若准备慢，只拆 QUIET 和两次 BARRIER。若主 kernel 慢，从最晚通道的元数据有效、末批 tail/epoch 到最终输出关联。现有观测器尚未通过扰动门槛，需经前后无采集对照验收后再使用结果。 |
-| 完整基线未复现，或本次漂移超门槛 | 保留新环境下的功能与底层读数，核对设备、boot、库和构建，再决定是否继续复现历史回退。 |
 
 ### 可选复现和恢复入口
 
