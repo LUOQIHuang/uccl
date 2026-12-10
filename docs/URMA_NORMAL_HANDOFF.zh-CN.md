@@ -4,6 +4,7 @@
 
 - [算子实现与实验数据](#1-算子实现与实验数据)
 - [Normal 实现与优化前后数据](#2-normal-实现与优化前后数据)
+  - [如何发现并验证优化点](#如何发现并验证优化点)
 - [已确认的瓶颈证据](#3-已确认的瓶颈证据)
   - [Normal Dispatch 分阶段打点](#normal-dispatch-分阶段打点)
 - [后续试验及运行脚本](#4-后续试验及运行脚本)
@@ -44,6 +45,14 @@ URMA 的 `place_order`、`fence` 和完成顺序是独立设置。按公开接�
 Normal 的模式适配把数据请求按 FIFO 分到各自 QP／jetty。实测每端 **4 个 Proxy × 8 条 FIFO**，URMA 每 Proxy 配 **8 条数据 jetty + 1 条控制 jetty**。24 SM 对应 12 个逻辑通道。数据和 tail 用键 `channel_id`，head 用 `channel_id + 12`。两边都共用每 FIFO **8 个软件在途名额**和按序回收逻辑。普通数据命令在 Proxy 收取时已从 GPU→CPU FIFO pop，拿到 CQE 且顺序允许时才归还软件名额。远端存 token 的环是另外一块缓冲区。URMA 模式适配先建立普通 FIFO、数据/控制端点和显存原子路径，后续 fence A/B 才单独验证性能收益。 [模式适配提交](https://github.com/LUOQIHuang/uccl/commit/27054f25) · [模式和数据 lane](../ep/include/urma_mode.hpp#L71-L89) · [FIFO 映射](../ep/include/uccl_ibgda.cuh#L35-L53) · [收取与额度](../ep/src/proxy.cpp#L1004-L1078) · [FIFO 按序规则](../ep/include/normal_fifo_retire.hpp#L13-L36)
 
 设备端申请的发送队列深度为 **2048**，URMA JFC 和相应 verbs CQ 的申请深度为 **4096**。前述 8 是软件命令上限，数据 WRITE 和通知都占名额。正式完整调用由 runner 禁用 Proxy 应用层绑核，双向微测则每端明确绑定 4 个 worker，并核对两后端在同一节点的放置。 [线程与深度常量](../ep/include/common.hpp#L63-L82) · [URMA 队列](../ep/src/urma_transport.cpp#L269-L315) · [verbs CQ](../ep/src/rdma.cpp#L1065-L1092) · [URMA benchmark 环境](../test/urma_mode_parity/driver.py#L230-L250) · [微测核对](../tools/reference_events/summarize_duplex_write.py#L28-L37)
+
+### 如何发现并验证优化点
+
+1. **配对 WRITE 与 tail FADD，找到完成间隔的异常。** 在 204 发送端，按同一 Proxy、FIFO 和端点，把每批 payload WRITE 与对应的 tail FADD 关联起来。历史对照每个后端各 **1,188 对**。CPU 从取得 WRITE 完成记录到取得对应 FADD 完成记录，verbs 的中位数为 **4.18 μs**，URMA 为 **659.75 μs**。这些 FADD 都在 CPU 看到 WRITE 完成之前提交，排除了 Proxy 等 WRITE 完成才提交 FADD 的解释。两后端当时使用不同内核，这组间隔用于选择验证对象。 [请求配对与计时边界](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/fadd_path/WRITE_FADD_PROGRESS.zh-CN.md#2-严格配对-write-和通知找到增量较大的区间)
+2. **对比源码，单独改 fence。** URMA 的数据 FADD 同时使用 `STRONG` placement 与 fence。fence 给当前请求的发送附加了前序 READ／原子请求的完成条件。实测的原生 verbs FADD 路径设置 `IBV_SEND_SIGNALED`，未显式设置 `IBV_SEND_FENCE`。由此选定 fence 位做单因素对照，并保留 WRITE 的 `RELAX` 和 FADD 的 `STRONG`。 [URMA FADD 标志](../ep/src/urma_transport.cpp#L681-L705) · [verbs FADD 标志](../ep/src/rdma.cpp#L3628-L3704)
+3. **先验证数据 FADD fence 的成本，再缩小到 tail。** 关闭探针，仅关闭 204 的全部 Normal 数据 FADD fence，完整 BF16 Dispatch 的两组反向配对均变快，平均节省 **277.52 μs（3.43%）**。随后加上 tail/head 角色区分，把改动缩到 **204 发送侧的 tail 通知**，再做下方的同内核 A/B。该轮验证的是最终改动对整次 Dispatch 的净效果。 [首轮 fence A/B](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/fadd_path/WRITE_FADD_PROGRESS.zh-CN.md#4-从实现差异干预-fadd-fence首次得到完整调用收益) · [角色区分实现](https://github.com/LUOQIHuang/uccl/commit/30939c8c)
+
+两条完成记录之间的间隔包含设备推进、完成发布与本端发现。优化收益以完整 Dispatch 的 A/B 为准，前序请求的设备内部等待仍未完全分解。
 
 ### 优化做了什么
 
