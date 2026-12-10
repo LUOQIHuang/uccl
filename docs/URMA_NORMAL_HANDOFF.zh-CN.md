@@ -74,7 +74,15 @@ Normal 的模式适配把数据请求按 FIFO 分到各自 QP／jetty。实测�
 
 `normal_blockers_04` 是通过验收的最新 URMA 局部打点。它关联同一条挡路请求的 FIFO 队首身份、实际消费的 CQ 位置和名额回收。开启探针后，202／204 的整次 Dispatch 分别变化 **+0.20%／+0.47%**，通过 5% 门槛。 [采集控制](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/normal_completion/results/normal_blockers_04/summary/controls.csv) · [FIFO 探针](../test/normal_completion/overlay.py#L160-L177) · [CQ 消费位置回查](../tools/reference_events/review_blocker_cq.py#L33-L70)
 
-204 每次最后被 Proxy 取走的第 6 块，在 **9/9** 次调用中都已到 FIFO、窗口已满，且被同通道的第 2 条 WRITE 占住队首。满窗等待下界的中位数为 **677.32 μs**，其中队首 CQE 不可读的下界中位数为 **671.90 μs**，至少占这 9 次累计满窗等待的 **99.16%**。CQE 可读→SDK 取到的上界中位数为 **4.47 μs**，SDK 取到→归还名额的中位数为 **0.37 μs**。定点延后第 6 块约 **302 μs** 后，202 完整 Dispatch 在两组配对中分别变化 **+5.49／−18.09 μs**，未观察到稳定传导。因而 **671.90 μs 是已确认的局部等待**，整体回退中有多少来自这条链仍待验证。设备内部的小阶段和接收端暂无通过验收的双后端时间分解。 [逐调用记录](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/normal_completion/results/normal_blockers_04/shared_cq_review/latest_full_intervals.csv) · [定点延后对照](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/normal_chunk_gate/README.zh-CN.md)
+| Normal BF16 Dispatch 阶段 | 已有证据 | 瓶颈判断 |
+| --- | --- | --- |
+| **1. GPU 准备首批数据 → 发布首个 WRITE** | 历史同窗观测中，202 端 verbs **401.17 μs**、URMA **421.52 μs**，相差约 **20 μs**。两后端当时使用不同内核，结果用于确定排查优先级。 [历史观测](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_progress_20261116/coverage_means.csv) | **排查优先级低。** 现有读数未显示首批准备是主要瓶颈。 |
+| **2. GPU 准备并发布后续 WRITE／FADD** | 204 第 6 块出现长等待时，命令已经在 FIFO。其他批次的准备与发布时间缺少通过验收的双后端对照。 [阻塞实测](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/normal_completion/results/normal_blockers_04/ANALYSIS.zh-CN.md) | **尚未证实。** 第 6 块已观测的等待发生在发布之后。 |
+| **3. 命令已在 FIFO → Proxy 取走并提交** | 204 最晚被取走的第 6 块 **9/9 次**遇到窗口满，队首为同通道第 2 条 WRITE。满窗等待下界中位数为 **677.32 μs**。 [逐调用记录](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/normal_completion/results/normal_blockers_04/shared_cq_review/latest_full_intervals.csv) | **确认局部阻塞。** 将第 6 块再延后约 **302 μs** 后，202 的完整 Dispatch 在两组配对中分别变化 **+5.49／−18.09 μs**，未观察到稳定传导。 [定点延后对照](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/normal_chunk_gate/README.zh-CN.md) |
+| **4. 前序请求提交 → CQE 可读 → SDK 取到 → 名额回收** | 队首 WRITE 的 CQE 不可读下界中位数为 **671.90 μs**，至少占上述 9 次累计满窗等待的 **99.16%**。CQE 可读→SDK 取到的上界中位数为 **4.47 μs**，SDK 取到→归还名额的中位数为 **0.37 μs**。 [完成与回收实测](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/normal_completion/results/normal_blockers_04/ANALYSIS.zh-CN.md) | **确认该批请求主要等在 CQE 可读前。** 设备排队、传输和完成记录生成的各自耗时仍未区分。 |
+| **5. 接收 GPU 看到 tail／有效 token → 转发并写出** | 已打点到 tail 检查、epoch 检查和最终输出，接收探针改变了原有的后端时延差。 [接收端打点验收](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_same_kernel_receive_01/summary/decision.json) | **尚未判定。** 缺少通过扰动验收的同口径对照。 |
+
+第 3、4 段观测的是同一次阻塞。第 3 段记录后续命令等名额，第 4 段定位前序 WRITE 何时释放名额。两个数有重叠，整体回退中有多少来自这条链仍待验证。
 
 ### 双向跨机负载对照
 
