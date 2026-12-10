@@ -5,6 +5,7 @@
 - [算子实现与实验数据](#1-算子实现与实验数据)
 - [Normal 实现与优化前后数据](#2-normal-实现与优化前后数据)
 - [已确认的瓶颈证据](#3-已确认的瓶颈证据)
+  - [Normal Dispatch 分阶段打点](#normal-dispatch-分阶段打点)
 - [后续试验及运行脚本](#4-后续试验及运行脚本)
 - [代码、测试与原始资料](#5-代码测试与原始资料)
 
@@ -98,7 +99,41 @@ FP8 的两轮 tail-off 分别为 **7448.09 / 6290.46 μs**，尚无稳定收益�
 | **该配置下可排除等 head 腾远端环空间** | 24 SM→12 通道。每通道最多 `ceil(4096/12)=342` 个输入 token，对一个远端最多写一份。每个远端接收环 **512 槽**，head 初始为 0，最大可能 tail 索引为 **341**，进不了 `tail_idx - head >= 512` 的等待条件。 | head 仍可争用共享资源。此处排除的是本配置下远端 token 环满导致后续 WRITE 停发。 [通道切分](../ep/include/ep_utils.cuh#L1068-L1075) · [512 槽设置](../ep/bench/test_internode.py#L191-L233) · [发送端等空间条件](../ep/src/internode.cu#L878-L918) · [head/tail 清零](../ep/src/internode.cu#L1954-L1968) |
 | **两项软件干预没有追回差距** | 两端每 FIFO 软件在途额度 **8→32**，两配对 BF16 分别 **+1.659%／+0.271%**。URMA 将提交从 `lane-mixed` 改为 `writes-first`，两配对 **+0.033%／−0.124%**。 | 已测试的扩窗和 WRITE/FADD 分阶段提交均没有稳定收益，交接后无需再扫同一参数。 [扩窗数据](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/urma_credit32_01/summary/decision.csv) · [提交组织数据](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/urma_writes_first_batch_01/summary/decision.csv) |
 
-**整体差异有历史观察，关键路径尚未闭合。** 异内核匹配采样里，202 从首 token 到首次 WRITE 的差约 **20 μs**，从首次 WRITE 发布前到最后入站 token 有效的包络差约 **721 μs**。同期 204 大 WRITE 本地完成 P95 为 verbs **2289.92 μs**、URMA **3449.89 μs**，SDK 提交中位 **0.70／0.75 μs**。这些观察把排查范围缩到提交后的持续推进。随后同内核的 verbs FIFO 探针令 202 慢 **10.48%**，Receiver 时间线把后端差额移动 **872.08 μs**，同流及 Receiver 等待拆分也未通过验收。现有材料不能给出可相加的双后端小阶段归因。 [历史阶段观察](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/NORMAL_REVIEW_20261123.zh-CN.md#3-大区间差距何时开始扩大) · [verbs FIFO 对照](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/verbs_fifo/results/verbs_same_kernel_fifo_01/summary/controls.csv) · [同内核 Receiver](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_same_kernel_receive_01/summary/decision.json) · [同流计时](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_same_kernel_stream_01/summary/decision.json) · [等待计数](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_same_kernel_waits_02/summary/decision.json)
+### Normal Dispatch 分阶段打点
+
+#### 整次调用内的观测区间
+
+历史匹配组使用 4096 tokens/rank、BF16、chunk 32。两后端各用当时的内核，开启采集相对各自关闭采集的 BF16 时延变化均低于 1.6%。以下先在每端同一次调用内计算，再取 9 次有效调用的均值，单位 μs。此表与第 2 节的同内核、关闭采集的尾通知 A/B 使用不同批次。 [采集验收](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/BACKEND_MATCHED_ANALYSIS.zh-CN.md) · [逐窗数据](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_progress_20261116/coverage_samples.csv) · [柱状图](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_progress_20261116/01_dispatch_coverage.png)
+
+| 节点与后端 | 首 token → 首次 WRITE 发布前 | 首次 WRITE 发布前 → 最后入站 token 有效 | 未单独测量的余量 | 同窗 Dispatch API |
+| --- | ---: | ---: | ---: | ---: |
+| 202 verbs | 401.17 | 6389.10 | 457.49 | 7247.76 |
+| 202 URMA | 421.52 | 7110.29 | 626.52 | 8158.32 |
+| **202 差值** | **+20.35** | **+721.19** | **+169.03** | **+910.56** |
+| 204 verbs | 451.87 | 6020.27 | 457.86 | 6930.01 |
+| 204 URMA | 445.26 | 5528.55 | 755.43 | 6729.24 |
+
+首个 WRITE 是本机 GPU 即将发布的首个 **payload** WRITE，末入站 token 是本机 Forwarder 确认有效的最后一个对端 token。两个点都记录在同一台机器上。中间覆盖两端多通道的准备、发布、传输、通知和接收推进。余量由 API 减去前两段得到，无法归给某个阶段。202 的 **721.19 μs** 用来缩小排查范围。 [原始均值](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_progress_20261116/coverage_means.csv) · [首 token](../ep/src/internode.cu#L929-L933) · [首次 WRITE](../ep/src/internode.cu#L1178-L1196) · [最后 token 可见](../ep/src/internode.cu#L1449-L1458) · [匹配汇总](../tools/reference_events/compare_matched.py)
+
+#### 沿命令路径的细拆
+
+| 打点区间 | 归档读数 | 代码与口径 |
+| --- | --- | --- |
+| GPU 继续准备、发布末块 | URMA 202／204。首次 WRITE 发布前 → 末块数据就绪 **1868／1886 μs**。末块 WRITE 及 tail FADD 发布 **16.84／20.04 μs**。 | GPU 边界 3、4。URMA 稀疏观测组，108 条通道记录取中位数。 [发布前](../ep/src/internode.cu#L1178-L1196) · [发布后](../ep/src/internode.cu#L1221-L1244) · [原始报告](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_progress_20261116/README.zh-CN.md#第4步补边界发现命令已发布cpu却很晚才读到) |
+| 末块已发布 → Proxy 收取 | 同组 URMA 202／204 为 **1922／3578 μs**。后续低扰动采集另用 CPU 首次确认命令已在 FIFO 为起点，验证了上表的第 6 块队首 WRITE 阻塞。 | GPU 发布事件与本端 CPU `collect`、`ack_slot` 关联。两轮的起点不同。 [FIFO 收取](../ep/src/proxy.cpp#L1004-L1078) · [边界汇总](../tools/reference_events/summarize_boundaries.py) · [实际阻塞复算](../tools/reference_events/review_blocker_cq.py) |
+| Proxy 解码 → 准备 → 提交 | 历史 204 verbs／URMA，中位数依次为解码到准备 **3.02／3.22 μs**、准备到 SDK 开始 **0.47／0.56 μs**、SDK 调用 **0.70／0.75 μs**。 | 从 Proxy 已读到命令之后开始。 [准备记录](../ep/src/proxy.cpp#L1339-L1350) · [verbs SDK 打点](../ep/include/verbs_stage_diag.hpp#L19-L35) · [URMA SDK 打点](../ep/src/urma_transport.cpp#L747-L755) · [CPU 阶段对照](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/backend_matched_comparison_01/cpu_stage_comparison.csv) |
+| 提交结束 → 本端完成观测 | 同期 204 大 WRITE 的 P50 **2082.37／1989.20 μs**、P95 **2289.92／3449.89 μs**。逐对关联 1188 个 WRITE/FADD 后，平均增量 **741.54 μs** 中，**153.87 μs** 出现在 WRITE 自身，**587.67 μs** 出现在两个 CQE 观测之间。 | P95 报告长尾。配对均值只在同一请求对内分解。各通道并行，不能将 587.67 μs 计入整体回退占比。 [URMA CQE](../ep/src/urma_transport.cpp#L904-L920) · [回收](../ep/src/proxy.cpp#L925-L959) · [完成长尾](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/backend_matched_comparison_01/cpu_completion_tails.csv) · [逐对汇总](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_progress_20261116/notify_pair_span_means.csv) |
+| FADD 返回槽可读 → CQE 可读 → SDK 取到 | 另一组 204 URMA 抽样，按 36 条 FADD 分别求上下界再取中位数。返回槽可读到 CQE 可读为 **481.52–490.14 μs**，CQE 可读到 SDK 取到的上界中位数 **4.44 μs**。 | 查询的是发送端本地返回槽和实际消费的 CQE。提交到返回槽可读仍混合设备执行前等待、远端原子操作和返回。 [逐请求上下界与来源](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/normal_completion/results/normal_completion_01/ANALYSIS.zh-CN.md) · [汇总 CSV](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/normal_completion/results/normal_completion_01/raw_review/fadd_readability_summary.csv) |
+| 接收 GPU 看 tail、epoch → 输出 | URMA 稀疏组 202／204 最后一次 tail 检查 **6.18／6.15 μs**，末 token 的 epoch 检查 **4.55／4.77 μs**。后续同内核 Receiver 也记录了末 token 到最终输出，完整对照未通过下表的扰动门槛。 | 记录最后位置的观测，覆盖范围为最后一次检查或输出，前面各批 token 可重叠推进。 [tail、epoch](../ep/src/internode.cu#L1353-L1458) · [Forwarder 结束](../ep/src/internode.cu#L1555-L1563) · [Receiver 结束](../ep/src/internode.cu#L1819-L1827) · [接收阶段汇总](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_same_kernel_receive_01/summary/receive_comparison.csv) |
+
+#### 同内核补点的验收结果
+
+| 后续打点 | 有记录的数据 | 采用范围 |
+| --- | --- | --- |
+| 同一通信流的 CUDA Event | 202 的 `cached_notify` 为 verbs **646.91**、URMA **797.24 μs**，主 Dispatch 为 **6926.90／7228.62 μs**。 | 开启打点让 API 差额从 **588.67** 变到 **448.48 μs**，移动 **140.19 μs**，超过 **100 μs** 门槛。保留为探索读数。 [四个事件的注入位置](../test/reference_events/prepare_stream_timing.py#L90-L106) · [分段数据](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_same_kernel_stream_01/summary/comparison.csv) · [验收](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_same_kernel_stream_01/summary/decision.json) |
+| Receiver 时间线、Receiver 等待计数、verbs FIFO | 时间线里，202 末入站 token 有效→输出完成的均值为 verbs **122.43**、URMA **128.78 μs**。等待计数另拆远端 tail、epoch、NVL 空间和其他 Forwarder 活动。FIFO 记录软件窗口满与队首回收。 | Receiver 时间线使后端差额移动 **872.08 μs**。等待计数版本在关闭采样时已使参照差额移动 **432.64 μs**。verbs FIFO 探针使 202 变慢 **10.48%**。这些数据保留用于设计探针。 [Receiver 时间线验收](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_same_kernel_receive_01/summary/decision.json) · [等待打点的注入位置](../test/reference_events/prepare_stream_timing.py#L25-L71) · [等待计数验收](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_same_kernel_waits_02/summary/decision.json) · [verbs FIFO 验收](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/verbs_fifo/results/verbs_same_kernel_fifo_01/summary/controls.csv) |
+
+这些打点已覆盖 CPU 收取前后、SDK 提交、发送端完成与接收 GPU 消费。剩余缺口是对同一条关键请求关联设备开始、远端可见和最终输出，并在同内核双后端验证探针开关不会移动原来的整体差额。
 
 ## 4. 后续试验及运行脚本
 
