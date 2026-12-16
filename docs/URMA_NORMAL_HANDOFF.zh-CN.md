@@ -106,6 +106,8 @@ Normal 的模式适配把数据请求按 FIFO 分到各自 QP／jetty。实测�
 
 ## 4. 后续试验及运行脚本
 
+**新服务器复测入口**见 [双机各选一张 GPU 的 Normal 与算子测试](../test/server_retest/README.md)。按本机 GPU、PCI 地址、网卡和 SDK 配置。该入口的独立数据算子包含 GPU 发令和同 FIFO 的 QUIET 确认，与下表按整批 CQE 取齐计时的微测口径不同。
+
 ### 接手后需新增的测试
 
 两项测试均待实现。第 1 项单向和双向都使用**并发 WRITE**。沿用每个发送端 **4 个 worker × 8 条通道，每批 32 条 WRITE**。单向只有一端发送，双向两端各发 32 条。WRITE+FADD 组在每条通道按 WRITE→对应 FADD 的顺序提交，CPU 无需在提交 FADD 前等待 WRITE 的完成记录。
