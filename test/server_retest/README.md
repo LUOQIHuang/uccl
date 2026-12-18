@@ -1,5 +1,7 @@
 # 新服务器双机复测 Normal 和通信算子
 
+进一步验证缓存 Dispatch 的 QUIET 开销，请按[双机 QUIET 对照实验](QUIET.zh-CN.md)执行，可直接沿用本页配置。
+
 每台机器选一张 MetaX GPU，各运行一个进程。两台可以选不同的物理卡、不同的网卡和不同路径的 Python。测试沿用交接分支的 Normal GPU 命令、Proxy 和后端，比较 verbs + DMA-BUF 与 URMA P2P。默认两侧 fence 开启，可额外测试只关闭 rank 1 的 Normal tail FADD fence。
 
 ## 1. 两端分别准备环境

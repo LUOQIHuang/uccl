@@ -26,7 +26,7 @@ def replace_once(text, old, new):
     return text.replace(old, new)
 
 
-def stage(ep, ops):
+def stage(ep, ops, quiet=False):
     ep.mkdir(parents=True, exist_ok=True)
     shutil.copy2(ROOT / 'ep/setup.py', ep)
     for sub in ('ep/src', 'ep/include', 'include'):
@@ -57,11 +57,14 @@ def stage(ep, ops):
         src = replace_once(src, anchor,
                            '      .def("retest_op", &Buffer::retest_op)\n'
                            '      .def("retest_counters", &Buffer::retest_counters)\n' + anchor)
+    if quiet:
+        from quiet_overlay import overlay
+        src = overlay(ep, src, replace_once)
     binding.write_text(src, encoding='utf8')
 
 
 def source_id():
-    paths = [ROOT / 'ep/setup.py', HERE / 'operators.cu', HERE / 'methods.inc']
+    paths = [ROOT / 'ep/setup.py', HERE / 'operators.cu', HERE / 'methods.inc', HERE / 'quiet_probe.inc']
     for sub in ('ep/src', 'ep/include', 'include'):
         paths.extend(p for p in (ROOT / sub).rglob('*') if p.is_file() and
                      p.suffix in ('.cu', '.cc', '.cpp', '.cuh', '.hpp', '.h', '.inc', '.inl'))
@@ -71,7 +74,7 @@ def source_id():
     return digest({p.relative_to(ROOT).as_posix(): sha(p) for p in paths})
 
 
-def build(env, backend, source, ops, compile_now):
+def build(env, backend, source, ops, compile_now, quiet=False):
     env.update(USE_METAX='1', USE_URMA=str(int(backend == 'urma')), USE_URMA_METAX='0',
                USE_LIBFABRIC_CXI='0', USE_DMABUF='1', MAX_NUM_GPUS='1',
                NUM_MAX_NVL_PEERS='1', PER_EXPERT_BATCHING='0',
@@ -87,7 +90,7 @@ def build(env, backend, source, ops, compile_now):
     versions = subprocess.check_output(
         [sys.executable, '-c', 'import torch,nanobind;print(torch.__version__,nanobind.__version__)'],
         env=env, text=True).strip().splitlines()[-1]
-    request = dict(source=source, backend=backend, operators=ops, sdk=sdk, python=sys.version,
+    request = dict(source=source, backend=backend, operators=ops, quiet=quiet, sdk=sdk, python=sys.version,
                    tag=env.get('RETEST_BUILD_TAG', ''),
                    packages=versions, maca=env['MACA_PATH'], target=env['CUCC_TARGETS'])
     folder = HERE / 'build' / socket.gethostname() / backend / digest(request)[:20]
@@ -96,7 +99,7 @@ def build(env, backend, source, ops, compile_now):
         if not compile_now:
             raise RuntimeError(f'No matching build at {folder}. Run build with the same options.')
         ep = folder / 'tree/ep'
-        stage(ep, ops)
+        stage(ep, ops, quiet)
         cmd = [sys.executable, 'setup.py', 'build_ext', '--build-lib', str(folder / 'lib'),
                '--build-temp', str(folder / 'obj')]
         print('Compiling', backend, 'log:', folder / 'build.log')

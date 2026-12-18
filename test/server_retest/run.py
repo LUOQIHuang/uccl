@@ -65,7 +65,14 @@ def parse(argv=None):
     p.add_argument('--repeats', type=int, default=3)
     p.add_argument('--timeout', type=int, default=1200)
     p.add_argument('--normal-only-build', action='store_true')
+    p.add_argument('--quiet-study', action='store_true',
+                   help='cached Dispatch only, original vs guarded URMA QUIET and GPU probes')
     a = p.parse_args(argv)
+    if a.quiet_study:
+        if a.fence != 'on' or a.suite == 'ops':
+            p.error('--quiet-study requires fence on and Normal')
+        a.normal_only_build = True
+        a.suite = 'normal'
     if a.action in ('smoke', 'run', 'check') and not re.fullmatch(r'[A-Za-z0-9_-]{1,80}', a.job or ''):
         p.error('set --job using letters, digits, dash or underscore')
     if a.normal_only_build and a.suite != 'normal':
@@ -107,6 +114,14 @@ def plan(a):
                 cases.append(dict(repeat=i+1, backend=backend, fence=fence, tokens=tokens,
                                   suite='normal' if tokens else 'ops', directions=a.directions,
                                   sizes=a.sizes, warmups=a.warmups, samples=a.samples))
+    if a.quiet_study:
+        expanded = []
+        for c in cases:
+            modes = ['stock', 'guard4'] if c['backend'] == 'urma' else ['stock']
+            if c['repeat'] % 2 == 0:
+                modes.reverse()
+            expanded.extend(dict(c, quiet=mode) for mode in modes)
+        return expanded
     return cases
 
 
@@ -181,7 +196,7 @@ def main(a):
     builds = {}
     for backend in dict.fromkeys(c['backend'] for c in cases):
         env = environment(backend, rank, 'on', build_only=True)
-        builds[backend] = build(env, backend, source, not a.normal_only_build, a.action == 'build')
+        builds[backend] = build(env, backend, source, not a.normal_only_build, a.action == 'build', a.quiet_study)
     if a.action == 'build':
         return
     root = HERE / 'results' / a.job / f'node{rank}'
@@ -219,7 +234,11 @@ def main(a):
                 runtime = json.loads((dest / 'runtime.json').read_text())
                 print('CHECK_OK', backend, runtime['gpu'], runtime['pci'], runtime['oob'])
             else:
-                report(root)
+                if a.quiet_study:
+                    import quiet_study
+                    quiet_study.report(root)
+                else:
+                    report(root)
         status.write_text(json.dumps(dict(state='passed', campaign=campaign, cases=len(cases))))
         print('RETEST_PASSED', root)
     except BaseException:

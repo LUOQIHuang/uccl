@@ -17,11 +17,15 @@ import common
 OPS = ('quiet', 'barrier', 'marker', 'write', 'fadd', 'write_fadd')
 
 
-def normal_source():
+def normal_source(quiet=False):
     text = (ROOT / 'ep/bench/test_internode.py').read_text(encoding='utf8')
     text = common.profile_support.prepare_benchmark(text, 'boundaries')
     anchor = '    # Tune dispatch performance'
     text = replace_once(text, anchor, '    record_route(topk_idx, num_rdma_token_sent)\n' + anchor)
+    if quiet:
+        # Preserve all correctness loops, skip the later Combine tuning.
+        text = replace_once(text, '    dispatch_config = Config(',
+                            '    return hash_value\n    dispatch_config = Config(')
     return compile(text, 'test_internode.py', 'exec')
 
 
@@ -70,6 +74,15 @@ def main(dest):
     info = json.loads((dest / 'case.json').read_text())
     c, rank = info['case'], info['rank']
     torch, dist, runtime = load(info, dest)
+    study = 'quiet' in c
+    if study:
+        import quiet_study
+        ep = sys.modules['uccl.ep']
+        guard = c['quiet'] == 'guard4'
+        if (not info['build']['request']['quiet'] or
+                not hasattr(ep, 'retest_quiet_clock') or (guard and c['backend'] != 'urma')):
+            raise RuntimeError('invalid QUIET study build or backend')
+        ep.retest_quiet_mode(guard, 0, 0)
     if info['action'] == 'check':
         (dest / 'passed.json').write_text('{"local_check":true}')
         return
@@ -97,7 +110,7 @@ def main(dest):
     utils.init_dist_under_torchrun = lambda *_: (rank, 2, group)
     records, routes = [], []
 
-    def measure(fn, name, payload=0, direction='duplex', lanes=0, size=0):
+    def measure(fn, name, payload=0, direction='duplex', lanes=0, size=0, probe=False):
         active = sends(direction, rank)
         print('START', name, direction, lanes, size)
         # Reuse initialized events. Event creation during a short operator
@@ -117,6 +130,8 @@ def main(dest):
             cache.zero_()
         torch.cuda.synchronize()
         dist.barrier()
+        if probe:
+            state = quiet_study.begin(torch, ep, guard, c['samples'])
         values = []
         for _ in range(c['samples']):
             # Pace both ends. No process-group barrier inside the event pair.
@@ -131,6 +146,10 @@ def main(dest):
         pair = gather((values, payload if active else 0))
         row = dict(op=name, direction=direction, lanes=lanes, bytes=size,
                    us=[p[0] for p in pair], payload=[p[1] for p in pair])
+        if probe:
+            row['probe'] = gather(quiet_study.finish(torch, ep, guard, state))
+            for item in row['probe']:
+                quiet_study.stages(item, c['samples'], guard)
         summary = stats_row(row, c['samples'])
         records.append(row)
         with (dest / 'samples.jsonl').open('a') as f:
@@ -144,14 +163,18 @@ def main(dest):
                 idx.detach().cpu().contiguous().numpy().tobytes()).hexdigest())))
 
         def timed(fn, names, *args, **kwargs):
-            name, chunk = common.NORMAL_PLAN[len(records)-1]
+            name, chunk = common.NORMAL_PLAN[(len(records)-1)//(2 if study else 1)]
             if names[0] != name.split('_')[0]:
                 raise RuntimeError('unexpected Normal benchmark call')
             # Same logical byte formula as test_internode.py, includes local routing.
             payload = routes[rank]['tokens'] * 7168 * 2
             if name == 'dispatch_fp8':
                 payload = payload * 33 // 64
+            if study:
+                quiet_study.validate_output(torch, ep, fn, guard)
             seconds = measure(fn, f'{name}_chunk{chunk}', payload)
+            if study:
+                measure(fn, f'{name}_chunk{chunk}_probe', payload, probe=True)
             return seconds, float('nan')  # compatibility field only, no notify measurement
 
         utils.bench = lambda fn: (measure(fn, 'layout'),)
@@ -161,7 +184,7 @@ def main(dest):
                 print(*args, **kwargs)
 
         scope = dict(__name__='retest_normal', record_route=record_route, print=console)
-        exec(normal_source(), scope)
+        exec(normal_source(study), scope)
         args = types.SimpleNamespace(num_tokens=c['tokens'], hidden=7168, num_topk_groups=2,
                                      num_topk=8, num_experts=256, test_ll_compatibility=True,
                                      pressure_test_mode=0)
