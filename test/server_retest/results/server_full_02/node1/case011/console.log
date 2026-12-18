@@ -1,0 +1,125 @@
+/home/h00918771/uccl/test/verbs_baseline/common.py:100: UserWarning: Could not find flash_attn package installed. Please try to install flash_attn whl pacakge using pip command and make sure it can be imported properly
+  import torch
+RUNTIME_OK 0000:21:00.0 192.168.1.47 urma on
+PEER_OK [(('b449420dd186f197a5d5655376392e30bdc12fd9be66480a93ba0e96687400c4', 11, {'repeat': 3, 'backend': 'urma', 'fence': 'on', 'tokens': 0, 'suite': 'ops', 'directions': ['duplex'], 'sizes': [4096, 229888, 459264], 'warmups': 5, 'samples': 10}, '2.8.0+metax3.9.0.8', {'urma_opcode.h': '63bd16604efa0935a5f3415b8787d4863e50e012e7ec63620298be1ba30a4600', 'urma_provider.h': '54e8e8bff88a2503d59df544a5e81d99ed0435703f074701f0d18d7890a9110e', 'urma_cmd.h': 'e435756a1aff2580f18735c22511f6f71ea1b0c367a5039edc23efb534ec407b', 'urma_types_str.h': '15f7cd9578fcd1503d9bc4afbd2f2c19f35add256ac5916cae8ce7c27ddc0795', 'urma_api.h': '71490ac581a691d343a2763b17f4c97cdb6128b68fcb07477508794544b7b28f', 'urma_types.h': '42a8667b7f3c9677ebb5f8dea63768d45d6115dad435756c0f1414bba2f32e92', 'uvs_api.h': 'd770a25bc8474fd14e5aae70c1c367bfe488d708ac5a6f0f02867d20479f95c3', 'uvs_types.h': '57cff690c232004c8c0a357c7ee6415079521144a72cacad757397823692af74', 'urma_perf.h': '84f3fac58c354f0ba0d9b7047cc03e54f755de227d2a5f81dcc10691b73f829e', 'liburma.so': '03ec0b623ea70169642af29fddcdde164f09f5d8ba48c73abee2bfe3784c2ce7'}, 'xcore1000'), 0, '192.168.1.45'), (('b449420dd186f197a5d5655376392e30bdc12fd9be66480a93ba0e96687400c4', 11, {'repeat': 3, 'backend': 'urma', 'fence': 'on', 'tokens': 0, 'suite': 'ops', 'directions': ['duplex'], 'sizes': [4096, 229888, 459264], 'warmups': 5, 'samples': 10}, '2.8.0+metax3.9.0.8', {'urma_types.h': '42a8667b7f3c9677ebb5f8dea63768d45d6115dad435756c0f1414bba2f32e92', 'urma_perf.h': '84f3fac58c354f0ba0d9b7047cc03e54f755de227d2a5f81dcc10691b73f829e', 'urma_provider.h': '54e8e8bff88a2503d59df544a5e81d99ed0435703f074701f0d18d7890a9110e', 'urma_types_str.h': '15f7cd9578fcd1503d9bc4afbd2f2c19f35add256ac5916cae8ce7c27ddc0795', 'uvs_types.h': '57cff690c232004c8c0a357c7ee6415079521144a72cacad757397823692af74', 'urma_cmd.h': 'e435756a1aff2580f18735c22511f6f71ea1b0c367a5039edc23efb534ec407b', 'urma_api.h': '71490ac581a691d343a2763b17f4c97cdb6128b68fcb07477508794544b7b28f', 'urma_opcode.h': '63bd16604efa0935a5f3415b8787d4863e50e012e7ec63620298be1ba30a4600', 'uvs_api.h': 'd770a25bc8474fd14e5aae70c1c367bfe488d708ac5a6f0f02867d20479f95c3', 'liburma.so': '03ec0b623ea70169642af29fddcdde164f09f5d8ba48c73abee2bfe3784c2ce7'}, 'xcore1000'), 1, '192.168.1.47')]
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+[URMA_ALLOC] control raw=0xa06e00000 aligned=0xa06e00000 logical=81960 backing=90112 alignment=4096 finegrained=1
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Registered proxies for device 0 (high-throughput mode)
+/home/h00918771/venv/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py:5383: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+[URMA] rank=0 thread=1 using device 0/3: udmac1d1e2
+[URMA] rank=0 thread=2 using device 0/3: udmac1d1e2
+[URMA] rank=0 thread=0 using device 0/3: udmac1d1e2
+[URMA] rank=0 thread=3 using device 0/3: udmac1d1e2
+[URMA_REG] rank=0 thread=1 stage=begin kind=host va=0xfffbf809f000 len=8192 atomic=0 cfg_size=56 gpu_flag_offset=48 access=6
+[URMA_REG] rank=0 thread=1 stage=success kind=host va=0xfffbf809f000 len=8192 atomic=0
+[URMA_REG] rank=0 thread=1 stage=begin kind=host va=0xfffbf80a3000 len=64 atomic=1 cfg_size=56 gpu_flag_offset=48 access=14
+[URMA_REG] rank=0 thread=1 stage=success kind=host va=0xfffbf80a3000 len=64 atomic=1
+[URMA] mode=normal channels=8 endpoints=9 batch=linked capacity=1024 wire=2 write_order=relax atomic_fence=per_request normal_completion=all normal_submit_schedule=lane-mixed normal_fadd_fence=on fadd_order=strong barrier_fence=per_request
+[URMA_REG] rank=0 thread=1 stage=begin kind=gpu va=0xa41000000 len=483892608 atomic=0 cfg_size=56 gpu_flag_offset=48 access=6
+[URMA_REG] rank=0 thread=1 stage=success kind=gpu va=0xa41000000 len=483892608 atomic=0
+[URMA_REG] rank=0 thread=1 stage=begin kind=gpu va=0xa06e00000 len=81960 atomic=1 cfg_size=56 gpu_flag_offset=48 access=14
+[URMA_REG] rank=0 thread=1 stage=success kind=gpu va=0xa06e00000 len=81960 atomic=1
+[URMA_REG] rank=0 thread=0 stage=begin kind=host va=0xfffc00097000 len=8192 atomic=0 cfg_size=56 gpu_flag_offset=48 access=6
+[URMA_REG] rank=0 thread=0 stage=success kind=host va=0xfffc00097000 len=8192 atomic=0
+[URMA_REG] rank=0 thread=0 stage=begin kind=host va=0xfffc0009b000 len=64 atomic=1 cfg_size=56 gpu_flag_offset=48 access=14
+[URMA_REG] rank=0 thread=0 stage=success kind=host va=0xfffc0009b000 len=64 atomic=1
+[URMA] mode=normal channels=8 endpoints=9 batch=linked capacity=1024 wire=2 write_order=relax atomic_fence=per_request normal_completion=all normal_submit_schedule=lane-mixed normal_fadd_fence=on fadd_order=strong barrier_fence=per_request
+[URMA_REG] rank=0 thread=0 stage=cache_hit kind=gpu va=0xa41000000 len=483892608 atomic=0
+[URMA_REG] rank=0 thread=0 stage=cache_hit kind=gpu va=0xa06e00000 len=81960 atomic=1
+[URMA_REG] rank=0 thread=3 stage=begin kind=host va=0xfffbfc097000 len=8192 atomic=0 cfg_size=56 gpu_flag_offset=48 access=6
+[URMA_REG] rank=0 thread=3 stage=success kind=host va=0xfffbfc097000 len=8192 atomic=0
+[URMA_REG] rank=0 thread=3 stage=begin kind=host va=0xfffbfc09b000 len=64 atomic=1 cfg_size=56 gpu_flag_offset=48 access=14
+[URMA_REG] rank=0 thread=3 stage=success kind=host va=0xfffbfc09b000 len=64 atomic=1
+[URMA] mode=normal channels=8 endpoints=9 batch=linked capacity=1024 wire=2 write_order=relax atomic_fence=per_request normal_completion=all normal_submit_schedule=lane-mixed normal_fadd_fence=on fadd_order=strong barrier_fence=per_request
+[URMA_REG] rank=0 thread=3 stage=cache_hit kind=gpu va=0xa41000000 len=483892608 atomic=0
+[URMA_REG] rank=0 thread=3 stage=cache_hit kind=gpu va=0xa06e00000 len=81960 atomic=1
+[URMA_REG] rank=0 thread=2 stage=begin kind=host va=0xfffc7d222000 len=8192 atomic=0 cfg_size=56 gpu_flag_offset=48 access=6
+[URMA_REG] rank=0 thread=2 stage=success kind=host va=0xfffc7d222000 len=8192 atomic=0
+[Proxy] UCCL_EP_TRANSPORT=urma initialized for rank 1 thread 3
+[NORMAL_FIFO_RETIRE] policy=ordered limit=8
+[Proxy] UCCL_EP_TRANSPORT=urma initialized for rank 1 thread 1
+[NORMAL_FIFO_RETIRE] policy=ordered limit=8
+[URMA_REG] rank=0 thread=2 stage=begin kind=host va=0xfffc7d225000 len=64 atomic=1 cfg_size=56 gpu_flag_offset=48 access=14
+[URMA_REG] rank=0 thread=2 stage=success kind=host va=0xfffc7d225000 len=64 atomic=1
+[URMA] mode=normal channels=8 endpoints=9 batch=linked capacity=1024 wire=2 write_order=relax atomic_fence=per_request normal_completion=all normal_submit_schedule=lane-mixed normal_fadd_fence=on fadd_order=strong barrier_fence=per_request
+[URMA_REG] rank=0 thread=2 stage=cache_hit kind=gpu va=0xa41000000 len=483892608 atomic=0
+[URMA_REG] rank=0 thread=2 stage=cache_hit kind=gpu va=0xa06e00000 len=81960 atomic=1
+[Proxy] UCCL_EP_TRANSPORT=urma initialized for rank 1 thread 2
+[NORMAL_FIFO_RETIRE] policy=ordered limit=8
+[Proxy] UCCL_EP_TRANSPORT=urma initialized for rank 1 thread 0
+[NORMAL_FIFO_RETIRE] policy=ordered limit=8
+TRANSPORT_MODE_OK backend=urma mode=normal urma_wire=2 proxies=4
+START quiet duplex 1 0
+[rank1]:[W1217 23:11:03.506142650 ProcessGroupNCCL.cpp:5430] [PG ID 0 PG GUID 0 Rank 1]  using GPU 0 as device used by this process is currently unknown. This can potentially cause a hang if this rank to GPU mapping is incorrect. You can specify device_id in init_process_group() to force use of a particular device.
+TIMING {"op": "quiet", "direction": "duplex", "lanes": 1, "write_bytes": 0, "used": 9, "mean_us": 242.85866816838583, "p50_us": 241.40800535678864, "p95_us": 258.30399990081787, "cv_pct": 2.845014599236415, "rank0_mean_us": 237.6248902744717, "rank1_mean_us": 240.4977795150545}
+START barrier duplex 1 0
+TIMING {"op": "barrier", "direction": "duplex", "lanes": 1, "write_bytes": 0, "used": 9, "mean_us": 827.4204399850634, "p50_us": 795.1359748840332, "p95_us": 1157.1199893951416, "cv_pct": 16.990622162349098, "rank0_mean_us": 827.4204399850634, "rank1_mean_us": 55.0399993856748}
+START marker duplex 1 0
+TIMING {"op": "marker", "direction": "duplex", "lanes": 1, "write_bytes": 0, "used": 9, "mean_us": 57.11644432610936, "p50_us": 60.416001826524734, "p95_us": 63.74400109052658, "cv_pct": 13.572522374813918, "rank0_mean_us": 56.20622220966551, "rank1_mean_us": 52.622221410274506}
+START fadd duplex 1 0
+[URMA_FADD_ROLE] role=tail fence=on order=strong
+TIMING {"op": "fadd", "direction": "duplex", "lanes": 1, "write_bytes": 0, "used": 9, "mean_us": 53.50399969352616, "p50_us": 59.13599953055382, "p95_us": 62.463998794555664, "cv_pct": 15.759642142776332, "rank0_mean_us": 53.50399969352616, "rank1_mean_us": 44.288000298870934, "batch_items_per_second": 18690.191494618248}
+START write duplex 1 4096
+TIMING {"op": "write", "direction": "duplex", "lanes": 1, "write_bytes": 4096, "used": 9, "mean_us": 441.94133869475786, "p50_us": 636.1600160598755, "p95_us": 666.6240096092224, "cv_pct": 64.35652552562053, "rank0_mean_us": 241.32267385721207, "rank0_GBps": 0.01697312537827903, "rank1_mean_us": 305.69244590070514, "rank1_GBps": 0.01339908805378351, "batch_items_per_second": 2262.743745478593}
+START write_fadd duplex 1 4096
+TIMING {"op": "write_fadd", "direction": "duplex", "lanes": 1, "write_bytes": 4096, "used": 9, "mean_us": 438.527997997072, "p50_us": 634.1120004653931, "p95_us": 656.8959951400757, "cv_pct": 63.807276787231295, "rank0_mean_us": 305.35110872652797, "rank0_GBps": 0.013414066243552998, "rank1_mean_us": 239.7866683701674, "rank1_GBps": 0.017081850412454355, "batch_items_per_second": 2280.3561108239132}
+START write duplex 1 229888
+TIMING {"op": "write", "direction": "duplex", "lanes": 1, "write_bytes": 229888, "used": 9, "mean_us": 502.69866403606204, "p50_us": 633.8559985160828, "p95_us": 641.0239934921265, "cv_pct": 48.71303669137093, "rank0_mean_us": 237.34044242236348, "rank0_GBps": 0.9686002000067846, "rank1_mean_us": 309.70311040679616, "rank1_GBps": 0.74228508618477, "batch_items_per_second": 1989.2632933837738}
+START write_fadd duplex 1 229888
+TIMING {"op": "write_fadd", "direction": "duplex", "lanes": 1, "write_bytes": 229888, "used": 9, "mean_us": 584.9600128001637, "p50_us": 652.8000235557556, "p95_us": 1270.2720165252686, "cv_pct": 76.73173859227026, "rank0_mean_us": 178.26133925053807, "rank0_GBps": 1.2896122118599314, "rank1_mean_us": 584.4195663101143, "rank1_GBps": 0.3933612309585354, "batch_items_per_second": 1709.5185621544765}
+START write duplex 1 459264
+TIMING {"op": "write", "direction": "duplex", "lanes": 1, "write_bytes": 459264, "used": 9, "mean_us": 508.78578051924706, "p50_us": 637.1840238571167, "p95_us": 649.728000164032, "cv_pct": 47.88525740258185, "rank0_mean_us": 439.8933371735944, "rank0_GBps": 1.0440349084413647, "rank1_mean_us": 248.09244523445764, "rank1_GBps": 1.8511809159121169, "batch_items_per_second": 1965.4637340285703}
+START write_fadd duplex 1 459264
+TIMING {"op": "write_fadd", "direction": "duplex", "lanes": 1, "write_bytes": 459264, "used": 9, "mean_us": 388.7217744357056, "p50_us": 57.5999990105629, "p95_us": 1304.8319816589355, "cv_pct": 107.55964597461895, "rank0_mean_us": 308.7075584464603, "rank0_GBps": 1.4876992397309603, "rank1_mean_us": 323.72622067729634, "rank1_GBps": 1.4186802633383635, "batch_items_per_second": 2572.534048167656}
+START marker duplex 32 0
+TIMING {"op": "marker", "direction": "duplex", "lanes": 32, "write_bytes": 0, "used": 9, "mean_us": 452.83555818928613, "p50_us": 635.1360082626343, "p95_us": 1264.1279697418213, "cv_pct": 86.71981614703262, "rank0_mean_us": 126.29333510994911, "rank1_mean_us": 452.83555818928613}
+START fadd duplex 32 0
+[URMA_FADD_ROLE] role=tail fence=on order=strong
+[URMA_FADD_ROLE] role=tail fence=on order=strong
+[URMA_FADD_ROLE] role=tail fence=on order=strong
+TIMING {"op": "fadd", "direction": "duplex", "lanes": 32, "write_bytes": 0, "used": 9, "mean_us": 459.4915592008167, "p50_us": 634.880006313324, "p95_us": 653.5680294036865, "cv_pct": 56.341164720685484, "rank0_mean_us": 338.20444842179614, "rank1_mean_us": 278.954669005341, "batch_items_per_second": 69642.19333137888}
+START write duplex 32 4096
+TIMING {"op": "write", "direction": "duplex", "lanes": 32, "write_bytes": 4096, "used": 9, "mean_us": 661.1342281103134, "p50_us": 638.975977897644, "p95_us": 1289.2160415649414, "cv_pct": 59.98311576166428, "rank0_mean_us": 276.45155042409897, "rank0_GBps": 0.47412286094588724, "rank1_mean_us": 538.4248991807302, "rank1_GBps": 0.24343599302231334, "batch_items_per_second": 48401.66888872776}
+START write_fadd duplex 32 4096
+TIMING {"op": "write_fadd", "direction": "duplex", "lanes": 32, "write_bytes": 4096, "used": 9, "mean_us": 410.33955746226843, "p50_us": 633.0879926681519, "p95_us": 657.151997089386, "cv_pct": 63.62288582089149, "rank0_mean_us": 174.3360012769699, "rank0_GBps": 0.7518355304694879, "rank1_mean_us": 352.08533455928165, "rank1_GBps": 0.372273386973268, "batch_items_per_second": 77984.19484073861}
+START write duplex 32 229888
+TIMING {"op": "write", "direction": "duplex", "lanes": 32, "write_bytes": 229888, "used": 9, "mean_us": 557.8808916939629, "p50_us": 579.0719985961914, "p95_us": 631.8079829216003, "cv_pct": 12.093396734612076, "rank0_mean_us": 450.9866668118371, "rank0_GBps": 16.31182591717125, "rank1_mean_us": 553.3866683642069, "rank1_GBps": 13.293446374025105, "batch_items_per_second": 57359.91405411724}
+START write_fadd duplex 32 229888
+TIMING {"op": "write_fadd", "direction": "duplex", "lanes": 32, "write_bytes": 229888, "used": 9, "mean_us": 630.1582290066613, "p50_us": 543.4880256652832, "p95_us": 1302.2719621658325, "cv_pct": 39.36560315322089, "rank0_mean_us": 486.1155715253618, "rank0_GBps": 15.133059772013903, "rank1_mean_us": 615.4524419042799, "rank1_GBps": 11.952858578704166, "batch_items_per_second": 50780.89680815981}
+START write duplex 32 459264
+TIMING {"op": "write", "direction": "duplex", "lanes": 32, "write_bytes": 459264, "used": 9, "mean_us": 923.8471123907301, "p50_us": 929.2799830436707, "p95_us": 953.8559913635254, "cv_pct": 2.291074359511408, "rank0_mean_us": 894.0373394224379, "rank0_GBps": 16.438293292642715, "rank1_mean_us": 913.8062132729424, "rank1_GBps": 16.08267462678146, "batch_items_per_second": 34637.7658930929}
+START write_fadd duplex 32 459264
+TIMING {"op": "write_fadd", "direction": "duplex", "lanes": 32, "write_bytes": 459264, "used": 9, "mean_us": 1028.3804535865784, "p50_us": 1050.6240129470825, "p95_us": 1058.8159561157227, "cv_pct": 2.8932565299095874, "rank0_mean_us": 1028.3804535865784, "rank0_GBps": 14.290866720331652, "rank1_mean_us": 817.0382181803385, "rank1_GBps": 17.987467015595797, "batch_items_per_second": 31116.888587678655}
+CASE_OK

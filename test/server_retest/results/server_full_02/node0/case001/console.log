@@ -1,0 +1,160 @@
+/home/h00918771/uccl/test/verbs_baseline/common.py:100: UserWarning: Could not find flash_attn package installed. Please try to install flash_attn whl pacakge using pip command and make sure it can be imported properly
+  import torch
+RUNTIME_OK 0000:21:00.0 192.168.1.45 verbs on
+PEER_OK [(('b449420dd186f197a5d5655376392e30bdc12fd9be66480a93ba0e96687400c4', 1, {'repeat': 1, 'backend': 'verbs', 'fence': 'on', 'tokens': 0, 'suite': 'ops', 'directions': ['duplex'], 'sizes': [4096, 229888, 459264], 'warmups': 5, 'samples': 10}, '2.8.0+metax3.9.0.8', {}, 'xcore1000'), 0, '192.168.1.45'), (('b449420dd186f197a5d5655376392e30bdc12fd9be66480a93ba0e96687400c4', 1, {'repeat': 1, 'backend': 'verbs', 'fence': 'on', 'tokens': 0, 'suite': 'ops', 'directions': ['duplex'], 'sizes': [4096, 229888, 459264], 'warmups': 5, 'samples': 10}, '2.8.0+metax3.9.0.8', {}, 'xcore1000'), 1, '192.168.1.47')]
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+[DEBUG] IP distribution across 2 ranks:
+[DEBUG]   192.168.1.45: 1 ranks
+[DEBUG]   192.168.1.47: 1 ranks
+Registered proxies for device 0 (high-throughput mode)
+/home/h00918771/venv/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py:5383: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+[RDMA] Selected NIC rocep165s0f0 (index 0) for affinity rank 0, CUDA device 0, NUMA node 2
+[RDMA] Registered GPU memory via DMA-BUF (addr=0xa41000000, len=483892608, fd_offset=0, rkey=0xe6a4)
+[RDMA] GPU MR registration path=dmabuf requested=dmabuf addr=0xa41000000 bytes=483892608
+[RDMA] Thread 1 sharing NIC rocep165s0f0 context with 1 other thread(s) for affinity rank 0
+[RDMA] Thread 2 sharing NIC rocep165s0f0 context with 2 other thread(s) for affinity rank 0
+[RDMA] Thread 0 sharing NIC rocep165s0f0 context with 3 other thread(s) for affinity rank 0
+[RDMA] Registered GPU memory via DMA-BUF (addr=0xa06e00000, len=81960, fd_offset=0, rkey=0x17f9b9)
+[RDMA] control MR registration requested=dmabuf addr=0xa06e00000 bytes=81960
+[Proxy] Registered atomic_buffer_ptr MR: addr=0xa06e00000, len=81960, rkey=0x17f9b9
+[RDMA] Registered GPU memory via DMA-BUF (addr=0xa06e00000, len=81960, fd_offset=0, rkey=0x17efae)
+[RDMA] control MR registration requested=dmabuf addr=0xa06e00000 bytes=81960
+[Proxy] Registered atomic_buffer_ptr MR: addr=0xa06e00000, len=81960, rkey=0x17efae
+[RDMA] Registered GPU memory via DMA-BUF (addr=0xa06e00000, len=81960, fd_offset=0, rkey=0x1803c2)
+[RDMA] control MR registration requested=dmabuf addr=0xa06e00000 bytes=81960
+[Proxy] Registered atomic_buffer_ptr MR: addr=0xa06e00000, len=81960, rkey=0x1803c2
+[RDMA] Registered GPU memory via DMA-BUF (addr=0xa06e00000, len=81960, fd_offset=0, rkey=0x180dcc)
+[RDMA] control MR registration requested=dmabuf addr=0xa06e00000 bytes=81960
+[Proxy] Registered atomic_buffer_ptr MR: addr=0xa06e00000, len=81960, rkey=0x180dcc
+[create_per_thread_qp] Populated atomic buffer info: addr=0xa06e00000, len=81960, rkey=0x17f9b9
+[create_per_thread_qp] Populated atomic buffer info: addr=0xa06e00000, len=81960, rkey=0x180dcc
+[create_per_thread_qp] Populated atomic buffer info: addr=0xa06e00000, len=81960, rkey=0x1803c2
+[create_per_thread_qp] Populated atomic buffer info: addr=0xa06e00000, len=81960, rkey=0x17efae
+QP modified to INIT state
+QP modified to INIT state
+QP modified to INIT state
+QP modified to INIT state
+RoCE detected (Ethernet)
+Remote LID: 0x0, QPN: 816, PSN: 0
+Verifying port state:
+  link_layer: Ethernet (RoCE)
+  port_state: ACTIVE
+  max_mtu: 5
+  active_mtu: 5
+  lid: 0x0
+RoCE detected (Ethernet)
+Remote LID: 0x0, QPN: 817, PSN: 0
+Verifying port state:
+  link_layer: Ethernet (RoCE)
+  port_state: ACTIVE
+  max_mtu: 5
+  active_mtu: 5
+  lid: 0x0
+RoCE detected (Ethernet)
+Remote LID: 0x0, QPN: 819, PSN: 0
+Verifying port state:
+  link_layer: Ethernet (RoCE)
+  port_state: ACTIVE
+  max_mtu: 5
+  active_mtu: 5
+  lid: 0x0
+RoCE detected (Ethernet)
+Remote LID: 0x0, QPN: 820, PSN: 0
+Verifying port state:
+  link_layer: Ethernet (RoCE)
+  port_state: ACTIVE
+  max_mtu: 5
+  active_mtu: 5
+  lid: 0x0
+QP modified to RTR state
+QP modified to RTR state
+ACK-QP modified to RTR state
+ACK-QP modified to RTR state
+QP modified to RTR state
+ACK-QP modified to RTR state
+QP modified to RTR state
+QP modified to RTS state
+ACK-QP modified to RTR state
+QP modified to RTS state
+ACK-QP modified to RTS state
+[Proxy] Remote atomic buffer info for peer 1: addr=0xa06e00000, len=81960, rkey=0x17c887
+ACK-QP modified to RTS state
+[Proxy] Peer 1 has num_mr_chunks=0 (single MR: rkey=0x105c3)
+[Proxy] Remote atomic buffer info for peer 1: addr=0xa06e00000, len=81960, rkey=0x17e19f
+QP modified to RTS state
+ACK-QP modified to RTS state
+[Proxy] Remote atomic buffer info for peer 1: addr=0xa06e00000, len=81960, rkey=0x17d593
+QP modified to RTS state
+ACK-QP modified to RTS state
+[Proxy] Remote atomic buffer info for peer 1: addr=0xa06e00000, len=81960, rkey=0x17ecab
+TRANSPORT_MODE_OK backend=verbs mode=normal urma_wire=0 proxies=4
+START quiet duplex 1 0
+[rank0]:[W1217 22:59:54.306702710 ProcessGroupNCCL.cpp:5430] [PG ID 0 PG GUID 0 Rank 0]  using GPU 0 as device used by this process is currently unknown. This can potentially cause a hang if this rank to GPU mapping is incorrect. You can specify device_id in init_process_group() to force use of a particular device.
+TIMING {"op": "quiet", "direction": "duplex", "lanes": 1, "write_bytes": 0, "used": 9, "mean_us": 52.05333274271753, "p50_us": 53.75999957323074, "p95_us": 62.20800057053566, "cv_pct": 15.381907897186052, "rank0_mean_us": 49.948444383011925, "rank1_mean_us": 47.64444422390726}
+START barrier duplex 1 0
+TIMING {"op": "barrier", "direction": "duplex", "lanes": 1, "write_bytes": 0, "used": 9, "mean_us": 739.1857769754198, "p50_us": 781.3119888305664, "p95_us": 911.8720293045044, "cv_pct": 24.278273171974373, "rank0_mean_us": 739.1857769754198, "rank1_mean_us": 46.2222219341331}
+START marker duplex 1 0
+TIMING {"op": "marker", "direction": "duplex", "lanes": 1, "write_bytes": 0, "used": 9, "mean_us": 53.70311190684637, "p50_us": 52.99200117588043, "p95_us": 60.416001826524734, "cv_pct": 11.306991800809339, "rank0_mean_us": 51.96800000137753, "rank1_mean_us": 45.48266695605384}
+START fadd duplex 1 0
+TIMING {"op": "fadd", "direction": "duplex", "lanes": 1, "write_bytes": 0, "used": 9, "mean_us": 51.2568892704116, "p50_us": 57.34400078654289, "p95_us": 59.647999703884125, "cv_pct": 15.259712006353562, "rank0_mean_us": 51.2568892704116, "rank1_mean_us": 39.19644488228692, "batch_items_per_second": 19509.57255178685}
+START write duplex 1 4096
+TIMING {"op": "write", "direction": "duplex", "lanes": 1, "write_bytes": 4096, "used": 9, "mean_us": 452.2097756465276, "p50_us": 641.7919993400574, "p95_us": 680.4479956626892, "cv_pct": 64.15264802874617, "rank0_mean_us": 315.50577572650377, "rank0_GBps": 0.01298232969132907, "rank1_mean_us": 242.2613323562675, "rank1_GBps": 0.016907361815283243, "batch_items_per_second": 2211.363074958503}
+START write_fadd duplex 1 4096
+TIMING {"op": "write_fadd", "direction": "duplex", "lanes": 1, "write_bytes": 4096, "used": 9, "mean_us": 386.19022154145773, "p50_us": 647.9359865188599, "p95_us": 675.3280162811279, "cv_pct": 78.56142636373788, "rank0_mean_us": 110.42133304807875, "rank0_GBps": 0.037094281394126564, "rank1_mean_us": 318.74844431877136, "rank1_GBps": 0.01285025879500044, "batch_items_per_second": 2589.397515060203}
+START write duplex 1 229888
+TIMING {"op": "write", "direction": "duplex", "lanes": 1, "write_bytes": 229888, "used": 9, "mean_us": 481.9342229101393, "p50_us": 646.9119787216187, "p95_us": 669.9519753456116, "cv_pct": 50.432991286214836, "rank0_mean_us": 366.3360062572691, "rank0_GBps": 0.627533182852234, "rank1_mean_us": 422.712880704138, "rank1_GBps": 0.543839590639069, "batch_items_per_second": 2074.971961861398}
+START write_fadd duplex 1 229888
+TIMING {"op": "write_fadd", "direction": "duplex", "lanes": 1, "write_bytes": 229888, "used": 9, "mean_us": 421.85955742994946, "p50_us": 635.3920102119446, "p95_us": 658.9440107345581, "cv_pct": 59.24616794516517, "rank0_mean_us": 305.60711854034, "rank0_GBps": 0.7522337866277643, "rank1_mean_us": 307.79733343256845, "rank1_GBps": 0.7468810643558201, "batch_items_per_second": 2370.457140030665}
+START write duplex 1 459264
+TIMING {"op": "write", "direction": "duplex", "lanes": 1, "write_bytes": 459264, "used": 9, "mean_us": 438.4426607025994, "p50_us": 638.2079720497131, "p95_us": 654.8479795455933, "cv_pct": 53.20891684215915, "rank0_mean_us": 382.91911284128827, "rank0_GBps": 1.1993760159743059, "rank1_mean_us": 432.04265832901, "rank1_GBps": 1.063006143366196, "batch_items_per_second": 2280.799953174062}
+START write_fadd duplex 1 459264
+TIMING {"op": "write_fadd", "direction": "duplex", "lanes": 1, "write_bytes": 459264, "used": 9, "mean_us": 484.57955651813086, "p50_us": 634.880006313324, "p95_us": 646.6559767723083, "cv_pct": 45.195182355348834, "rank0_mean_us": 380.4160041941537, "rank0_GBps": 1.2072678197986764, "rank1_mean_us": 380.52977787123785, "rank1_GBps": 1.2069068617158363, "batch_items_per_second": 2063.644630791568}
+START marker duplex 32 0
+TIMING {"op": "marker", "direction": "duplex", "lanes": 32, "write_bytes": 0, "used": 9, "mean_us": 455.73688050111133, "p50_us": 638.2079720497131, "p95_us": 665.8560037612915, "cv_pct": 58.91137034516017, "rank0_mean_us": 136.73244416713715, "rank1_mean_us": 389.1484356588787}
+START fadd duplex 32 0
+TIMING {"op": "fadd", "direction": "duplex", "lanes": 32, "write_bytes": 0, "used": 9, "mean_us": 584.0497861305872, "p50_us": 640.5119895935059, "p95_us": 669.1840291023254, "cv_pct": 29.638859188456735, "rank0_mean_us": 338.8871153195699, "rank1_mean_us": 401.9768950011995, "batch_items_per_second": 54789.84970100673}
+START write duplex 32 4096
+TIMING {"op": "write", "direction": "duplex", "lanes": 32, "write_bytes": 4096, "used": 9, "mean_us": 477.18400922086505, "p50_us": 636.4160180091858, "p95_us": 640.2559876441956, "cv_pct": 47.40823470310614, "rank0_mean_us": 315.3066717916065, "rank0_GBps": 0.4156968809293973, "rank1_mean_us": 368.49778228335913, "rank1_GBps": 0.35569277836036256, "batch_items_per_second": 67060.08454107432}
+START write_fadd duplex 32 4096
+TIMING {"op": "write_fadd", "direction": "duplex", "lanes": 32, "write_bytes": 4096, "used": 9, "mean_us": 482.07644455962713, "p50_us": 630.016028881073, "p95_us": 644.0960168838501, "cv_pct": 44.24994652419683, "rank0_mean_us": 226.21866232819028, "rank0_GBps": 0.5794040096030859, "rank1_mean_us": 428.0035578542286, "rank1_GBps": 0.3062404449559298, "batch_items_per_second": 66379.51379107879}
+START write duplex 32 229888
+TIMING {"op": "write", "direction": "duplex", "lanes": 32, "write_bytes": 229888, "used": 9, "mean_us": 728.8888825310601, "p50_us": 701.1839747428894, "p95_us": 952.8319835662842, "cv_pct": 13.597944104554635, "rank0_mean_us": 724.2808805571663, "rank0_GBps": 10.156855161413267, "rank1_mean_us": 652.8000036875407, "rank1_GBps": 11.26901954418663, "batch_items_per_second": 43902.43940733503}
+START write_fadd duplex 32 229888
+TIMING {"op": "write_fadd", "direction": "duplex", "lanes": 32, "write_bytes": 229888, "used": 9, "mean_us": 711.5662230385674, "p50_us": 711.9359970092773, "p95_us": 820.4799890518188, "cv_pct": 9.397502534797738, "rank0_mean_us": 674.1048892339071, "rank0_GBps": 10.912865516166585, "rank1_mean_us": 698.766224914127, "rank1_GBps": 10.527721200182576, "batch_items_per_second": 44971.21836861778}
+START write duplex 32 459264
+TIMING {"op": "write", "direction": "duplex", "lanes": 32, "write_bytes": 459264, "used": 9, "mean_us": 1258.1831084357368, "p50_us": 1209.8560333251953, "p95_us": 1573.8879442214966, "cv_pct": 17.30654614955558, "rank0_mean_us": 1143.3813240793015, "rank0_GBps": 12.85349663362238, "rank1_mean_us": 1090.901341703203, "rank1_GBps": 13.471839696387873, "batch_items_per_second": 25433.499929739708}
+START write_fadd duplex 32 459264
+TIMING {"op": "write_fadd", "direction": "duplex", "lanes": 32, "write_bytes": 459264, "used": 9, "mean_us": 1186.3039996888901, "p50_us": 1174.015998840332, "p95_us": 1532.6720476150513, "cv_pct": 18.506969848458066, "rank0_mean_us": 1148.444440629747, "rank0_GBps": 12.796829763868448, "rank1_mean_us": 1023.9999890327454, "rank1_GBps": 14.35200015371293, "batch_items_per_second": 26974.536045054258}
+CASE_OK
