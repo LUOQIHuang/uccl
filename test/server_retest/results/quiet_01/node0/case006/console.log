@@ -1,0 +1,167 @@
+/home/h00918771/uccl/test/verbs_baseline/common.py:100: UserWarning: Could not find flash_attn package installed. Please try to install flash_attn whl pacakge using pip command and make sure it can be imported properly
+  import torch
+RUNTIME_OK 0000:21:00.0 192.168.1.45 verbs on
+PEER_OK [(('6a90ff0b2cc0c619a0ffcb79510f163baf17a0d5cca9e7978ffde538105fbaea', 6, {'repeat': 3, 'backend': 'verbs', 'fence': 'on', 'tokens': 4096, 'suite': 'normal', 'directions': ['duplex'], 'sizes': [4096, 229888, 459264], 'warmups': 5, 'samples': 21, 'quiet': 'stock'}, '2.8.0+metax3.9.0.8', {}, 'xcore1000'), 0, '192.168.1.45'), (('6a90ff0b2cc0c619a0ffcb79510f163baf17a0d5cca9e7978ffde538105fbaea', 6, {'repeat': 3, 'backend': 'verbs', 'fence': 'on', 'tokens': 4096, 'suite': 'normal', 'directions': ['duplex'], 'sizes': [4096, 229888, 459264], 'warmups': 5, 'samples': 21, 'quiet': 'stock'}, '2.8.0+metax3.9.0.8', {}, 'xcore1000'), 1, '192.168.1.47')]
+[buffer] num_nvlink_bytes=0.12 GB, num_rdma_bytes=0.48 GB
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Invalid argument (errno=22). Continuing without NUMA mempolicy.
+[DEBUG] IP distribution across 2 ranks:
+[DEBUG]   192.168.1.45: 1 ranks
+[DEBUG]   192.168.1.47: 1 ranks
+Registered proxies for device 0 (high-throughput mode)
+/home/h00918771/venv/lib/python3.10/site-packages/torch/distributed/distributed_c10d.py:5383: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+[RDMA] Selected NIC rocep165s0f0 (index 0) for affinity rank 0, CUDA device 0, NUMA node 2
+[RDMA] Registered GPU memory via DMA-BUF (addr=0xa41000000, len=483892608, fd_offset=0, rkey=0xe6a4)
+[RDMA] GPU MR registration path=dmabuf requested=dmabuf addr=0xa41000000 bytes=483892608
+[RDMA] Thread 2 sharing NIC rocep165s0f0 context with 1 other thread(s) for affinity rank 0
+[RDMA] Thread 0 sharing NIC rocep165s0f0 context with 2 other thread(s) for affinity rank 0
+[RDMA] Thread 3 sharing NIC rocep165s0f0 context with 3 other thread(s) for affinity rank 0
+[RDMA] Registered GPU memory via DMA-BUF (addr=0xa06e00000, len=81960, fd_offset=0, rkey=0x17f9b9)
+[RDMA] control MR registration requested=dmabuf addr=0xa06e00000 bytes=81960
+[Proxy] Registered atomic_buffer_ptr MR: addr=0xa06e00000, len=81960, rkey=0x17f9b9
+[RDMA] Registered GPU memory via DMA-BUF (addr=0xa06e00000, len=81960, fd_offset=0, rkey=0x180dcc)
+[RDMA] control MR registration requested=dmabuf addr=0xa06e00000 bytes=81960
+[Proxy] Registered atomic_buffer_ptr MR: addr=0xa06e00000, len=81960, rkey=0x180dcc
+[RDMA] Registered GPU memory via DMA-BUF (addr=0xa06e00000, len=81960, fd_offset=0, rkey=0x17efae)
+[RDMA] control MR registration requested=dmabuf addr=0xa06e00000 bytes=81960
+[Proxy] Registered atomic_buffer_ptr MR: addr=0xa06e00000, len=81960, rkey=0x17efae
+[RDMA] Registered GPU memory via DMA-BUF (addr=0xa06e00000, len=81960, fd_offset=0, rkey=0x1803c2)
+[RDMA] control MR registration requested=dmabuf addr=0xa06e00000 bytes=81960
+[Proxy] Registered atomic_buffer_ptr MR: addr=0xa06e00000, len=81960, rkey=0x1803c2
+[create_per_thread_qp] Populated atomic buffer info: addr=0xa06e00000, len=81960, rkey=0x17efae
+[create_per_thread_qp] Populated atomic buffer info: addr=0xa06e00000, len=81960, rkey=0x17f9b9
+[create_per_thread_qp] Populated atomic buffer info: addr=0xa06e00000, len=81960, rkey=0x180dcc
+[create_per_thread_qp] Populated atomic buffer info: addr=0xa06e00000, len=81960, rkey=0x1803c2
+QP modified to INIT state
+QP modified to INIT state
+QP modified to INIT state
+QP modified to INIT state
+RoCE detected (Ethernet)
+Remote LID: 0x0, QPN: 2152, PSN: 0
+Verifying port state:
+  link_layer: Ethernet (RoCE)
+  port_state: ACTIVE
+  max_mtu: 5
+  active_mtu: 5
+  lid: 0x0
+RoCE detected (Ethernet)
+Remote LID: 0x0, QPN: 2155, PSN: 0
+Verifying port state:
+  link_layer: Ethernet (RoCE)
+  port_state: ACTIVE
+  max_mtu: 5
+  active_mtu: 5
+  lid: 0x0
+RoCE detected (Ethernet)
+Remote LID: 0x0, QPN: 2153, PSN: 0
+Verifying port state:
+  link_layer: Ethernet (RoCE)
+  port_state: ACTIVE
+  max_mtu: 5
+  active_mtu: 5
+  lid: 0x0
+RoCE detected (Ethernet)
+Remote LID: 0x0, QPN: 2154, PSN: 0
+Verifying port state:
+  link_layer: Ethernet (RoCE)
+  port_state: ACTIVE
+  max_mtu: 5
+  active_mtu: 5
+  lid: 0x0
+QP modified to RTR state
+ACK-QP modified to RTR state
+QP modified to RTR state
+QP modified to RTR state
+QP modified to RTR state
+ACK-QP modified to RTR state
+ACK-QP modified to RTR state
+ACK-QP modified to RTR state
+QP modified to RTS state
+ACK-QP modified to RTS state
+[Proxy] Remote atomic buffer info for peer 1: addr=0xa06e00000, len=81960, rkey=0x17c887
+QP modified to RTS state
+QP modified to RTS state
+QP modified to RTS state
+ACK-QP modified to RTS state
+[Proxy] Remote atomic buffer info for peer 1: addr=0xa06e00000, len=81960, rkey=0x17e19f
+ACK-QP modified to RTS state
+[Proxy] Remote atomic buffer info for peer 1: addr=0xa06e00000, len=81960, rkey=0x17ecab
+ACK-QP modified to RTS state
+[Proxy] Peer 1 has num_mr_chunks=0 (single MR: rkey=0x105c3)
+[Proxy] Remote atomic buffer info for peer 1: addr=0xa06e00000, len=81960, rkey=0x17d593
+TRANSPORT_MODE_OK backend=verbs mode=normal urma_wire=0 proxies=4
+Testing with seed 0 ...
+[config] num_tokens=4096, hidden=7168, num_topk_groups=2, num_topk=8
+START layout duplex 0 0
+[rank0]:[W1218 16:46:04.625275710 ProcessGroupNCCL.cpp:5430] [PG ID 0 PG GUID 0 Rank 0]  using GPU 0 as device used by this process is currently unknown. This can potentially cause a hang if this rank to GPU mapping is incorrect. You can specify device_id in init_process_group() to force use of a particular device.
+TIMING {"op": "layout", "direction": "duplex", "lanes": 0, "write_bytes": 0, "used": 20, "mean_us": 529.9327999353409, "p50_us": 328.575998544693, "p95_us": 1301.759958267212, "cv_pct": 69.74926909958442, "rank0_mean_us": 399.87199753522873, "rank1_mean_us": 382.284801453352}
+[layout] Kernel performance: 0.530 ms
+
+[testing] Running with BF16, without top-k (async=False, previous=False) ...
+[testing] Running with BF16, with top-k (async=False, previous=False) ...
+[testing] Running with BF16, without top-k (async=False, previous=False) ...
+[testing] Running with BF16, with top-k (async=False, previous=False) ...
+[testing] Running with FP8, without top-k (async=False, previous=False) ...
+[testing] Running with FP8, with top-k (async=False, previous=False) ...
+[testing] Running with BF16, without top-k (async=True, previous=False) ...
+[testing] Running with BF16, with top-k (async=True, previous=False) ...
+[testing] Running with BF16, without top-k (async=True, previous=False) ...
+[testing] Running with BF16, with top-k (async=True, previous=False) ...
+[testing] Running with FP8, without top-k (async=True, previous=False) ...
+[testing] Running with FP8, with top-k (async=True, previous=False) ...
+[testing] Running with BF16, without top-k (async=False, previous=True) ...
+[testing] Running with BF16, with top-k (async=False, previous=True) ...
+[testing] Running with BF16, without top-k (async=False, previous=True) ...
+[testing] Running with BF16, with top-k (async=False, previous=True) ...
+[testing] Running with FP8, without top-k (async=False, previous=True) ...
+[testing] Running with FP8, with top-k (async=False, previous=True) ...
+[testing] Running with BF16, without top-k (async=True, previous=True) ...
+[testing] Running with BF16, with top-k (async=True, previous=True) ...
+[testing] Running with BF16, without top-k (async=True, previous=True) ...
+[testing] Running with BF16, with top-k (async=True, previous=True) ...
+[testing] Running with FP8, without top-k (async=True, previous=True) ...
+[testing] Running with FP8, with top-k (async=True, previous=True) ...
+
+START dispatch_fp8_chunk32 duplex 0 0
+TIMING {"op": "dispatch_fp8_chunk32", "direction": "duplex", "lanes": 0, "write_bytes": 0, "used": 20, "mean_us": 6015.07842540741, "p50_us": 6016.384124755859, "p95_us": 6118.1440353393555, "cv_pct": 1.405314763563018, "rank0_mean_us": 6015.07842540741, "rank0_GBps": 10.01563001166016, "rank1_mean_us": 5782.515215873718, "rank1_GBps": 10.42611212409763}
+START dispatch_fp8_chunk32_probe duplex 0 0
+TIMING {"op": "dispatch_fp8_chunk32_probe", "direction": "duplex", "lanes": 0, "write_bytes": 0, "used": 20, "mean_us": 6010.521626472473, "p50_us": 6015.615940093994, "p95_us": 6095.104217529297, "cv_pct": 1.232462511375737, "rank0_mean_us": 6010.521626472473, "rank0_GBps": 10.023223231517958, "rank1_mean_us": 5793.408012390137, "rank1_GBps": 10.406508892703902}
+
+START dispatch_bf16_chunk32 duplex 0 0
+TIMING {"op": "dispatch_bf16_chunk32", "direction": "duplex", "lanes": 0, "write_bytes": 0, "used": 20, "mean_us": 6794.227194786072, "p50_us": 6791.680097579956, "p95_us": 6884.352207183838, "cv_pct": 0.9300948173761229, "rank0_mean_us": 6794.227194786072, "rank0_GBps": 17.1967166611182, "rank1_mean_us": 6563.763189315796, "rank1_GBps": 17.81362499340689}
+START dispatch_bf16_chunk32_probe duplex 0 0
+TIMING {"op": "dispatch_bf16_chunk32_probe", "direction": "duplex", "lanes": 0, "write_bytes": 0, "used": 20, "mean_us": 6943.398427963257, "p50_us": 6887.936115264893, "p95_us": 7227.64778137207, "cv_pct": 2.918974566575016, "rank0_mean_us": 6943.398427963257, "rank0_GBps": 16.827264229783342, "rank1_mean_us": 6562.0352029800415, "rank1_GBps": 17.81831587049406}
+
+
+CASE_OK

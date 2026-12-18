@@ -1,0 +1,62 @@
+{
+  "case": {
+    "repeat": 2,
+    "backend": "verbs",
+    "fence": "on",
+    "tokens": 4096,
+    "suite": "normal",
+    "directions": [
+      "duplex"
+    ],
+    "sizes": [
+      4096,
+      229888,
+      459264
+    ],
+    "warmups": 5,
+    "samples": 21,
+    "quiet": "stock"
+  },
+  "campaign": "6a90ff0b2cc0c619a0ffcb79510f163baf17a0d5cca9e7978ffde538105fbaea",
+  "index": 5,
+  "action": "run",
+  "rank": 0,
+  "build": {
+    "request": {
+      "source": "2b6f18c6e82781b9d59b9698fdfabf4b78d004075fbcc97ac1abaf258c1712e1",
+      "backend": "verbs",
+      "operators": false,
+      "quiet": true,
+      "sdk": {},
+      "python": "3.10.20 (main, Jul 18 2026, 17:02:10) [Clang 22.1.3 ]",
+      "tag": "",
+      "packages": "2.8.0+metax3.9.0.8 3.1.0",
+      "maca": "/opt/maca",
+      "target": "xcore1000"
+    },
+    "module": "/home/h00918771/uccl/test/server_retest/build/node3/verbs/e54730ad16be34ce8097/lib/ep.cpython-310-aarch64-linux-gnu.so",
+    "sha256": "864e3405a88d60fc4a084bfec0be7958b789d4e5679a34c07032cdbc31d8dc3d"
+  },
+  "host": "node3",
+  "kernel": "6.6.0-gdr-ai-innovation-v2",
+  "bridge": true,
+  "runpm_link": "0",
+  "boot": "8e910a2e-e752-4389-92e1-11a0abd18af3",
+  "env": {
+    "RETEST_GPU_PCI": "0000:21:00.0",
+    "CUDA_VISIBLE_DEVICES": "0",
+    "MACA_VISIBLE_DEVICES": "0",
+    "UCCL_EP_TRANSPORT": "verbs",
+    "UCCL_EP_DISABLE_CPU_AFFINITY": "1",
+    "UCCL_RDMA_ADAPTIVE_SLEEP": "0",
+    "UCCL_IB_MAX_INFLIGHT_NORMAL": "8",
+    "MASTER_ADDR": "192.168.1.45",
+    "UCCL_SOCKET_IFNAME": "=enp165s0f0np0",
+    "NCCL_SOCKET_IFNAME": "enp165s0f0np0",
+    "MCCL_SOCKET_IFNAME": "enp165s0f0np0",
+    "UCCL_IB_HCA": "=rocep165s0f0",
+    "UCCL_IB_GID_INDEX": "3",
+    "UCCL_EP_VERBS_REG": "dmabuf",
+    "MASTER_PORT": "36505"
+  }
+}

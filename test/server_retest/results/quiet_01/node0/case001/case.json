@@ -1,0 +1,77 @@
+{
+  "case": {
+    "repeat": 1,
+    "backend": "urma",
+    "fence": "on",
+    "tokens": 4096,
+    "suite": "normal",
+    "directions": [
+      "duplex"
+    ],
+    "sizes": [
+      4096,
+      229888,
+      459264
+    ],
+    "warmups": 5,
+    "samples": 21,
+    "quiet": "stock"
+  },
+  "campaign": "6a90ff0b2cc0c619a0ffcb79510f163baf17a0d5cca9e7978ffde538105fbaea",
+  "index": 1,
+  "action": "run",
+  "rank": 0,
+  "build": {
+    "request": {
+      "source": "2b6f18c6e82781b9d59b9698fdfabf4b78d004075fbcc97ac1abaf258c1712e1",
+      "backend": "urma",
+      "operators": false,
+      "quiet": true,
+      "sdk": {
+        "urma_opcode.h": "63bd16604efa0935a5f3415b8787d4863e50e012e7ec63620298be1ba30a4600",
+        "urma_provider.h": "54e8e8bff88a2503d59df544a5e81d99ed0435703f074701f0d18d7890a9110e",
+        "urma_cmd.h": "e435756a1aff2580f18735c22511f6f71ea1b0c367a5039edc23efb534ec407b",
+        "urma_types_str.h": "15f7cd9578fcd1503d9bc4afbd2f2c19f35add256ac5916cae8ce7c27ddc0795",
+        "urma_api.h": "71490ac581a691d343a2763b17f4c97cdb6128b68fcb07477508794544b7b28f",
+        "urma_types.h": "42a8667b7f3c9677ebb5f8dea63768d45d6115dad435756c0f1414bba2f32e92",
+        "uvs_api.h": "d770a25bc8474fd14e5aae70c1c367bfe488d708ac5a6f0f02867d20479f95c3",
+        "uvs_types.h": "57cff690c232004c8c0a357c7ee6415079521144a72cacad757397823692af74",
+        "urma_perf.h": "84f3fac58c354f0ba0d9b7047cc03e54f755de227d2a5f81dcc10691b73f829e",
+        "liburma.so": "03ec0b623ea70169642af29fddcdde164f09f5d8ba48c73abee2bfe3784c2ce7"
+      },
+      "python": "3.10.20 (main, Jul 18 2026, 17:02:10) [Clang 22.1.3 ]",
+      "tag": "",
+      "packages": "2.8.0+metax3.9.0.8 3.1.0",
+      "maca": "/opt/maca",
+      "target": "xcore1000"
+    },
+    "module": "/home/h00918771/uccl/test/server_retest/build/node3/urma/1bcf265c265da881658c/lib/ep.cpython-310-aarch64-linux-gnu.so",
+    "sha256": "b8e8fadb8a5c2a3ca6fcefb9b679cef4e92ebe7ea07d8afc9b7e2d77cbcac5dc"
+  },
+  "host": "node3",
+  "kernel": "6.6.0-gdr-ai-innovation-v2",
+  "bridge": true,
+  "runpm_link": "0",
+  "boot": "8e910a2e-e752-4389-92e1-11a0abd18af3",
+  "env": {
+    "RETEST_GPU_PCI": "0000:21:00.0",
+    "CUDA_VISIBLE_DEVICES": "0",
+    "MACA_VISIBLE_DEVICES": "0",
+    "UCCL_EP_TRANSPORT": "urma",
+    "UCCL_EP_DISABLE_CPU_AFFINITY": "1",
+    "UCCL_RDMA_ADAPTIVE_SLEEP": "0",
+    "UCCL_IB_MAX_INFLIGHT_NORMAL": "8",
+    "MASTER_ADDR": "192.168.1.45",
+    "UCCL_SOCKET_IFNAME": "=enp165s0f0np0",
+    "NCCL_SOCKET_IFNAME": "enp165s0f0np0",
+    "MCCL_SOCKET_IFNAME": "enp165s0f0np0",
+    "UCCL_URMA_TM": "rc",
+    "UCCL_URMA_DEV_NAME": "udmac1d1e2",
+    "UCCL_URMA_NORMAL_FADD_FENCE": "on",
+    "UCCL_URMA_NORMAL_WRITE_ORDER": "relax",
+    "UCCL_URMA_NORMAL_COMPLETION": "all",
+    "UCCL_URMA_NORMAL_SUBMIT_SCHEDULE": "lane-mixed",
+    "UCCL_URMA_NORMAL_RETIRE": "ordered",
+    "MASTER_PORT": "36501"
+  }
+}
