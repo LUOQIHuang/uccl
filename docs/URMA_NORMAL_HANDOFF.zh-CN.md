@@ -1,6 +1,8 @@
 # UCCL-EP URMA Normal 技术交接
 
-**交接结论。** 在同内核、同工作负载的 BF16 Dispatch 对照中，204 发送侧只关闭 tail FADD 的 fence，完整调用从 **8467.83 μs 降到 8123.43 μs**，实际追回 **344.39 μs（4.07%）**。verbs 为 **7504.01 μs**，优化后仍慢 **619.42 μs（8.25%）**。双向流量干预证实剩余差距随跨机负载变化，现有观测尚不足以把这 619.42 μs 分给 DMA、设备排队、FADD 或准备阶段。最新环境已在两端均用 `udmac0d1e2` 跑通 128-token URMA 短测，4096-token 同设备组合的正式性能对照待跑。 [同内核 A/B 原始汇总](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_same_kernel_gap_01/summary/gap.json) · [最新 202 短测](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/urma_c0_smoke_03/urma_smoke/node0/normal/status.json) · [最新 204 短测](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/urma_c0_smoke_03/urma_smoke/node1/normal/status.json)
+> **新服务器进展**　[Normal Dispatch 性能优化阶段总结](URMA_NORMAL_DISPATCH.zh-CN.md) 记录了 guard4 的源码、分段计时与功能验证。双机各一卡时，BF16、FP8 独立 Dispatch 时延较同轮 URMA 原版分别降低 4.31%、4.58%。下文的 202/204 数据和试验计划保留为旧服务器记录。
+
+**旧服务器交接结论。** 在同内核、同工作负载的 BF16 Dispatch 对照中，204 发送侧只关闭 tail FADD 的 fence，完整调用从 **8467.83 μs 降到 8123.43 μs**，实际追回 **344.39 μs（4.07%）**。verbs 为 **7504.01 μs**，优化后仍慢 **619.42 μs（8.25%）**。双向流量干预证实剩余差距随跨机负载变化，现有观测尚不足以把这 619.42 μs 分给 DMA、设备排队、FADD 或准备阶段。最新环境已在两端均用 `udmac0d1e2` 跑通 128-token URMA 短测，4096-token 同设备组合的正式性能对照待跑。 [同内核 A/B 原始汇总](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/normal_same_kernel_gap_01/summary/gap.json) · [最新 202 短测](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/urma_c0_smoke_03/urma_smoke/node0/normal/status.json) · [最新 204 短测](https://github.com/LUOQIHuang/uccl/blob/cbd7c640/test/reference_events/results/urma_c0_smoke_03/urma_smoke/node1/normal/status.json)
 
 - [算子实现与实验数据](#1-算子实现与实验数据)
 - [Normal 实现与优化前后数据](#2-normal-实现与优化前后数据)
