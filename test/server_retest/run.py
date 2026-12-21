@@ -67,10 +67,14 @@ def parse(argv=None):
     p.add_argument('--normal-only-build', action='store_true')
     p.add_argument('--quiet-study', action='store_true',
                    help='cached Dispatch only, original vs guarded URMA QUIET and GPU probes')
+    p.add_argument('--normal-pair', action='store_true',
+                   help='time and validate cached Dispatch feeding Combine in the same iteration')
     a = p.parse_args(argv)
-    if a.quiet_study:
+    if a.normal_pair and a.quiet_study:
+        p.error('select either --normal-pair or --quiet-study')
+    if a.normal_pair or a.quiet_study:
         if a.fence != 'on' or a.suite == 'ops':
-            p.error('--quiet-study requires fence on and Normal')
+            p.error('QUIET comparisons require fence on and Normal')
         a.normal_only_build = True
         a.suite = 'normal'
     if a.action in ('smoke', 'run', 'check') and not re.fullmatch(r'[A-Za-z0-9_-]{1,80}', a.job or ''):
@@ -114,12 +118,14 @@ def plan(a):
                 cases.append(dict(repeat=i+1, backend=backend, fence=fence, tokens=tokens,
                                   suite='normal' if tokens else 'ops', directions=a.directions,
                                   sizes=a.sizes, warmups=a.warmups, samples=a.samples))
-    if a.quiet_study:
+    if a.quiet_study or a.normal_pair:
         expanded = []
         for c in cases:
             modes = ['stock', 'guard4'] if c['backend'] == 'urma' else ['stock']
             if c['repeat'] % 2 == 0:
                 modes.reverse()
+            if a.normal_pair:
+                c['normal_pair'] = True
             expanded.extend(dict(c, quiet=mode) for mode in modes)
         return expanded
     return cases
@@ -196,7 +202,8 @@ def main(a):
     builds = {}
     for backend in dict.fromkeys(c['backend'] for c in cases):
         env = environment(backend, rank, 'on', build_only=True)
-        builds[backend] = build(env, backend, source, not a.normal_only_build, a.action == 'build', a.quiet_study)
+        builds[backend] = build(env, backend, source, not a.normal_only_build, a.action == 'build',
+                                a.quiet_study or a.normal_pair)
     if a.action == 'build':
         return
     root = HERE / 'results' / a.job / f'node{rank}'
@@ -234,7 +241,10 @@ def main(a):
                 runtime = json.loads((dest / 'runtime.json').read_text())
                 print('CHECK_OK', backend, runtime['gpu'], runtime['pci'], runtime['oob'])
             else:
-                if a.quiet_study:
+                if a.normal_pair:
+                    import normal_pair
+                    normal_pair.report(root)
+                elif a.quiet_study:
                     import quiet_study
                     quiet_study.report(root)
                 else:

@@ -17,12 +17,22 @@ import common
 OPS = ('quiet', 'barrier', 'marker', 'write', 'fadd', 'write_fadd')
 
 
-def normal_source(quiet=False):
+def normal_source(quiet=False, pair=False):
     text = (ROOT / 'ep/bench/test_internode.py').read_text(encoding='utf8')
     text = common.profile_support.prepare_benchmark(text, 'boundaries')
     anchor = '    # Tune dispatch performance'
     text = replace_once(text, anchor, '    record_route(topk_idx, num_rdma_token_sent)\n' + anchor)
-    if quiet:
+    if pair:
+        # Preserve setup, routing and original assertions, replace only tuning.
+        layout = text.index('    t = bench(lambda: buffer.get_dispatch_layout(')
+        text = text[:layout] + text[text.index('    group.barrier()', layout):]
+        start = text.index(anchor)
+        stop = text.index('    return hash_value', start)
+        text = text[:start] + """    run_pair(buffer, x_pure_rand, is_token_in_rank,
+             num_tokens_per_rank, num_tokens_per_rdma_rank, num_tokens_per_expert,
+             num_sms, nvl_buffer_size, rdma_buffer_size)
+""" + text[stop:]
+    elif quiet:
         # Preserve all correctness loops, skip the later Combine tuning.
         text = replace_once(text, '    dispatch_config = Config(',
                             '    return hash_value\n    dispatch_config = Config(')
@@ -184,13 +194,21 @@ def main(dest):
                 print(*args, **kwargs)
 
         scope = dict(__name__='retest_normal', record_route=record_route, print=console)
-        exec(normal_source(study), scope)
+        paired = c.get('normal_pair', False)
+        if paired:
+            import normal_pair
+
+            def run_pair(*args):
+                normal_pair.run(c, torch, dist, ep, utils, gather, dest, records, *args)
+
+            scope['run_pair'] = run_pair
+        exec(normal_source(study, paired), scope)
         args = types.SimpleNamespace(num_tokens=c['tokens'], hidden=7168, num_topk_groups=2,
                                      num_topk=8, num_experts=256, test_ll_compatibility=True,
                                      pressure_test_mode=0)
         # test_loop destroys the process group after correctness and timing.
         scope['test_loop'](0, 1, 2, args)
-        if len(records) != 5 or len(routes) != 2:
+        if len(records) != (4 if paired else 5) or len(routes) != 2:
             raise RuntimeError('incomplete Normal case')
     else:
         # Same Normal Buffer and Proxy initialization as test_internode.
