@@ -1,0 +1,99 @@
+"""Classify an archived ht_02 attempt or one or both live evidence directories."""
+from collections import Counter
+import json
+from pathlib import Path
+import re
+import sys
+
+
+def read_logs(path):
+    for name in ("service.log", "live.log", "container_full.log"):
+        if (path / name).exists():
+            return (path / name).read_text(encoding="utf8", errors="replace")
+    return b"".join(p.read_bytes() for p in sorted(path.glob("container_full.log.part-*"))).decode(
+        "utf8", "replace")
+
+
+def native(logs):
+    sources = re.findall(r"HT_SRC ch=9 slot=10 local=(\d+) remote=(\d+) bytes=(\d+) delta=(\d+) raw=(0x\w+)", logs)
+    posts = re.findall(r"HT_POST qp=(\d+) wr=(\d+) local=(\d+) remote=(\d+) bytes=(\d+) rc=(-?\d+)", logs)
+    counts = Counter((int(l), int(r), int(b)) for _, _, l, r, b, rc in posts if int(rc) == 0)
+    # Reuse of an address precludes proving one-to-one causality by matching it.
+    recent = []
+    for l, r, b, delta, raw in sources[-4:]:
+        key = (int(l), int(r), int(b))
+        recent.append(dict(local=l, remote=r, length=b, raw=raw,
+                           tag_valid=int(raw, 16) & 0xffffff00 == 0xb00,
+                           covers=int(delta)+4 <= int(b), matching_posts=counts[key]))
+    return dict(sources=len(sources), posts=len(posts), recent=recent)
+
+
+def review(path):
+    logs = read_logs(path)
+    state = json.loads((path / "state.json").read_text()) if (path / "state.json").exists() else {}
+    events = []
+    incomplete = 0
+    for file in path.glob("events-*.jsonl"):
+        for line in file.read_text(encoding="utf8").splitlines():
+            try:
+                events.append(json.loads(line))
+            except ValueError:
+                incomplete += 1
+    events.sort(key=lambda row: row["ns"])
+    count = Counter(e["event"] for e in events)
+    has = lambda text: text in logs
+    tags = sorted(set(re.findall(r"EP epoch timeout:[^\r\n]*?expect:0x[\da-fA-F]+", logs)))
+    waits = sorted(set(re.findall(r"cmd:(\d+) label:-?\d+\] waiting .*?slot=(\d+)", logs)))
+    mr = sorted(set(re.findall(r"GPU MR registration path=(\w+).*?ro_requested=(\d+)", logs)))
+    reasons = []
+    if (path / "guard_failed.txt").exists():
+        reasons.append("GUARD")
+    if (path / "timed_out.txt").exists():
+        reasons.append("WATCHDOG_TIMEOUT")
+    if tags:
+        reasons.append("TAIL_VISIBLE_TAG_MISMATCH")
+    if has("timeout (dispatch CPU)"):
+        reasons.append("NOTIFY_COUNTER_TIMEOUT")
+    if has("ibv_post_send failed") or has("Remote write OOB"):
+        reasons.append("VERBS_POST_ERROR")
+    if has("Error in sitecustomize") or any(int(rc) for rc in re.findall(r"HT_POST .*? rc=(-?\d+)", logs)):
+        reasons.append("INSTRUMENT_OR_POST_FAILURE")
+    if count["error"] or count["probe_failed"]:
+        reasons.append("PYTHON_OR_HOOK_ERROR")
+    if state.get("OOMKilled") or (state.get("Status") == "exited" and state.get("ExitCode") != 0):
+        reasons.append("NONZERO_EXIT")
+    checks = [e for e in events if e["event"] == "checked"]
+    if any(not all(e[k] for k in ("payload", "experts", "weights", "combine")) for e in checks):
+        reasons.append("WRONG_RESULT")
+    mode = (path / "ht_diag").read_text().strip() if (path / "ht_diag").exists() else ""
+    if mode in ("trace", "sync") and not count["enter"]:
+        reasons.append("NO_HOOK_EVENTS_YET")
+    if mode == "probe" and not any(e["event"] == "device" and e.get("bdf") for e in events):
+        reasons.append("GPU_BDF_UNCONFIRMED")
+    if mode == "probe" and (not count["probe_pass"] or
+                            [e["count"] for e in checks] != [10, 11, 12, 22]*3 or
+                            state.get("Status") != "exited" or state.get("ExitCode") != 0 or
+                            ("dmabuf","1") not in mr or incomplete):
+        reasons.append("PROBE_NOT_VERIFIED")
+    stages = [e for e in events if e["event"] in ("enter", "returned", "gpu_done", "error")]
+    evidence = [e for e in events if e["event"] in
+                ("route", "target", "slot_sample", "reader_error", "reader_unavailable", "case")]
+    return dict(path=str(path), mode=mode, flags=reasons, mr=mr, epochs=tags, native=native(logs),
+                waits=[dict(cmd={"3":"QUIET", "4":"BARRIER"}.get(cmd, cmd), slot=s)
+                       for cmd,s in waits], startup_seen=has("Application startup complete"),
+                container=state.get("Status"), events=dict(count), incomplete=incomplete,
+                last_api=stages[-4:], target=evidence[-6:],
+                calibration=[e for e in events if e["event"] == "calibration"],
+                device=[e for e in events if e["event"] == "device"])
+
+
+if __name__ == "__main__":
+    failed = False
+    for arg in sys.argv[1:]:
+        p = Path(arg)
+        paths = sorted(p.glob("rank*/evidence")) or [p]
+        for path in paths:
+            report = review(path)
+            print(json.dumps(report, indent=2))
+            failed |= bool(report["flags"]) or not read_logs(path)
+    sys.exit(int(failed))
