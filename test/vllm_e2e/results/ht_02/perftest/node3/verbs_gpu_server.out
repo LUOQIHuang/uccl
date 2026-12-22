@@ -1,0 +1,30 @@
+MetaX GPU buffer allocated: addr=0xa08200000 length=8192 device=0
+MetaX DMA-BUF MR registered: addr=0xa08200000 length=8192 offset=0 rkey=0x1818d7
+
+************************************
+* Waiting for client to connect... *
+************************************
+---------------------------------------------------------------------------------------
+                    RDMA_Write BW Test
+ Dual-port       : OFF		Device         : rocep165s0f0
+ Number of qps   : 1		Transport type : IB
+ Connection type : RC		Using SRQ      : OFF
+ PCIe relax order: Unsupported		Lock-free      : OFF
+ ibv_wr* API     : ON
+ MetaX memory   : ON (device 0)
+ CQ Moderation   : 100
+ Mtu             : 1024[B]
+ Link type       : Ethernet
+ GID index       : 3
+ Max inline data : 0[B]
+ rdma_cm QPs	 : OFF
+ Data ex. method : Ethernet
+---------------------------------------------------------------------------------------
+ local address: LID 0000 QPN 0x0294 PSN 0x1914ed RKey 0x1818d7 VAddr 0x00000a08201000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:192:168:01:45
+ remote address: LID 0000 QPN 0x02bc PSN 0x20c3fe RKey 0x1824e3 VAddr 0x00000a08201000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:192:168:01:47
+---------------------------------------------------------------------------------------
+ #bytes     #iterations    BW peak[MB/sec]    BW average[MB/sec]   MsgRate[Mpps]
+ 4096       13752700         0.00               17906.52		   4.584068
+---------------------------------------------------------------------------------------

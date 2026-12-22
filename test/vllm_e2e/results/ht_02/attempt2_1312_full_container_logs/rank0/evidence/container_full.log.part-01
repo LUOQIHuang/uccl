@@ -1,0 +1,29 @@
+lt
+(EngineCore_DP0 pid=340) ERROR 12-22 05:25:46 [core.py:1140]     return super().result()
+(EngineCore_DP0 pid=340) ERROR 12-22 05:25:46 [core.py:1140]   File "/home/z00970444/vllm-arm-build/python-runtime/lib/python3.10/concurrent/futures/_base.py", line 451, in result
+(EngineCore_DP0 pid=340) ERROR 12-22 05:25:46 [core.py:1140]     return self.__get_result()
+(EngineCore_DP0 pid=340) ERROR 12-22 05:25:46 [core.py:1140]   File "/home/z00970444/vllm-arm-build/python-runtime/lib/python3.10/concurrent/futures/_base.py", line 403, in __get_result
+(EngineCore_DP0 pid=340) ERROR 12-22 05:25:46 [core.py:1140]     raise self._exception
+(EngineCore_DP0 pid=340) ERROR 12-22 05:25:46 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/executor/multiproc_executor.py", line 94, in _wait_for_response
+(EngineCore_DP0 pid=340) ERROR 12-22 05:25:46 [core.py:1140]     response = self.aggregate(self.get_response())
+(EngineCore_DP0 pid=340) ERROR 12-22 05:25:46 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/executor/multiproc_executor.py", line 390, in get_response
+(EngineCore_DP0 pid=340) ERROR 12-22 05:25:46 [core.py:1140]     raise RuntimeError(
+(EngineCore_DP0 pid=340) ERROR 12-22 05:25:46 [core.py:1140] RuntimeError: Worker failed with error 'DeepEP error: timeout (dispatch CPU)', please check the stack trace above for the root cause
+(Worker_DP0_EP0 pid=503) WARNING 12-22 05:25:46 [multiproc_executor.py:884] WorkerProc was terminated
+[wait_until_cmd_consumed nvl:0 cmd:4 label:-1] waiting slot=1150
+[wait_until_cmd_consumed nvl:0 cmd:4 label:-1] waiting slot=1150
+[wait_until_cmd_consumed nvl:0 cmd:4 label:-1] waiting slot=1150
+[wait_until_cmd_consumed nvl:0 cmd:4 label:-1] waiting slot=1150
+[wait_until_cmd_consumed nvl:0 cmd:4 label:-1] waiting slot=1150
+[wait_until_cmd_consumed nvl:0 cmd:4 label:-1] waiting slot=1150
+[wait_until_cmd_consumed nvl:0 cmd:4 label:-1] waiting slot=1150
+[wait_until_cmd_consumed nvl:0 cmd:4 label:-1] waiting slot=1150
+[wait_until_cmd_consumed nvl:0 cmd:4 label:-1] waiting slot=1150
+[wait_until_cmd_consumed nvl:0 cmd:4 label:-1] waiting slot=1150
+[wait_until_cmd_consumed nvl:0 cmd:4 label:-1] waiting slot=1150
+[wait_until_cmd_consumed nvl:0 cmd:4 label:-1] waiting slot=1150
+[wait_until_cmd_consumed nvl:0 cmd:4 label:-1] waiting slot=1150
+[wait_until_cmd_consumed nvl:0 cmd:4 label:-1] waiting slot=1150
+[wait_until_cmd_consumed nvl:0 cmd:4 label:-1] waiting slot=1150
+[wait_until_cmd_consumed nvl:0 cmd:4 label:-1] waiting slot=1150
+[wait_until_cmd_consumed nvl:0 cmd:4 label:-1] waiting slot=1150

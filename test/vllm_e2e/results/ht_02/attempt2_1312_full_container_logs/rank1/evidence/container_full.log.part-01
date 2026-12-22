@@ -1,0 +1,36 @@
+b/python3.10/site-packages/vllm/v1/executor/multiproc_executor.py", line 386, in get_response
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]     status, result = mq.dequeue(timeout=dequeue_timeout)
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/distributed/device_communicators/shm_broadcast.py", line 755, in dequeue
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]     with self.acquire_read(timeout, indefinite) as buf:
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]   File "/home/z00970444/vllm-arm-build/python-runtime/lib/python3.10/contextlib.py", line 135, in __enter__
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]     return next(self.gen)
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/distributed/device_communicators/shm_broadcast.py", line 677, in acquire_read
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]     raise RuntimeError("cancelled")
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140] RuntimeError: cancelled
+(EngineCore_DP1 pid=323)     kv_cache_config = self._initialize_kv_caches(vllm_config)
+(EngineCore_DP1 pid=323)   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore_DP1 pid=323)     return func(*args, **kwargs)
+(EngineCore_DP1 pid=323)   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/engine/core.py", line 283, in _initialize_kv_caches
+(EngineCore_DP1 pid=323)     self.model_executor.initialize_from_config(kv_cache_configs)
+(EngineCore_DP1 pid=323)   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/executor/abstract.py", line 124, in initialize_from_config
+(EngineCore_DP1 pid=323)     compilation_times: list[CompilationTimes] = self.collective_rpc(
+(EngineCore_DP1 pid=323)   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/executor/multiproc_executor.py", line 403, in collective_rpc
+(EngineCore_DP1 pid=323)     return future if non_block else future.result()
+(EngineCore_DP1 pid=323)   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/executor/multiproc_executor.py", line 90, in result
+(EngineCore_DP1 pid=323)     return super().result()
+(EngineCore_DP1 pid=323)   File "/home/z00970444/vllm-arm-build/python-runtime/lib/python3.10/concurrent/futures/_base.py", line 451, in result
+(EngineCore_DP1 pid=323)     return self.__get_result()
+(EngineCore_DP1 pid=323)   File "/home/z00970444/vllm-arm-build/python-runtime/lib/python3.10/concurrent/futures/_base.py", line 403, in __get_result
+(EngineCore_DP1 pid=323)     raise self._exception
+(EngineCore_DP1 pid=323)   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/executor/multiproc_executor.py", line 94, in _wait_for_response
+(EngineCore_DP1 pid=323)     response = self.aggregate(self.get_response())
+(EngineCore_DP1 pid=323)   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/executor/multiproc_executor.py", line 386, in get_response
+(EngineCore_DP1 pid=323)     status, result = mq.dequeue(timeout=dequeue_timeout)
+(EngineCore_DP1 pid=323)   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/distributed/device_communicators/shm_broadcast.py", line 755, in dequeue
+(EngineCore_DP1 pid=323)     with self.acquire_read(timeout, indefinite) as buf:
+(EngineCore_DP1 pid=323)   File "/home/z00970444/vllm-arm-build/python-runtime/lib/python3.10/contextlib.py", line 135, in __enter__
+(EngineCore_DP1 pid=323)     return next(self.gen)
+(EngineCore_DP1 pid=323)   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/distributed/device_communicators/shm_broadcast.py", line 677, in acquire_read
+(EngineCore_DP1 pid=323)     raise RuntimeError("cancelled")
+(EngineCore_DP1 pid=323) RuntimeError: cancelled
+INFO 12-22 05:28:25 [serve.py:228] Shutting down.

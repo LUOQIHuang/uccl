@@ -1,0 +1,477 @@
+DEEPEP_HT_SHA256 32fd70c306925d2a4d73217ef4d73b77a9523dae07d4369bf6ba1d6bf8761835
+HT_MODE_NO_OVERRIDE
+INFO 12-22 05:12:23 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-22 05:12:23 [__init__.py:46] - metax -> vllm_metax:register
+INFO 12-22 05:12:23 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-22 05:12:23 [__init__.py:238] Platform plugin metax is activated
+INFO 12-22 05:12:23 [envs.py:121] Plugin sets VLLM_USE_FLASHINFER_SAMPLER to False. Reason: flashinfer sampler are not supported on maca
+INFO 12-22 05:12:23 [envs.py:121] Plugin sets VLLM_ENGINE_READY_TIMEOUT_S to 3600. Reason: set timeout to 3600s for model loading
+INFO 12-22 05:12:23 [envs.py:121] Plugin sets VLLM_FLOAT32_MATMUL_PRECISION to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: 'libjpeg.so.8: cannot open shared object file: No such file or directory'If you don't plan on using image functionality from `torchvision.io`, you can ignore this warning. Otherwise, there might be something wrong with your environment. Did you have `libjpeg` or `libpng` installed before building `torchvision` from source?
+  warn(
+/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/tvm_ffi/_optional_torch_c_dlpack.py:192: UserWarning: Failed to JIT torch c dlpack extension, EnvTensorAllocator will not be enabled.
+We recommend installing via `pip install torch-c-dlpack-ext`
+  warnings.warn(
+WARNING 12-22 05:13:31 [__init__.py:87] The quantization method 'awq' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.awq.MacaAWQConfig'>.
+WARNING 12-22 05:13:31 [__init__.py:87] The quantization method 'awq_marlin' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.awq_marlin.MacaAWQMarlinConfig'>.
+WARNING 12-22 05:13:31 [__init__.py:87] The quantization method 'compressed-tensors' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.compressed_tensors.MacaCompressedTensorsConfig'>.
+WARNING 12-22 05:13:31 [__init__.py:87] The quantization method 'gptq' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.gptq.MacaGPTQConfig'>.
+WARNING 12-22 05:13:31 [__init__.py:87] The quantization method 'gptq_marlin' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.gptq_marlin.MacaGPTQMarlinConfig'>.
+WARNING 12-22 05:13:31 [__init__.py:87] The quantization method 'moe_wna16' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.moe_wna16.MacaMoeWNA16Config'>.
+WARNING 12-22 05:13:31 [registry.py:960] Model architecture DeepSeekMTPModel is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_mtp:DeepSeekMTP.
+WARNING 12-22 05:13:31 [registry.py:960] Model architecture DeepseekV2ForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v2:DeepseekV2ForCausalLM.
+WARNING 12-22 05:13:31 [registry.py:960] Model architecture DeepseekV3ForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v2:DeepseekV3ForCausalLM.
+WARNING 12-22 05:13:31 [registry.py:960] Model architecture DeepseekV32ForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v2:DeepseekV3ForCausalLM.
+WARNING 12-22 05:13:31 [registry.py:960] Model architecture GlmMoeDsaForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v2:GlmMoeDsaForCausalLM.
+WARNING 12-22 05:13:31 [registry.py:960] Model architecture DeepseekV4ForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v4:DeepseekV4ForCausalLM.
+WARNING 12-22 05:13:31 [registry.py:960] Model architecture DeepSeekV4MTPModel is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v4_mtp:DeepSeekV4MTP.
+INFO 12-22 05:14:50 [model.py:568] Resolved architecture: Qwen2MoeForCausalLM
+INFO 12-22 05:14:50 [model.py:1697] Using max model len 1024
+INFO 12-22 05:14:50 [scheduler.py:239] Chunked prefill is enabled with max_num_batched_tokens=256.
+INFO 12-22 05:14:50 [vllm.py:886] Asynchronous scheduling is disabled.
+INFO 12-22 05:14:50 [kernel.py:212] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'])
+INFO 12-22 05:14:50 [envs.py:121] Plugin sets VLLM_TUNED_CONFIG_FOLDER to /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=2048. Reason: set FusedMoE tuned config dir by hidden_size=2048
+INFO 12-22 05:14:50 [compilation.py:1180] DeepEP: Disabling CUDA Graphs since DeepEP high-throughput kernels are optimized for prefill and are incompatible with CUDA Graphs. In order to use CUDA Graphs for decode-optimized workloads, use --all2all-backend with another option, such as deepep_low_latency or allgather_reducescatter.
+INFO 12-22 05:14:50 [compilation.py:303] Enabled custom fusions: norm_quant
+INFO 12-22 05:14:50 [serve.py:201] Launching 1 data parallel engine(s) in headless mode, with head node address tcp://141.61.10.45:23345.
+/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: 'libjpeg.so.8: cannot open shared object file: No such file or directory'If you don't plan on using image functionality from `torchvision.io`, you can ignore this warning. Otherwise, there might be something wrong with your environment. Did you have `libjpeg` or `libpng` installed before building `torchvision` from source?
+  warn(
+/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torchvision/datapoints/__init__.py:12: UserWarning: The torchvision.datapoints and torchvision.transforms.v2 namespaces are still Beta. While we do not expect major breaking changes, some APIs may still change according to user feedback. Please submit any feedback you may have in this issue: https://github.com/pytorch/vision/issues/6753, and you can also check out https://github.com/pytorch/vision/issues/7319 to learn more about the APIs that we suspect might involve future changes. You can silence this warning by calling torchvision.disable_beta_transforms_warning().
+  warnings.warn(_BETA_TRANSFORMS_WARNING)
+/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torchvision/transforms/v2/__init__.py:54: UserWarning: The torchvision.datapoints and torchvision.transforms.v2 namespaces are still Beta. While we do not expect major breaking changes, some APIs may still change according to user feedback. Please submit any feedback you may have in this issue: https://github.com/pytorch/vision/issues/6753, and you can also check out https://github.com/pytorch/vision/issues/7319 to learn more about the APIs that we suspect might involve future changes. You can silence this warning by calling torchvision.disable_beta_transforms_warning().
+  warnings.warn(_BETA_TRANSFORMS_WARNING)
+INFO 12-22 05:15:14 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-22 05:15:14 [__init__.py:46] - metax -> vllm_metax:register
+INFO 12-22 05:15:14 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-22 05:15:14 [__init__.py:238] Platform plugin metax is activated
+INFO 12-22 05:15:14 [envs.py:121] Plugin sets VLLM_USE_FLASHINFER_SAMPLER to False. Reason: flashinfer sampler are not supported on maca
+INFO 12-22 05:15:14 [envs.py:121] Plugin sets VLLM_ENGINE_READY_TIMEOUT_S to 3600. Reason: use user-defined timeout: 3600s
+INFO 12-22 05:15:14 [envs.py:121] Plugin sets VLLM_FLOAT32_MATMUL_PRECISION to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/tvm_ffi/_optional_torch_c_dlpack.py:192: UserWarning: Failed to JIT torch c dlpack extension, EnvTensorAllocator will not be enabled.
+We recommend installing via `pip install torch-c-dlpack-ext`
+  warnings.warn(
+(EngineCore_DP1 pid=323) WARNING 12-22 05:17:24 [__init__.py:87] The quantization method 'awq' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.awq.MacaAWQConfig'>.
+(EngineCore_DP1 pid=323) WARNING 12-22 05:17:24 [__init__.py:87] The quantization method 'awq_marlin' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.awq_marlin.MacaAWQMarlinConfig'>.
+(EngineCore_DP1 pid=323) WARNING 12-22 05:17:25 [__init__.py:87] The quantization method 'compressed-tensors' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.compressed_tensors.MacaCompressedTensorsConfig'>.
+(EngineCore_DP1 pid=323) WARNING 12-22 05:17:25 [__init__.py:87] The quantization method 'gptq' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.gptq.MacaGPTQConfig'>.
+(EngineCore_DP1 pid=323) WARNING 12-22 05:17:25 [__init__.py:87] The quantization method 'gptq_marlin' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.gptq_marlin.MacaGPTQMarlinConfig'>.
+(EngineCore_DP1 pid=323) WARNING 12-22 05:17:25 [__init__.py:87] The quantization method 'moe_wna16' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.moe_wna16.MacaMoeWNA16Config'>.
+(EngineCore_DP1 pid=323) WARNING 12-22 05:17:25 [registry.py:960] Model architecture DeepSeekMTPModel is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_mtp:DeepSeekMTP.
+(EngineCore_DP1 pid=323) WARNING 12-22 05:17:25 [registry.py:960] Model architecture DeepseekV2ForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v2:DeepseekV2ForCausalLM.
+(EngineCore_DP1 pid=323) WARNING 12-22 05:17:25 [registry.py:960] Model architecture DeepseekV3ForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v2:DeepseekV3ForCausalLM.
+(EngineCore_DP1 pid=323) WARNING 12-22 05:17:25 [registry.py:960] Model architecture DeepseekV32ForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v2:DeepseekV3ForCausalLM.
+(EngineCore_DP1 pid=323) WARNING 12-22 05:17:25 [registry.py:960] Model architecture GlmMoeDsaForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v2:GlmMoeDsaForCausalLM.
+(EngineCore_DP1 pid=323) WARNING 12-22 05:17:25 [registry.py:960] Model architecture DeepseekV4ForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v4:DeepseekV4ForCausalLM.
+(EngineCore_DP1 pid=323) WARNING 12-22 05:17:25 [registry.py:960] Model architecture DeepSeekV4MTPModel is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v4_mtp:DeepSeekV4MTP.
+(EngineCore_DP1 pid=323) INFO 12-22 05:17:25 [core.py:109] Initializing a V1 LLM engine (v0.21.0) with config: model='/models/qwen', speculative_config=None, tokenizer='/models/qwen', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=1024, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=2, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=True, quantization=None, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=True), seed=0, served_model_name=/models/qwen, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::linear_attention', 'vllm::plamo2_mamba_mixer', 'vllm::gdn_attention_core', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::kda_attention', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::mx_sparse_attn_indexer', 'vllm::mx_sparse_attn_indexer_bf16', 'vllm::mx_sparse_attn_indexer_int8', 'vllm::mx_deepseek_v4_attention', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [256], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 64, 128], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'fuse_act_padding': False}, 'max_cudagraph_capture_size': 128, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': True, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native']), enable_flashinfer_autotune=False, moe_backend='auto')
+(EngineCore_DP1 pid=323) INFO 12-22 05:17:25 [multiproc_executor.py:139] DP group leader: node_rank=0, node_rank_within_dp=0, master_addr=127.0.0.1, mq_connect_ip=141.61.10.47 (local), world_size=1, local_world_size=1
+INFO 12-22 05:17:27 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-22 05:17:27 [__init__.py:46] - metax -> vllm_metax:register
+INFO 12-22 05:17:27 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-22 05:17:27 [__init__.py:238] Platform plugin metax is activated
+INFO 12-22 05:17:27 [envs.py:121] Plugin sets VLLM_USE_FLASHINFER_SAMPLER to False. Reason: flashinfer sampler are not supported on maca
+INFO 12-22 05:17:27 [envs.py:121] Plugin sets VLLM_ENGINE_READY_TIMEOUT_S to 3600. Reason: use user-defined timeout: 3600s
+INFO 12-22 05:17:27 [envs.py:121] Plugin sets VLLM_FLOAT32_MATMUL_PRECISION to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: 'libjpeg.so.8: cannot open shared object file: No such file or directory'If you don't plan on using image functionality from `torchvision.io`, you can ignore this warning. Otherwise, there might be something wrong with your environment. Did you have `libjpeg` or `libpng` installed before building `torchvision` from source?
+  warn(
+WARNING 12-22 05:17:52 [__init__.py:87] The quantization method 'awq' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.awq.MacaAWQConfig'>.
+WARNING 12-22 05:17:52 [__init__.py:87] The quantization method 'awq_marlin' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.awq_marlin.MacaAWQMarlinConfig'>.
+WARNING 12-22 05:17:52 [__init__.py:87] The quantization method 'compressed-tensors' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.compressed_tensors.MacaCompressedTensorsConfig'>.
+WARNING 12-22 05:17:52 [__init__.py:87] The quantization method 'gptq' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.gptq.MacaGPTQConfig'>.
+WARNING 12-22 05:17:52 [__init__.py:87] The quantization method 'gptq_marlin' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.gptq_marlin.MacaGPTQMarlinConfig'>.
+WARNING 12-22 05:17:52 [__init__.py:87] The quantization method 'moe_wna16' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.moe_wna16.MacaMoeWNA16Config'>.
+/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/tvm_ffi/_optional_torch_c_dlpack.py:192: UserWarning: Failed to JIT torch c dlpack extension, EnvTensorAllocator will not be enabled.
+We recommend installing via `pip install torch-c-dlpack-ext`
+  warnings.warn(
+WARNING 12-22 05:18:34 [registry.py:960] Model architecture DeepSeekMTPModel is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_mtp:DeepSeekMTP.
+WARNING 12-22 05:18:34 [registry.py:960] Model architecture DeepseekV2ForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v2:DeepseekV2ForCausalLM.
+WARNING 12-22 05:18:34 [registry.py:960] Model architecture DeepseekV3ForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v2:DeepseekV3ForCausalLM.
+WARNING 12-22 05:18:34 [registry.py:960] Model architecture DeepseekV32ForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v2:DeepseekV3ForCausalLM.
+WARNING 12-22 05:18:34 [registry.py:960] Model architecture GlmMoeDsaForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v2:GlmMoeDsaForCausalLM.
+WARNING 12-22 05:18:34 [registry.py:960] Model architecture DeepseekV4ForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v4:DeepseekV4ForCausalLM.
+WARNING 12-22 05:18:34 [registry.py:960] Model architecture DeepSeekV4MTPModel is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v4_mtp:DeepSeekV4MTP.
+(Worker pid=485) INFO 12-22 05:18:34 [parallel_state.py:1410] world_size=2 rank=1 local_rank=0 distributed_init_method=tcp://141.61.10.45:50347 backend=nccl
+(Worker pid=485) [rank1]:W1222 05:20:07.629000 485 torch/utils/cpp_extension.py:2527] TORCH_CUDA_ARCH_LIST is not set, all archs for visible cards are included for compilation. 
+(Worker pid=485) [rank1]:W1222 05:20:07.629000 485 torch/utils/cpp_extension.py:2527] If this is not desired, please set os.environ['TORCH_CUDA_ARCH_LIST'] to specific architectures.
+(Worker pid=485) INFO 12-22 05:20:07 [mccl.py:27] Found mccl from library libmccl.so
+
+node4:485:485 [0] /workspace/out/Release/build/linux/aarch64/mccl/macaify/src/misc/mxsmlwrap.cc:63 MCCL WARN Failed to open libmxsml.so! Please specify the path of LD_LIBRARY_PATH, try to fall back to the path /opt/mxdriver/lib/
+
+node4:485:485 [0] /workspace/out/Release/build/linux/aarch64/mccl/macaify/src/graph/search.cc:1252 MCCL WARN Could not find a path for pattern 4, falling back to simple order
+
+node4:485:485 [0] /workspace/out/Release/build/linux/aarch64/mccl/macaify/src/graph/search.cc:1252 MCCL WARN Could not find a path for pattern 4, falling back to simple order
+
+node4:485:485 [0] /workspace/out/Release/build/linux/aarch64/mccl/macaify/src/graph/search.cc:1252 MCCL WARN Could not find a path for pattern 3, falling back to simple order
+
+node4:485:485 [0] /workspace/out/Release/build/linux/aarch64/mccl/macaify/src/graph/search.cc:1252 MCCL WARN Could not find a path for pattern 4, falling back to simple order
+
+node4:485:485 [0] /workspace/out/Release/build/linux/aarch64/mccl/macaify/src/graph/search.cc:1252 MCCL WARN Could not find a path for pattern 4, falling back to simple order
+
+node4:485:485 [0] /workspace/out/Release/build/linux/aarch64/mccl/macaify/src/graph/search.cc:1252 MCCL WARN Could not find a path for pattern 3, falling back to simple order
+(Worker pid=485) INFO 12-22 05:20:14 [parallel_state.py:1723] rank 1 in world size 2 is assigned as DP rank 1, PP rank 0, PCP rank 0, TP rank 0, EP rank 1, EPLB rank N/A
+(Worker_DP1_EP1 pid=485) WARNING 12-22 05:20:14 [triton_decode_attention.py:47] The following error message 'operation scheduled before its operands' can be ignored.
+(Worker_DP1_EP1 pid=485) INFO 12-22 05:20:14 [platform.py:421] Some attention backends are not valid for maca with AttentionSelectorConfig(head_size=128, dtype=torch.bfloat16, kv_cache_dtype=auto, block_size=None, use_mla=False, has_sink=False, use_sparse=False, use_mm_prefix=False, use_per_head_quant_scales=False, attn_type=decoder, use_non_causal=False, use_batch_invariant=False). Reasons: {TURBOQUANT: [kv_cache_dtype not supported]}.
+(Worker_DP1_EP1 pid=485) INFO 12-22 05:20:14 [platform.py:433] Valid backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION']
+(Worker_DP1_EP1 pid=485) INFO 12-22 05:20:14 [platform.py:464] Using FLASH_ATTN attention backend out of potential backends: ('FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION')
+(Worker_DP1_EP1 pid=485) INFO 12-22 05:20:14 [fa_utils.py:24] Using Maca version of flash attention, which only supports version 2.
+(Worker_DP1_EP1 pid=485) INFO 12-22 05:20:14 [layer.py:418] [EP Rank 1/2] Expert parallelism is enabled. Expert placement strategy: linear. Local/global number of experts: 30/60. Experts local to global index map: 0->30, 1->31, 2->32, 3->33, 4->34, 5->35, 6->36, 7->37, 8->38, 9->39, 10->40, 11->41, 12->42, 13->43, 14->44, 15->45, 16->46, 17->47, 18->48, 19->49, 20->50, 21->51, 22->52, 23->53, 24->54, 25->55, 26->56, 27->57, 28->58, 29->59.
+(Worker_DP1_EP1 pid=485) INFO 12-22 05:20:15 [weight_utils.py:938] Filesystem type for checkpoints: EXT4. Checkpoint size: 26.67 GiB. Available RAM: 526.44 GiB.
+(Worker_DP1_EP1 pid=485) INFO 12-22 05:20:15 [weight_utils.py:961] Auto-prefetch is disabled because the filesystem (EXT4) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+(Worker_DP1_EP1 pid=485) INFO 12-22 05:20:26 [default_loader.py:397] Loading weights took 11.29 seconds
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+Registered proxies for device 0 (high-throughput mode)
+libibverbs: Warning: couldn't load driver 'libzrdma-rdmav34.so': libzrdma-rdmav34.so: cannot open shared object file: No such file or directory
+libibverbs: Warning: couldn't load driver 'libhns-rdmav34.so': libhns-rdmav34.so: cannot open shared object file: No such file or directory
+libibverbs: Warning: couldn't load driver 'libmlx4-rdmav34.so': libmlx4-rdmav34.so: cannot open shared object file: No such file or directory
+libibverbs: Warning: couldn't load driver 'libmana-rdmav34.so': libmana-rdmav34.so: cannot open shared object file: No such file or directory
+libibverbs: Warning: couldn't load driver 'libxscale-rdmav34.so': libxscale-rdmav34.so: cannot open shared object file: No such file or directory
+libibverbs: Warning: couldn't load driver 'libefa-rdmav34.so': libefa-rdmav34.so: cannot open shared object file: No such file or directory
+[RDMA] Selected NIC rocep165s0f0 (index 0) for affinity rank 2, CUDA device 0, NUMA node 2
+[RDMA] Thread 3 sharing NIC rocep165s0f0 context with 1 other thread(s) for affinity rank 2
+[RDMA] Thread 1 sharing NIC rocep165s0f0 context with 2 other thread(s) for affinity rank 2
+[RDMA] Thread 0 sharing NIC rocep165s0f0 context with 3 other thread(s) for affinity rank 2
+[RDMA] Registered GPU memory via DMA-BUF (addr=0xe58200000, len=1073741824, fd_offset=0, rkey=0x182f00)
+[RDMA] GPU MR registration path=dmabuf requested=dmabuf addr=0xe58200000 bytes=1073741824 rkey=0x182f00 access=0x10000b ro_requested=1
+[RDMA] Registered GPU memory via DMA-BUF (addr=0xa05806c00, len=81960, fd_offset=27648, rkey=0x181fde)
+[RDMA] control MR registration requested=dmabuf addr=0xa05806c00 bytes=81960
+[Proxy] Registered atomic_buffer_ptr MR: addr=0xa05806c00, len=81960, rkey=0x181fde
+[RDMA] Registered GPU memory via DMA-BUF (addr=0xa05806c00, len=81960, fd_offset=27648, rkey=0x1816d5)
+[RDMA] control MR registration requested=dmabuf addr=0xa05806c00 bytes=81960
+[Proxy] Registered atomic_buffer_ptr MR: addr=0xa05806c00, len=81960, rkey=0x1816d5
+[RDMA] Registered GPU memory via DMA-BUF (addr=0xa05806c00, len=81960, fd_offset=27648, rkey=0x1826e5)
+[RDMA] control MR registration requested=dmabuf addr=0xa05806c00 bytes=81960
+[Proxy] Registered atomic_buffer_ptr MR: addr=0xa05806c00, len=81960, rkey=0x1826e5
+[RDMA] Registered GPU memory via DMA-BUF (addr=0xa05806c00, len=81960, fd_offset=27648, rkey=0x182bea)
+[RDMA] control MR registration requested=dmabuf addr=0xa05806c00 bytes=81960
+[Proxy] Registered atomic_buffer_ptr MR: addr=0xa05806c00, len=81960, rkey=0x182bea
+[create_per_thread_qp] Populated atomic buffer info: addr=0xa05806c00, len=81960, rkey=0x1826e5
+[create_per_thread_qp] Populated atomic buffer info: addr=0xa05806c00, len=81960, rkey=0x181fde
+[create_per_thread_qp] Populated atomic buffer info: addr=0xa05806c00, len=81960, rkey=0x1816d5
+[create_per_thread_qp] Populated atomic buffer info: addr=0xa05806c00, len=81960, rkey=0x182bea
+QP modified to INIT state
+QP modified to INIT state
+QP modified to INIT state
+QP modified to INIT state
+RoCE detected (Ethernet)
+RoCE detected (Ethernet)
+RoCE detected (Ethernet)
+Remote LID: 0x0, QPN: 596, PSN: 0
+Verifying port state:
+  link_layer: Ethernet (RoCE)
+Remote LID: 0x0, QPN: 599, PSN: 0
+RoCE detected (Ethernet)
+Remote LID: 0x0, QPN: 598, PSN: 0
+Verifying port state:
+  link_layer: Ethernet (RoCE)
+  port_state: ACTIVE
+  max_mtu: 5
+  active_mtu: 5
+  lid: 0x0
+Remote LID: 0x0, QPN: 597, PSN: 0
+  port_state: ACTIVE
+  max_mtu: 5
+  active_mtu: 5
+  lid: 0x0
+Verifying port state:
+  link_layer: Ethernet (RoCE)
+  port_state: ACTIVE
+  max_mtu: 5
+  active_mtu: 5
+  lid: 0x0
+Verifying port state:
+  link_layer: Ethernet (RoCE)
+  port_state: ACTIVE
+  max_mtu: 5
+  active_mtu: 5
+  lid: 0x0
+QP modified to RTR state
+QP modified to RTR state
+QP modified to RTR state
+QP modified to RTR state
+ACK-QP modified to RTR state
+ACK-QP modified to RTR state
+ACK-QP modified to RTR state
+ACK-QP modified to RTR state
+QP modified to RTS state
+QP modified to RTS state
+QP modified to RTS state
+QP modified to RTS state
+ACK-QP modified to RTS state
+ACK-QP modified to RTS state
+ACK-QP modified to RTS state
+ACK-QP modified to RTS state
+[Proxy] Remote atomic buffer info for peer 0: addr=0xa05806c00, len=81960, rkey=0x1800bf
+[Proxy] Peer 0 has num_mr_chunks=0 (single MR: rkey=0x182f00)
+[Proxy] Remote atomic buffer info for peer 0: addr=0xa05806c00, len=81960, rkey=0x17f5b4
+[Proxy] Remote atomic buffer info for peer 0: addr=0xa05806c00, len=81960, rkey=0x180ccb
+[Proxy] Remote atomic buffer info for peer 0: addr=0xa05806c00, len=81960, rkey=0x17e9a9
+(Worker_DP1_EP1 pid=485) INFO 12-22 05:20:29 [unquantized.py:345] Using DeepEPHTPrepareAndFinalize
+(Worker_DP1_EP1 pid=485) INFO 12-22 05:20:30 [gpu_model_runner.py:4959] Model loading took 15.1 GiB memory and 14.674338 seconds
+
+node4:485:485 [0] /workspace/out/Release/build/linux/aarch64/mccl/macaify/src/graph/search.cc:1252 MCCL WARN Could not find a path for pattern 4, falling back to simple order
+
+node4:485:485 [0] /workspace/out/Release/build/linux/aarch64/mccl/macaify/src/graph/search.cc:1252 MCCL WARN Could not find a path for pattern 4, falling back to simple order
+
+node4:485:485 [0] /workspace/out/Release/build/linux/aarch64/mccl/macaify/src/graph/search.cc:1252 MCCL WARN Could not find a path for pattern 3, falling back to simple order
+(Worker_DP1_EP1 pid=485) INFO 12-22 05:20:38 [backends.py:1089] Using cache directory: /work/run/cache/vllm/torch_compile_cache/70de19fe51/rank_0_1/backbone for vLLM's torch.compile
+(Worker_DP1_EP1 pid=485) INFO 12-22 05:20:38 [backends.py:1148] Dynamo bytecode transform time: 4.51 s
+(Worker_DP1_EP1 pid=485) INFO 12-22 05:20:41 [fix_compilation_backend.py:270] Cache the graph of compile range (1, 256) for later use
+(Worker_DP1_EP1 pid=485) INFO 12-22 05:20:52 [fix_compilation_backend.py:290] Compiling a graph for compile range (1, 256) takes 13.85 s
+(EngineCore_DP1 pid=323) INFO 12-22 05:21:31 [shm_broadcast.py:681] No available shared memory broadcast block found in 60 seconds. This typically happens when some processes are hanging or doing some time-consuming work (e.g. compilation, weight/kv cache quantization).
+(EngineCore_DP1 pid=323) INFO 12-22 05:22:31 [shm_broadcast.py:681] No available shared memory broadcast block found in 60 seconds. This typically happens when some processes are hanging or doing some time-consuming work (e.g. compilation, weight/kv cache quantization).
+(Worker_DP1_EP1 pid=485) INFO 12-22 05:22:58 [fused_moe.py:1329] User defined config folder: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=2048
+(Worker_DP1_EP1 pid=485) WARNING 12-22 05:22:58 [fused_moe.py:1360] Using default MoE config. Performance might be sub-optimal! Config file not found at /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=2048/H=2048,E=30,N=1408,device_name=MetaX_C500.json, /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/E=30,N=1408,device_name=MetaX_C500.json
+(EngineCore_DP1 pid=323) INFO 12-22 05:23:31 [shm_broadcast.py:681] No available shared memory broadcast block found in 60 seconds. This typically happens when some processes are hanging or doing some time-consuming work (e.g. compilation, weight/kv cache quantization).
+(Worker_DP1_EP1 pid=485) INFO 12-22 05:24:06 [monitor.py:53] torch.compile and initial profiling/warmup run together took 212.29 s in total
+(Worker_DP1_EP1 pid=485) INFO 12-22 05:24:06 [gpu_worker.py:462] Available KV cache memory: 32.52 GiB
+(EngineCore_DP1 pid=323) INFO 12-22 05:24:06 [kv_cache_utils.py:1710] GPU KV cache size: 177,600 tokens
+(EngineCore_DP1 pid=323) INFO 12-22 05:24:07 [kv_cache_utils.py:1711] Maximum concurrency for 1,024 tokens per request: 173.44x
+(Worker_DP1_EP1 pid=485) INFO 12-22 05:24:07 [gpu_worker.py:602] Compile and warming up model for size 256
+(Worker_DP1_EP1 pid=485) INFO 12-22 05:24:07 [kernel_warmup.py:44] Skipping FlashInfer autotune because it is disabled.
+(Worker_DP1_EP1 pid=485) WARNING 12-22 05:24:07 [gpu_model_runner.py:6152] Skipping CUDA graph capture. To turn on CUDA graph capture, ensure `cudagraph_mode` was not manually set to `NONE`
+(EngineCore_DP1 pid=323) INFO 12-22 05:25:08 [shm_broadcast.py:681] No available shared memory broadcast block found in 60 seconds. This typically happens when some processes are hanging or doing some time-consuming work (e.g. compilation, weight/kv cache quantization).
+(EngineCore_DP1 pid=323) INFO 12-22 05:26:08 [shm_broadcast.py:681] No available shared memory broadcast block found in 60 seconds. This typically happens when some processes are hanging or doing some time-consuming work (e.g. compilation, weight/kv cache quantization).
+(EngineCore_DP1 pid=323) INFO 12-22 05:27:08 [shm_broadcast.py:681] No available shared memory broadcast block found in 60 seconds. This typically happens when some processes are hanging or doing some time-consuming work (e.g. compilation, weight/kv cache quantization).
+[05:27:09.131][MCR][E]mx_trapProcess.cpp       :128 : trapping pipeID=1,queueID=1!
+[05:27:09.132][MCR][E]mx_trapProcess.cpp       :129 : trapping virtualDevice=0xfff9fc000cb0!
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+EP epoch timeout: ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87 expect:0xb00
+DeepEP dispatch NVL receiver timeout, channel: 9, RDMA: 1, nvl: 0, src NVL: 0, head: 12, tail: 12, num_tokens_to_recv_original: 22, last_recv_token_idx: 250, next_expected_token_idx: 251
+[05:27:09.166][MCR][E]mx_trapProcess.cpp       :1005: Node ID is 4
+[05:27:09.166][MCR][E]mx_device.cpp            :10101: trap:precise positioning.
+[05:27:09.166][MCR][E]mx_device.cpp            :10106: trapping: kernelName: _ZN4uccl9internode8dispatchILb1ELi2ELb0ELi20480ELi7ELb0ELi2EEEvP4int4PfPlS4_PNS0_10SourceMetaEPKS2_PKfPKlSB_PiSE_SE_SE_PKiSG_SG_SG_PKbiiiiiiiiPviiPSJ_iiiiPKmiSJ_ ,commandIndex: 442 , trapType: Trap Assert
+[05:27:09.167][MCR][E]mx_trapProcess.cpp       :925 : An assert triggered in device code during kernel execution, the mcruntime api will be disabled
+[05:27:09.167][MCR][E]mx_trapProcess.cpp       :128 : trapping pipeID=1,queueID=1!
+[05:27:09.167][MCR][E]mx_trapProcess.cpp       :129 : trapping virtualDevice=0xfff9fc000cb0!
+[05:27:09.201][MCR][E]mx_trapProcess.cpp       :1005: Node ID is 4
+[05:27:09.201][MCR][E]mx_device.cpp            :10101: trap:precise positioning.
+[05:27:09.201][MCR][E]mx_device.cpp            :10106: trapping: kernelName: _ZN4uccl9internode8dispatchILb1ELi2ELb0ELi20480ELi7ELb0ELi2EEEvP4int4PfPlS4_PNS0_10SourceMetaEPKS2_PKfPKlSB_PiSE_SE_SE_PKiSG_SG_SG_PKbiiiiiiiiPviiPSJ_iiiiPKmiSJ_ ,commandIndex: 442 , trapType: Trap Assert
+[05:27:09.201][MCR][E]mx_trapProcess.cpp       :925 : An assert triggered in device code during kernel execution, the mcruntime api will be disabled
+[05:27:09.239][MCR][E]mc_runtime_api.cpp       :1731: 485  : [fff8217ee1a0] mcCtxGetCurrent: Returned mcErrorAssert
+[05:27:09.239][MCR][E]mc_runtime_api.cpp       :215 : 485  : [fff8217ee1a0] mcGetDevice: Returned mcErrorAssert
+
+node4:485:811 [65534] /workspace/out/Release/build/linux/aarch64/mccl/macaify/src/proxy.cc:1219 MCCL WARN [Proxy Service] MACA shut down, proxy exit!
+
+[05:27:09.454][MCR][E]mc_runtime_api.cpp       :1731: 485  : [fffa267cf1a0] mcCtxGetCurrent: Returned mcErrorAssert
+[05:27:09.454][MCR][E]mc_runtime_api.cpp       :215 : 485  : [fffa267cf1a0] mcGetDevice: Returned mcErrorAssert
+
+node4:485:689 [65534] /workspace/out/Release/build/linux/aarch64/mccl/macaify/src/proxy.cc:1219 MCCL WARN [Proxy Service] MACA shut down, proxy exit!
+
+[05:27:09.537][MCR][E]mx_signal.cpp            :590 : Failed signal [0xa751d1d00] wait
+[05:27:09.537][MCR][E]mx_signal.cpp            :590 : Failed signal [0xa751d1d00] wait
+[05:27:09.537][MCR][E]mx_command.cpp           :129 : command 0xaaac25a1d8f0 status invalid! Current status : 0,try to set status : -1
+[05:27:09.537][MCR][E]mx_command.cpp           :129 : command 0xaaac25622ae0 status invalid! Current status : 0,try to set status : -1
+[05:27:09.538][MCR][E]mx_signal.cpp            :160 : shouldn't destroy a profiling signal 0xfff82c002080 that is still busy!
+[05:27:09.538][MCR][E]mc_runtime_api.cpp       :215 : 485  : [ffff8962d020] mcGetDevice: Returned mcErrorAssert
+terminate called after throwing an instance of 'c10::AcceleratorError'
+  what():  CUDA error: device-side assert triggered
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+
+Exception raised from c10_cuda_check_implementation at /workspace/framework/mcPytorch/c10/cuda/CUDAException.cpp:42 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xb4 (0xffff6f678314 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libc10.so)
+frame #1: c10::cuda::c10_cuda_check_implementation(int, char const*, char const*, int, bool) + 0x28c (0xffff6f754c1c in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libc10_cuda.so)
+frame #2: c10::cuda::SetDevice(signed char, bool) + 0x64 (0xffff6f755afc in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libc10_cuda.so)
+frame #3: <unknown function> + 0x7a6410 (0xffff6ff66410 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: <unknown function> + 0x14bc41c (0xffff70c7c41c in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_cuda.so)
+frame #5: <unknown function> + 0x11ec444 (0xffff7f34c444 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: at::native::copy_(at::Tensor&, at::Tensor const&, bool) + 0x5c (0xffff7f34d9bc in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_cpu.so)
+frame #7: at::_ops::copy_::call(at::Tensor&, at::Tensor const&, bool) + 0x184 (0xffff7ff9f42c in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_cpu.so)
+frame #8: at::native::_to_copy(at::Tensor const&, std::optional<c10::ScalarType>, std::optional<c10::Layout>, std::optional<c10::Device>, std::optional<bool>, bool, std::optional<c10::MemoryFormat>) + 0xbb8 (0xffff7f6308b8 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_cpu.so)
+frame #9: <unknown function> + 0x22d4474 (0xffff80434474 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_cpu.so)
+frame #10: at::_ops::_to_copy::redispatch(c10::DispatchKeySet, at::Tensor const&, std::optional<c10::ScalarType>, std::optional<c10::Layout>, std::optional<c10::Device>, std::optional<bool>, bool, std::optional<c10::MemoryFormat>) + 0xe8 (0xffff7fa47860 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_cpu.so)
+frame #11: <unknown function> + 0x201e340 (0xffff8017e340 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_cpu.so)
+frame #12: at::_ops::_to_copy::call(at::Tensor const&, std::optional<c10::ScalarType>, std::optional<c10::Layout>, std::optional<c10::Device>, std::optional<bool>, bool, std::optional<c10::MemoryFormat>) + 0x1e4 (0xffff7fade38c in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_cpu.so)
+frame #13: at::native::to(at::Tensor const&, std::optional<c10::ScalarType>, std::optional<c10::Layout>, std::optional<c10::Device>, std::optional<bool>, bool, bool, std::optional<c10::MemoryFormat>) + 0x10c (0xffff7f62363c in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_cpu.so)
+frame #14: <unknown function> + 0x2403aa8 (0xffff80563aa8 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_cpu.so)
+frame #15: at::_ops::to_dtype_layout::redispatch(c10::DispatchKeySet, at::Tensor const&, std::optional<c10::ScalarType>, std::optional<c10::Layout>, std::optional<c10::Device>, std::optional<bool>, bool, bool, std::optional<c10::MemoryFormat>) + 0xf8 (0xffff7fc089d8 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_cpu.so)
+frame #16: <unknown function> + 0x201e464 (0xffff8017e464 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_cpu.so)
+frame #17: at::_ops::to_dtype_layout::call(at::Tensor const&, std::optional<c10::ScalarType>, std::optional<c10::Layout>, std::optional<c10::Device>, std::optional<bool>, bool, bool, std::optional<c10::MemoryFormat>) + 0x1f0 (0xffff7fc8a1f0 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_cpu.so)
+frame #18: <unknown function> + 0x3594e8 (0xffff857794e8 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_python.so)
+frame #19: <unknown function> + 0x359e74 (0xffff85779e74 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_python.so)
+frame #20: <unknown function> + 0x2b6a48 (0xaaaae2316a48 in VLLM::Worker_DP1_EP1)
+frame #21: <unknown function> + 0x318bd4 (0xaaaae2378bd4 in VLLM::Worker_DP1_EP1)
+frame #22: _PyEval_EvalFrameDefault + 0x3c60 (0xaaaae234b5a0 in VLLM::Worker_DP1_EP1)
+frame #23: _PyFunction_Vectorcall + 0x210 (0xaaaae22f6a84 in VLLM::Worker_DP1_EP1)
+frame #24: <unknown function> + 0x318a4c (0xaaaae2378a4c in VLLM::Worker_DP1_EP1)
+frame #25: _PyEval_EvalFrameDefault + 0x3c60 (0xaaaae234b5a0 in VLLM::Worker_DP1_EP1)
+frame #26: _PyFunction_Vectorcall + 0x210 (0xaaaae22f6a84 in VLLM::Worker_DP1_EP1)
+frame #27: <unknown function> + 0x298a2c (0xaaaae22f8a2c in VLLM::Worker_DP1_EP1)
+frame #28: <unknown function> + 0x318a4c (0xaaaae2378a4c in VLLM::Worker_DP1_EP1)
+frame #29: _PyEval_EvalFrameDefault + 0x3c60 (0xaaaae234b5a0 in VLLM::Worker_DP1_EP1)
+frame #30: _PyFunction_Vectorcall + 0x210 (0xaaaae22f6a84 in VLLM::Worker_DP1_EP1)
+frame #31: <unknown function> + 0x318a4c (0xaaaae2378a4c in VLLM::Worker_DP1_EP1)
+frame #32: _PyEval_EvalFrameDefault + 0x3768 (0xaaaae234b0a8 in VLLM::Worker_DP1_EP1)
+frame #33: _PyFunction_Vectorcall + 0x210 (0xaaaae22f6a84 in VLLM::Worker_DP1_EP1)
+frame #34: _PyEval_EvalFrameDefault + 0x7d6c (0xaaaae234f6ac in VLLM::Worker_DP1_EP1)
+frame #35: _PyFunction_Vectorcall + 0x210 (0xaaaae22f6a84 in VLLM::Worker_DP1_EP1)
+frame #36: <unknown function> + 0x298a2c (0xaaaae22f8a2c in VLLM::Worker_DP1_EP1)
+frame #37: <unknown function> + 0x318a4c (0xaaaae2378a4c in VLLM::Worker_DP1_EP1)
+frame #38: _PyEval_EvalFrameDefault + 0x3c60 (0xaaaae234b5a0 in VLLM::Worker_DP1_EP1)
+frame #39: _PyFunction_Vectorcall + 0x210 (0xaaaae22f6a84 in VLLM::Worker_DP1_EP1)
+frame #40: <unknown function> + 0x298a2c (0xaaaae22f8a2c in VLLM::Worker_DP1_EP1)
+frame #41: <unknown function> + 0x318a4c (0xaaaae2378a4c in VLLM::Worker_DP1_EP1)
+frame #42: _PyEval_EvalFrameDefault + 0x3c60 (0xaaaae234b5a0 in VLLM::Worker_DP1_EP1)
+frame #43: _PyFunction_Vectorcall + 0x210 (0xaaaae22f6a84 in VLLM::Worker_DP1_EP1)
+frame #44: <unknown function> + 0x298a2c (0xaaaae22f8a2c in VLLM::Worker_DP1_EP1)
+frame #45: _PyEval_EvalFrameDefault + 0x30f30 (0xaaaae2378870 in VLLM::Worker_DP1_EP1)
+frame #46: _PyFunction_Vectorcall + 0x210 (0xaaaae22f6a84 in VLLM::Worker_DP1_EP1)
+frame #47: <unknown function> + 0x298a2c (0xaaaae22f8a2c in VLLM::Worker_DP1_EP1)
+frame #48: <unknown function> + 0x318a4c (0xaaaae2378a4c in VLLM::Worker_DP1_EP1)
+frame #49: _PyEval_EvalFrameDefault + 0x3c60 (0xaaaae234b5a0 in VLLM::Worker_DP1_EP1)
+frame #50: _PyFunction_Vectorcall + 0x210 (0xaaaae22f6a84 in VLLM::Worker_DP1_EP1)
+frame #51: <unknown function> + 0x298a2c (0xaaaae22f8a2c in VLLM::Worker_DP1_EP1)
+frame #52: <unknown function> + 0x318a4c (0xaaaae2378a4c in VLLM::Worker_DP1_EP1)
+frame #53: _PyEval_EvalFrameDefault + 0x3c60 (0xaaaae234b5a0 in VLLM::Worker_DP1_EP1)
+frame #54: _PyFunction_Vectorcall + 0x210 (0xaaaae22f6a84 in VLLM::Worker_DP1_EP1)
+frame #55: <unknown function> + 0x298a2c (0xaaaae22f8a2c in VLLM::Worker_DP1_EP1)
+frame #56: <unknown function> + 0x318a4c (0xaaaae2378a4c in VLLM::Worker_DP1_EP1)
+frame #57: _PyEval_EvalFrameDefault + 0x3c60 (0xaaaae234b5a0 in VLLM::Worker_DP1_EP1)
+frame #58: _PyFunction_Vectorcall + 0x210 (0xaaaae22f6a84 in VLLM::Worker_DP1_EP1)
+frame #59: <unknown function> + 0x298a2c (0xaaaae22f8a2c in VLLM::Worker_DP1_EP1)
+frame #60: _PyEval_EvalFrameDefault + 0x9444 (0xaaaae2350d84 in VLLM::Worker_DP1_EP1)
+frame #61: _PyFunction_Vectorcall + 0x210 (0xaaaae22f6a84 in VLLM::Worker_DP1_EP1)
+frame #62: <unknown function> + 0x8c1ce4 (0xffff85ce1ce4 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_python.so)
+
+(EngineCore_DP1 pid=323) INFO 12-22 05:28:08 [shm_broadcast.py:681] No available shared memory broadcast block found in 60 seconds. This typically happens when some processes are hanging or doing some time-consuming work (e.g. compilation, weight/kv cache quantization).
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [multiproc_executor.py:283] Worker proc VllmWorker-0 died unexpectedly, shutting down executor.
+(EngineCore_DP1 pid=323) Process EngineCore_DP1:
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140] EngineCore failed to start.
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140] Traceback (most recent call last):
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/engine/core.py", line 1106, in run_engine_core
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]     engine_core = DPEngineCoreProc(*args, **kwargs)
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/engine/core.py", line 1664, in __init__
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]     super().__init__(
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]     return func(*args, **kwargs)
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/engine/core.py", line 880, in __init__
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]     super().__init__(
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/engine/core.py", line 128, in __init__
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]     kv_cache_config = self._initialize_kv_caches(vllm_config)
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]     return func(*args, **kwargs)
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/engine/core.py", line 283, in _initialize_kv_caches
+(EngineCore_DP1 pid=323) Traceback (most recent call last):
+(EngineCore_DP1 pid=323)   File "/home/z00970444/vllm-arm-build/python-runtime/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+(EngineCore_DP1 pid=323)     self.run()
+(EngineCore_DP1 pid=323)   File "/home/z00970444/vllm-arm-build/python-runtime/lib/python3.10/multiprocessing/process.py", line 108, in run
+(EngineCore_DP1 pid=323)     self._target(*self._args, **self._kwargs)
+(EngineCore_DP1 pid=323)   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/engine/core.py", line 1144, in run_engine_core
+(EngineCore_DP1 pid=323)     raise e
+(EngineCore_DP1 pid=323)   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/engine/core.py", line 1106, in run_engine_core
+(EngineCore_DP1 pid=323)     engine_core = DPEngineCoreProc(*args, **kwargs)
+(EngineCore_DP1 pid=323)   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/engine/core.py", line 1664, in __init__
+(EngineCore_DP1 pid=323)     super().__init__(
+(EngineCore_DP1 pid=323)   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore_DP1 pid=323)     return func(*args, **kwargs)
+(EngineCore_DP1 pid=323)   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/engine/core.py", line 880, in __init__
+(EngineCore_DP1 pid=323)     super().__init__(
+(EngineCore_DP1 pid=323)   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/engine/core.py", line 128, in __init__
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]     self.model_executor.initialize_from_config(kv_cache_configs)
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/executor/abstract.py", line 124, in initialize_from_config
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]     compilation_times: list[CompilationTimes] = self.collective_rpc(
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/executor/multiproc_executor.py", line 403, in collective_rpc
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]     return future if non_block else future.result()
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/executor/multiproc_executor.py", line 90, in result
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]     return super().result()
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]   File "/home/z00970444/vllm-arm-build/python-runtime/lib/python3.10/concurrent/futures/_base.py", line 451, in result
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]     return self.__get_result()
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]   File "/home/z00970444/vllm-arm-build/python-runtime/lib/python3.10/concurrent/futures/_base.py", line 403, in __get_result
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]     raise self._exception
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/executor/multiproc_executor.py", line 94, in _wait_for_response
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]     response = self.aggregate(self.get_response())
+(EngineCore_DP1 pid=323) ERROR 12-22 05:28:16 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/li
