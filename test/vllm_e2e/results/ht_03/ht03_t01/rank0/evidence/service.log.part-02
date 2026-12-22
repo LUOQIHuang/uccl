@@ -1,0 +1,70 @@
+ (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]     out = model(new_inputs)
+2026-12-22T10:32:30.411308980Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]   File "/work/run/cache/torchinductor/g6/cg6fyziahsxljx7kmqsgyacgxeenf5b4nhgr444ocpm3twn4vcmo.py", line 339, in call
+2026-12-22T10:32:30.411310830Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]     buf5 = torch.ops.vllm.moe_forward_shared.default(buf0, buf4, buf0, None, 'from_forward_context', 0)
+2026-12-22T10:32:30.411312920Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/_ops.py", line 829, in __call__
+2026-12-22T10:32:30.411314750Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]     return self._op(*args, **kwargs)
+2026-12-22T10:32:30.411316340Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/fused_moe/runner/moe_runner.py", line 134, in _moe_forward_shared
+2026-12-22T10:32:30.411318340Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]     return layer.runner._forward_impl(
+2026-12-22T10:32:30.411320240Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/fused_moe/runner/moe_runner.py", line 795, in _forward_impl
+2026-12-22T10:32:30.411324390Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]     shared_output, hidden_states = self._apply_quant_method(
+2026-12-22T10:32:30.411326130Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/fused_moe/runner/moe_runner.py", line 538, in _apply_quant_method
+2026-12-22T10:32:30.411328110Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]     fused_out = self._quant_method.apply(
+2026-12-22T10:32:30.411329940Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/fused_moe/unquantized_fused_moe_method.py", line 286, in apply
+2026-12-22T10:32:30.411331930Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]     return self.forward(
+2026-12-22T10:32:30.411333560Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/custom_op.py", line 136, in forward
+2026-12-22T10:32:30.411336250Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]     return self._forward_method(*args, **kwargs)
+2026-12-22T10:32:30.411343390Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/fused_moe/unquantized_fused_moe_method.py", line 303, in forward_native
+2026-12-22T10:32:30.411345880Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]     return self.moe_kernel.apply(
+2026-12-22T10:32:30.411347880Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/fused_moe/modular_kernel.py", line 1633, in apply
+2026-12-22T10:32:30.411349820Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]     return self.impl.apply(
+2026-12-22T10:32:30.411351430Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/fused_moe/modular_kernel.py", line 1401, in apply
+2026-12-22T10:32:30.411353370Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]     a1q, a1q_scale, expert_tokens_meta, topk_ids, topk_weights = self._prepare(
+2026-12-22T10:32:30.411355140Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/fused_moe/modular_kernel.py", line 1159, in _prepare
+2026-12-22T10:32:30.411357090Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]     prepare_ret = self.prepare_finalize.prepare_async(
+2026-12-22T10:32:30.411358960Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/fused_moe/prepare_finalize/deepep_ht.py", line 302, in prepare_async
+2026-12-22T10:32:30.411363930Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]     return self._do_dispatch(
+2026-12-22T10:32:30.411365620Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/fused_moe/prepare_finalize/deepep_ht.py", line 146, in _do_dispatch
+2026-12-22T10:32:30.411367590Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]     ) = self.buffer.dispatch(
+2026-12-22T10:32:30.411369190Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]   File "/opt/htdiag/audit.py", line 160, in call
+2026-12-22T10:32:30.411371430Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]     result = original(self, *args, **kwargs)
+2026-12-22T10:32:30.411373110Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]   File "/opt/uccl-latest/deep_ep/buffer.py", line 1022, in dispatch
+2026-12-22T10:32:30.411375360Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]     return self.internode_dispatch(
+2026-12-22T10:32:30.411377000Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]   File "/opt/uccl-latest/deep_ep/buffer.py", line 1638, in internode_dispatch
+2026-12-22T10:32:30.411379740Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962]     ) = self.runtime.internode_prepare(
+2026-12-22T10:32:30.411381870Z (Worker_DP0_EP0 pid=503) ERROR 12-22 10:32:30 [multiproc_executor.py:962] RuntimeError: DeepEP error: timeout (dispatch CPU)
+2026-12-22T10:32:30.414353750Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140] EngineCore failed to start.
+2026-12-22T10:32:30.414381840Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140] Traceback (most recent call last):
+2026-12-22T10:32:30.414385120Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/engine/core.py", line 1106, in run_engine_core
+2026-12-22T10:32:30.414387690Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]     engine_core = DPEngineCoreProc(*args, **kwargs)
+2026-12-22T10:32:30.414389660Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/engine/core.py", line 1664, in __init__
+2026-12-22T10:32:30.414392430Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]     super().__init__(
+2026-12-22T10:32:30.414394140Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+2026-12-22T10:32:30.414396090Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]     return func(*args, **kwargs)
+2026-12-22T10:32:30.414397770Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/engine/core.py", line 880, in __init__
+2026-12-22T10:32:30.414413540Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]     super().__init__(
+2026-12-22T10:32:30.414415530Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/engine/core.py", line 128, in __init__
+2026-12-22T10:32:30.414417410Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]     kv_cache_config = self._initialize_kv_caches(vllm_config)
+2026-12-22T10:32:30.414419120Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+2026-12-22T10:32:30.414421070Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]     return func(*args, **kwargs)
+2026-12-22T10:32:30.414423620Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/engine/core.py", line 283, in _initialize_kv_caches
+2026-12-22T10:32:30.414425570Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]     self.model_executor.initialize_from_config(kv_cache_configs)
+2026-12-22T10:32:30.414427280Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/executor/abstract.py", line 124, in initialize_from_config
+2026-12-22T10:32:30.414429290Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]     compilation_times: list[CompilationTimes] = self.collective_rpc(
+2026-12-22T10:32:30.414431050Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/executor/multiproc_executor.py", line 403, in collective_rpc
+2026-12-22T10:32:30.414432970Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]     return future if non_block else future.result()
+2026-12-22T10:32:30.414434630Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/executor/multiproc_executor.py", line 90, in result
+2026-12-22T10:32:30.414436560Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]     return super().result()
+2026-12-22T10:32:30.414438190Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]   File "/home/z00970444/vllm-arm-build/python-runtime/lib/python3.10/concurrent/futures/_base.py", line 451, in result
+2026-12-22T10:32:30.414440090Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]     return self.__get_result()
+2026-12-22T10:32:30.414441710Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]   File "/home/z00970444/vllm-arm-build/python-runtime/lib/python3.10/concurrent/futures/_base.py", line 403, in __get_result
+2026-12-22T10:32:30.414443580Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]     raise self._exception
+2026-12-22T10:32:30.414445160Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/executor/multiproc_executor.py", line 94, in _wait_for_response
+2026-12-22T10:32:30.414447110Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]     response = self.aggregate(self.get_response())
+2026-12-22T10:32:30.414450990Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]   File "/home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/v1/executor/multiproc_executor.py", line 390, in get_response
+2026-12-22T10:32:30.414453000Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140]     raise RuntimeError(
+2026-12-22T10:32:30.414454610Z (EngineCore_DP0 pid=340) ERROR 12-22 10:32:30 [core.py:1140] RuntimeError: Worker failed with error 'DeepEP error: timeout (dispatch CPU)', please check the stack trace above for the root cause
+2026-12-22T10:32:30.414460730Z (Worker_DP0_EP0 pid=503) WARNING 12-22 10:32:30 [multiproc_executor.py:884] WorkerProc was terminated
+2026-12-22T10:33:47.167752520Z [wait_until_cmd_consumed nvl:0 cmd:4 label:-1] waiting slot=1150
+2026-12-22T10:35:16.056885770Z [wait_until_cmd_consumed nvl:0 cmd:4 label:-1] waiting slot=1150
+2026-12-22T10:36:44.946168210Z [wait_until_cmd_consumed nvl:0 cmd:4 label:-1] waiting slot=1150
+2026-12-22T10:38:13.835369910Z [wait_until_cmd_consumed nvl:0 cmd:4 label:-1] waiting slot=1150

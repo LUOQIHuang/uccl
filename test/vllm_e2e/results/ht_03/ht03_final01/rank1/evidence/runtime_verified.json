@@ -1,0 +1,39 @@
+{
+  "verified_at": "2026-12-22T19:37:03+0800",
+  "container_id": "ac2379e4ad517915779310733896fb74f73db55b32a5d39d3dfce0e3566011d7",
+  "backend": "verbs",
+  "run_id": "ht03_final01",
+  "case": "verbs_off",
+  "node": "node4",
+  "rank": 1,
+  "boot_id": "b704e20b-1d97-47e4-bd05-d71ac861d00c",
+  "so_sha256": "e4671d0d577609a68674cbd3537609aaaea6ed3307764013fdd30335977e2e0f",
+  "peer_boot_id": "d92b99aa-ad20-4d49-8a99-e9d788372e81",
+  "placement": {
+    "cpu_node": "0",
+    "cpuset_mems": "1",
+    "mem_distance": "15",
+    "topology": "GPU_S0_NIC_UDMA_S1_cross_socket"
+  },
+  "rdma_gid_index": "3",
+  "workers": [
+    {
+      "pid": 2321983,
+      "paths": [
+        "/opt/uccl-latest/uccl/ep.cpython-310-aarch64-linux-gnu.so",
+        "/opt/maca-3.7.0/lib/libmcruntime.so",
+        "/work/deps/lib/libibverbs.so.1.14.50.0",
+        "/work/deps/lib/libnuma.so.1.0.0",
+        "/work/umdk/lib/liburma.so.0.0.3",
+        "/usr/lib64/libmlx5.so.1.24.50.0"
+      ]
+    }
+  ],
+  "maca_runtime_sha256": "20935386e054c5eed3c1cd0683c5f83cf9c8f33b7bcb4fcffcd0c6ca8ec1bcc6",
+  "maca_source": "image-3.7",
+  "transport_log_lines": [
+    "rocep165s0f0",
+    "2026-12-22T11:21:21.482276870Z [RDMA] GPU MR registration path=dmabuf requested=dmabuf addr=0xe58200000 bytes=1073741824 rkey=0x183000 access=0x10000b ro_requested=1"
+  ],
+  "scope": "RO requested in MR/WR; hardware mkey and data correctness require their own evidence."
+}

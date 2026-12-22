@@ -1,0 +1,330 @@
+2026-12-22T10:19:11.190796570Z DEEPEP_HT_SHA256 32fd70c306925d2a4d73217ef4d73b77a9523dae07d4369bf6ba1d6bf8761835
+2026-12-22T10:19:11.190843970Z HT_MODE_NO_OVERRIDE
+2026-12-22T10:19:13.981941480Z INFO 12-22 10:19:13 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+2026-12-22T10:19:13.981974970Z INFO 12-22 10:19:13 [__init__.py:46] - metax -> vllm_metax:register
+2026-12-22T10:19:13.981978670Z INFO 12-22 10:19:13 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+2026-12-22T10:19:13.991253890Z INFO 12-22 10:19:13 [__init__.py:238] Platform plugin metax is activated
+2026-12-22T10:19:14.008028270Z INFO 12-22 10:19:14 [envs.py:121] Plugin sets VLLM_USE_FLASHINFER_SAMPLER to False. Reason: flashinfer sampler are not supported on maca
+2026-12-22T10:19:14.008054440Z INFO 12-22 10:19:14 [envs.py:121] Plugin sets VLLM_ENGINE_READY_TIMEOUT_S to 3600. Reason: set timeout to 3600s for model loading
+2026-12-22T10:19:14.008057390Z INFO 12-22 10:19:14 [envs.py:121] Plugin sets VLLM_FLOAT32_MATMUL_PRECISION to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+2026-12-22T10:19:14.039020090Z /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: 'libjpeg.so.8: cannot open shared object file: No such file or directory'If you don't plan on using image functionality from `torchvision.io`, you can ignore this warning. Otherwise, there might be something wrong with your environment. Did you have `libjpeg` or `libpng` installed before building `torchvision` from source?
+2026-12-22T10:19:14.039051020Z   warn(
+2026-12-22T10:20:19.105868920Z /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/tvm_ffi/_optional_torch_c_dlpack.py:192: UserWarning: Failed to JIT torch c dlpack extension, EnvTensorAllocator will not be enabled.
+2026-12-22T10:20:19.105916160Z We recommend installing via `pip install torch-c-dlpack-ext`
+2026-12-22T10:20:19.105919570Z   warnings.warn(
+2026-12-22T10:20:21.430624070Z HT_DIAG {"event":"hook","pid":1,"rank":"1","ns":237515316358230,"mode":"trace","variant":"stock","source":"/opt/uccl-latest/deep_ep/buffer.py"}
+2026-12-22T10:20:21.712296760Z WARNING 12-22 10:20:21 [__init__.py:87] The quantization method 'awq' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.awq.MacaAWQConfig'>.
+2026-12-22T10:20:21.714064950Z WARNING 12-22 10:20:21 [__init__.py:87] The quantization method 'awq_marlin' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.awq_marlin.MacaAWQMarlinConfig'>.
+2026-12-22T10:20:22.040088100Z WARNING 12-22 10:20:22 [__init__.py:87] The quantization method 'compressed-tensors' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.compressed_tensors.MacaCompressedTensorsConfig'>.
+2026-12-22T10:20:22.041011730Z WARNING 12-22 10:20:22 [__init__.py:87] The quantization method 'gptq' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.gptq.MacaGPTQConfig'>.
+2026-12-22T10:20:22.043816790Z WARNING 12-22 10:20:22 [__init__.py:87] The quantization method 'gptq_marlin' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.gptq_marlin.MacaGPTQMarlinConfig'>.
+2026-12-22T10:20:22.044390510Z WARNING 12-22 10:20:22 [__init__.py:87] The quantization method 'moe_wna16' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.moe_wna16.MacaMoeWNA16Config'>.
+2026-12-22T10:20:22.151074180Z WARNING 12-22 10:20:22 [registry.py:960] Model architecture DeepSeekMTPModel is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_mtp:DeepSeekMTP.
+2026-12-22T10:20:22.151104300Z WARNING 12-22 10:20:22 [registry.py:960] Model architecture DeepseekV2ForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v2:DeepseekV2ForCausalLM.
+2026-12-22T10:20:22.151107850Z WARNING 12-22 10:20:22 [registry.py:960] Model architecture DeepseekV3ForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v2:DeepseekV3ForCausalLM.
+2026-12-22T10:20:22.151110380Z WARNING 12-22 10:20:22 [registry.py:960] Model architecture DeepseekV32ForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v2:DeepseekV3ForCausalLM.
+2026-12-22T10:20:22.151112640Z WARNING 12-22 10:20:22 [registry.py:960] Model architecture GlmMoeDsaForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v2:GlmMoeDsaForCausalLM.
+2026-12-22T10:20:22.151114670Z WARNING 12-22 10:20:22 [registry.py:960] Model architecture DeepseekV4ForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v4:DeepseekV4ForCausalLM.
+2026-12-22T10:20:22.151116610Z WARNING 12-22 10:20:22 [registry.py:960] Model architecture DeepSeekV4MTPModel is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v4_mtp:DeepSeekV4MTP.
+2026-12-22T10:21:40.236930730Z INFO 12-22 10:21:40 [model.py:568] Resolved architecture: Qwen2MoeForCausalLM
+2026-12-22T10:21:40.236984480Z INFO 12-22 10:21:40 [model.py:1697] Using max model len 1024
+2026-12-22T10:21:40.238784110Z INFO 12-22 10:21:40 [scheduler.py:239] Chunked prefill is enabled with max_num_batched_tokens=256.
+2026-12-22T10:21:40.239184920Z INFO 12-22 10:21:40 [vllm.py:886] Asynchronous scheduling is disabled.
+2026-12-22T10:21:40.239624740Z INFO 12-22 10:21:40 [kernel.py:212] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'])
+2026-12-22T10:21:40.239949760Z INFO 12-22 10:21:40 [envs.py:121] Plugin sets VLLM_TUNED_CONFIG_FOLDER to /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=2048. Reason: set FusedMoE tuned config dir by hidden_size=2048
+2026-12-22T10:21:40.239964780Z INFO 12-22 10:21:40 [compilation.py:1180] DeepEP: Disabling CUDA Graphs since DeepEP high-throughput kernels are optimized for prefill and are incompatible with CUDA Graphs. In order to use CUDA Graphs for decode-optimized workloads, use --all2all-backend with another option, such as deepep_low_latency or allgather_reducescatter.
+2026-12-22T10:21:40.239968230Z INFO 12-22 10:21:40 [compilation.py:303] Enabled custom fusions: norm_quant
+2026-12-22T10:21:40.240060740Z INFO 12-22 10:21:40 [serve.py:201] Launching 1 data parallel engine(s) in headless mode, with head node address tcp://141.61.10.45:23345.
+2026-12-22T10:21:43.994298940Z /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: 'libjpeg.so.8: cannot open shared object file: No such file or directory'If you don't plan on using image functionality from `torchvision.io`, you can ignore this warning. Otherwise, there might be something wrong with your environment. Did you have `libjpeg` or `libpng` installed before building `torchvision` from source?
+2026-12-22T10:21:43.994338420Z   warn(
+2026-12-22T10:22:03.828509470Z /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torchvision/datapoints/__init__.py:12: UserWarning: The torchvision.datapoints and torchvision.transforms.v2 namespaces are still Beta. While we do not expect major breaking changes, some APIs may still change according to user feedback. Please submit any feedback you may have in this issue: https://github.com/pytorch/vision/issues/6753, and you can also check out https://github.com/pytorch/vision/issues/7319 to learn more about the APIs that we suspect might involve future changes. You can silence this warning by calling torchvision.disable_beta_transforms_warning().
+2026-12-22T10:22:03.828562860Z   warnings.warn(_BETA_TRANSFORMS_WARNING)
+2026-12-22T10:22:03.835665330Z /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torchvision/transforms/v2/__init__.py:54: UserWarning: The torchvision.datapoints and torchvision.transforms.v2 namespaces are still Beta. While we do not expect major breaking changes, some APIs may still change according to user feedback. Please submit any feedback you may have in this issue: https://github.com/pytorch/vision/issues/6753, and you can also check out https://github.com/pytorch/vision/issues/7319 to learn more about the APIs that we suspect might involve future changes. You can silence this warning by calling torchvision.disable_beta_transforms_warning().
+2026-12-22T10:22:03.835693400Z   warnings.warn(_BETA_TRANSFORMS_WARNING)
+2026-12-22T10:22:04.066735130Z INFO 12-22 10:22:04 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+2026-12-22T10:22:04.066765230Z INFO 12-22 10:22:04 [__init__.py:46] - metax -> vllm_metax:register
+2026-12-22T10:22:04.066769380Z INFO 12-22 10:22:04 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+2026-12-22T10:22:04.075162070Z INFO 12-22 10:22:04 [__init__.py:238] Platform plugin metax is activated
+2026-12-22T10:22:04.081899720Z INFO 12-22 10:22:04 [envs.py:121] Plugin sets VLLM_USE_FLASHINFER_SAMPLER to False. Reason: flashinfer sampler are not supported on maca
+2026-12-22T10:22:04.081920520Z INFO 12-22 10:22:04 [envs.py:121] Plugin sets VLLM_ENGINE_READY_TIMEOUT_S to 3600. Reason: use user-defined timeout: 3600s
+2026-12-22T10:22:04.081923680Z INFO 12-22 10:22:04 [envs.py:121] Plugin sets VLLM_FLOAT32_MATMUL_PRECISION to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+2026-12-22T10:22:47.123527610Z /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/tvm_ffi/_optional_torch_c_dlpack.py:192: UserWarning: Failed to JIT torch c dlpack extension, EnvTensorAllocator will not be enabled.
+2026-12-22T10:22:47.123585820Z We recommend installing via `pip install torch-c-dlpack-ext`
+2026-12-22T10:22:47.123603260Z   warnings.warn(
+2026-12-22T10:23:57.393094930Z (EngineCore_DP1 pid=323) HT_DIAG {"event":"hook","pid":323,"rank":"1","ns":237731278767240,"mode":"trace","variant":"stock","source":"/opt/uccl-latest/deep_ep/buffer.py"}
+2026-12-22T10:23:57.670013630Z (EngineCore_DP1 pid=323) WARNING 12-22 10:23:57 [__init__.py:87] The quantization method 'awq' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.awq.MacaAWQConfig'>.
+2026-12-22T10:23:57.671818370Z (EngineCore_DP1 pid=323) WARNING 12-22 10:23:57 [__init__.py:87] The quantization method 'awq_marlin' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.awq_marlin.MacaAWQMarlinConfig'>.
+2026-12-22T10:23:58.222011570Z (EngineCore_DP1 pid=323) WARNING 12-22 10:23:58 [__init__.py:87] The quantization method 'compressed-tensors' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.compressed_tensors.MacaCompressedTensorsConfig'>.
+2026-12-22T10:23:58.223184450Z (EngineCore_DP1 pid=323) WARNING 12-22 10:23:58 [__init__.py:87] The quantization method 'gptq' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.gptq.MacaGPTQConfig'>.
+2026-12-22T10:23:58.224559290Z (EngineCore_DP1 pid=323) WARNING 12-22 10:23:58 [__init__.py:87] The quantization method 'gptq_marlin' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.gptq_marlin.MacaGPTQMarlinConfig'>.
+2026-12-22T10:23:58.225159640Z (EngineCore_DP1 pid=323) WARNING 12-22 10:23:58 [__init__.py:87] The quantization method 'moe_wna16' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.moe_wna16.MacaMoeWNA16Config'>.
+2026-12-22T10:23:58.333041370Z (EngineCore_DP1 pid=323) WARNING 12-22 10:23:58 [registry.py:960] Model architecture DeepSeekMTPModel is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_mtp:DeepSeekMTP.
+2026-12-22T10:23:58.333077070Z (EngineCore_DP1 pid=323) WARNING 12-22 10:23:58 [registry.py:960] Model architecture DeepseekV2ForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v2:DeepseekV2ForCausalLM.
+2026-12-22T10:23:58.333080890Z (EngineCore_DP1 pid=323) WARNING 12-22 10:23:58 [registry.py:960] Model architecture DeepseekV3ForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v2:DeepseekV3ForCausalLM.
+2026-12-22T10:23:58.333083390Z (EngineCore_DP1 pid=323) WARNING 12-22 10:23:58 [registry.py:960] Model architecture DeepseekV32ForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v2:DeepseekV3ForCausalLM.
+2026-12-22T10:23:58.333085630Z (EngineCore_DP1 pid=323) WARNING 12-22 10:23:58 [registry.py:960] Model architecture GlmMoeDsaForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v2:GlmMoeDsaForCausalLM.
+2026-12-22T10:23:58.333087670Z (EngineCore_DP1 pid=323) WARNING 12-22 10:23:58 [registry.py:960] Model architecture DeepseekV4ForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v4:DeepseekV4ForCausalLM.
+2026-12-22T10:23:58.333090320Z (EngineCore_DP1 pid=323) WARNING 12-22 10:23:58 [registry.py:960] Model architecture DeepSeekV4MTPModel is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v4_mtp:DeepSeekV4MTP.
+2026-12-22T10:23:58.333152160Z (EngineCore_DP1 pid=323) INFO 12-22 10:23:58 [core.py:109] Initializing a V1 LLM engine (v0.21.0) with config: model='/models/qwen', speculative_config=None, tokenizer='/models/qwen', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=1024, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=2, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=True, quantization=None, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=True), seed=0, served_model_name=/models/qwen, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::linear_attention', 'vllm::plamo2_mamba_mixer', 'vllm::gdn_attention_core', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::kda_attention', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::mx_sparse_attn_indexer', 'vllm::mx_sparse_attn_indexer_bf16', 'vllm::mx_sparse_attn_indexer_int8', 'vllm::mx_deepseek_v4_attention', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [256], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 64, 128], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'fuse_act_padding': False}, 'max_cudagraph_capture_size': 128, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': True, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native']), enable_flashinfer_autotune=False, moe_backend='auto')
+2026-12-22T10:23:58.333955440Z (EngineCore_DP1 pid=323) INFO 12-22 10:23:58 [multiproc_executor.py:139] DP group leader: node_rank=0, node_rank_within_dp=0, master_addr=127.0.0.1, mq_connect_ip=141.61.10.47 (local), world_size=1, local_world_size=1
+2026-12-22T10:24:00.809104630Z INFO 12-22 10:24:00 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+2026-12-22T10:24:00.809148420Z INFO 12-22 10:24:00 [__init__.py:46] - metax -> vllm_metax:register
+2026-12-22T10:24:00.809153240Z INFO 12-22 10:24:00 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+2026-12-22T10:24:00.817743880Z INFO 12-22 10:24:00 [__init__.py:238] Platform plugin metax is activated
+2026-12-22T10:24:00.917055370Z INFO 12-22 10:24:00 [envs.py:121] Plugin sets VLLM_USE_FLASHINFER_SAMPLER to False. Reason: flashinfer sampler are not supported on maca
+2026-12-22T10:24:00.917094890Z INFO 12-22 10:24:00 [envs.py:121] Plugin sets VLLM_ENGINE_READY_TIMEOUT_S to 3600. Reason: use user-defined timeout: 3600s
+2026-12-22T10:24:00.917098550Z INFO 12-22 10:24:00 [envs.py:121] Plugin sets VLLM_FLOAT32_MATMUL_PRECISION to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+2026-12-22T10:24:00.946904470Z /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torchvision/io/image.py:13: UserWarning: Failed to load image Python extension: 'libjpeg.so.8: cannot open shared object file: No such file or directory'If you don't plan on using image functionality from `torchvision.io`, you can ignore this warning. Otherwise, there might be something wrong with your environment. Did you have `libjpeg` or `libpng` installed before building `torchvision` from source?
+2026-12-22T10:24:00.946940170Z   warn(
+2026-12-22T10:24:25.020636080Z HT_DIAG {"event":"hook","pid":485,"rank":"1","ns":237758906310390,"mode":"trace","variant":"stock","source":"/opt/uccl-latest/deep_ep/buffer.py"}
+2026-12-22T10:24:25.297536720Z WARNING 12-22 10:24:25 [__init__.py:87] The quantization method 'awq' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.awq.MacaAWQConfig'>.
+2026-12-22T10:24:25.299256850Z WARNING 12-22 10:24:25 [__init__.py:87] The quantization method 'awq_marlin' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.awq_marlin.MacaAWQMarlinConfig'>.
+2026-12-22T10:24:25.625442870Z WARNING 12-22 10:24:25 [__init__.py:87] The quantization method 'compressed-tensors' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.compressed_tensors.MacaCompressedTensorsConfig'>.
+2026-12-22T10:24:25.626142690Z WARNING 12-22 10:24:25 [__init__.py:87] The quantization method 'gptq' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.gptq.MacaGPTQConfig'>.
+2026-12-22T10:24:25.627597490Z WARNING 12-22 10:24:25 [__init__.py:87] The quantization method 'gptq_marlin' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.gptq_marlin.MacaGPTQMarlinConfig'>.
+2026-12-22T10:24:25.628193750Z WARNING 12-22 10:24:25 [__init__.py:87] The quantization method 'moe_wna16' already exists and will be overwritten by the quantization config <class 'vllm_metax.quant_config.moe_wna16.MacaMoeWNA16Config'>.
+2026-12-22T10:25:07.212831980Z /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/tvm_ffi/_optional_torch_c_dlpack.py:192: UserWarning: Failed to JIT torch c dlpack extension, EnvTensorAllocator will not be enabled.
+2026-12-22T10:25:07.212890670Z We recommend installing via `pip install torch-c-dlpack-ext`
+2026-12-22T10:25:07.212893980Z   warnings.warn(
+2026-12-22T10:25:07.365129670Z WARNING 12-22 10:25:07 [registry.py:960] Model architecture DeepSeekMTPModel is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_mtp:DeepSeekMTP.
+2026-12-22T10:25:07.365169360Z WARNING 12-22 10:25:07 [registry.py:960] Model architecture DeepseekV2ForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v2:DeepseekV2ForCausalLM.
+2026-12-22T10:25:07.365173940Z WARNING 12-22 10:25:07 [registry.py:960] Model architecture DeepseekV3ForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v2:DeepseekV3ForCausalLM.
+2026-12-22T10:25:07.365177750Z WARNING 12-22 10:25:07 [registry.py:960] Model architecture DeepseekV32ForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v2:DeepseekV3ForCausalLM.
+2026-12-22T10:25:07.365180680Z WARNING 12-22 10:25:07 [registry.py:960] Model architecture GlmMoeDsaForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v2:GlmMoeDsaForCausalLM.
+2026-12-22T10:25:07.365182710Z WARNING 12-22 10:25:07 [registry.py:960] Model architecture DeepseekV4ForCausalLM is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v4:DeepseekV4ForCausalLM.
+2026-12-22T10:25:07.365184650Z WARNING 12-22 10:25:07 [registry.py:960] Model architecture DeepSeekV4MTPModel is already registered, and will be overwritten by the new model class vllm_metax.models.deepseek_v4_mtp:DeepSeekV4MTP.
+2026-12-22T10:25:07.367380950Z (Worker pid=485) INFO 12-22 10:25:07 [parallel_state.py:1410] world_size=2 rank=1 local_rank=0 distributed_init_method=tcp://141.61.10.45:36313 backend=nccl
+2026-12-22T10:26:48.041321070Z (Worker pid=485) [rank1]:W1222 10:26:48.040000 485 torch/utils/cpp_extension.py:2527] TORCH_CUDA_ARCH_LIST is not set, all archs for visible cards are included for compilation. 
+2026-12-22T10:26:48.041372840Z (Worker pid=485) [rank1]:W1222 10:26:48.040000 485 torch/utils/cpp_extension.py:2527] If this is not desired, please set os.environ['TORCH_CUDA_ARCH_LIST'] to specific architectures.
+2026-12-22T10:26:48.050195550Z (Worker pid=485) INFO 12-22 10:26:48 [mccl.py:27] Found mccl from library libmccl.so
+2026-12-22T10:26:48.070041110Z 
+2026-12-22T10:26:48.070077210Z node4:485:485 [0] /workspace/out/Release/build/linux/aarch64/mccl/macaify/src/misc/mxsmlwrap.cc:63 MCCL WARN Failed to open libmxsml.so! Please specify the path of LD_LIBRARY_PATH, try to fall back to the path /opt/mxdriver/lib/
+2026-12-22T10:26:48.077788860Z 
+2026-12-22T10:26:48.077820400Z node4:485:485 [0] /workspace/out/Release/build/linux/aarch64/mccl/macaify/src/graph/search.cc:1252 MCCL WARN Could not find a path for pattern 4, falling back to simple order
+2026-12-22T10:26:48.081823760Z 
+2026-12-22T10:26:48.081871260Z node4:485:485 [0] /workspace/out/Release/build/linux/aarch64/mccl/macaify/src/graph/search.cc:1252 MCCL WARN Could not find a path for pattern 4, falling back to simple order
+2026-12-22T10:26:48.081875240Z 
+2026-12-22T10:26:48.081897580Z node4:485:485 [0] /workspace/out/Release/build/linux/aarch64/mccl/macaify/src/graph/search.cc:1252 MCCL WARN Could not find a path for pattern 3, falling back to simple order
+2026-12-22T10:26:51.470297420Z 
+2026-12-22T10:26:51.470329210Z node4:485:485 [0] /workspace/out/Release/build/linux/aarch64/mccl/macaify/src/graph/search.cc:1252 MCCL WARN Could not find a path for pattern 4, falling back to simple order
+2026-12-22T10:26:51.472440060Z 
+2026-12-22T10:26:51.472461500Z node4:485:485 [0] /workspace/out/Release/build/linux/aarch64/mccl/macaify/src/graph/search.cc:1252 MCCL WARN Could not find a path for pattern 4, falling back to simple order
+2026-12-22T10:26:51.472464950Z 
+2026-12-22T10:26:51.472466820Z node4:485:485 [0] /workspace/out/Release/build/linux/aarch64/mccl/macaify/src/graph/search.cc:1252 MCCL WARN Could not find a path for pattern 3, falling back to simple order
+2026-12-22T10:26:54.696809200Z (Worker pid=485) INFO 12-22 10:26:54 [parallel_state.py:1723] rank 1 in world size 2 is assigned as DP rank 1, PP rank 0, PCP rank 0, TP rank 0, EP rank 1, EPLB rank N/A
+2026-12-22T10:26:55.300901180Z (Worker_DP1_EP1 pid=485) WARNING 12-22 10:26:55 [triton_decode_attention.py:47] The following error message 'operation scheduled before its operands' can be ignored.
+2026-12-22T10:26:55.355366930Z (Worker_DP1_EP1 pid=485) INFO 12-22 10:26:55 [platform.py:421] Some attention backends are not valid for maca with AttentionSelectorConfig(head_size=128, dtype=torch.bfloat16, kv_cache_dtype=auto, block_size=None, use_mla=False, has_sink=False, use_sparse=False, use_mm_prefix=False, use_per_head_quant_scales=False, attn_type=decoder, use_non_causal=False, use_batch_invariant=False). Reasons: {TURBOQUANT: [kv_cache_dtype not supported]}.
+2026-12-22T10:26:55.355405760Z (Worker_DP1_EP1 pid=485) INFO 12-22 10:26:55 [platform.py:433] Valid backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION']
+2026-12-22T10:26:55.355409380Z (Worker_DP1_EP1 pid=485) INFO 12-22 10:26:55 [platform.py:464] Using FLASH_ATTN attention backend out of potential backends: ('FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION')
+2026-12-22T10:26:55.355411960Z (Worker_DP1_EP1 pid=485) INFO 12-22 10:26:55 [fa_utils.py:24] Using Maca version of flash attention, which only supports version 2.
+2026-12-22T10:26:55.363848900Z (Worker_DP1_EP1 pid=485) INFO 12-22 10:26:55 [layer.py:418] [EP Rank 1/2] Expert parallelism is enabled. Expert placement strategy: linear. Local/global number of experts: 30/60. Experts local to global index map: 0->30, 1->31, 2->32, 3->33, 4->34, 5->35, 6->36, 7->37, 8->38, 9->39, 10->40, 11->41, 12->42, 13->43, 14->44, 15->45, 16->46, 17->47, 18->48, 19->49, 20->50, 21->51, 22->52, 23->53, 24->54, 25->55, 26->56, 27->57, 28->58, 29->59.
+2026-12-22T10:26:55.542144680Z (Worker_DP1_EP1 pid=485) INFO 12-22 10:26:55 [weight_utils.py:938] Filesystem type for checkpoints: EXT4. Checkpoint size: 26.67 GiB. Available RAM: 523.09 GiB.
+2026-12-22T10:26:55.542184550Z (Worker_DP1_EP1 pid=485) INFO 12-22 10:26:55 [weight_utils.py:961] Auto-prefetch is disabled because the filesystem (EXT4) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+2026-12-22T10:27:06.271014450Z (Worker_DP1_EP1 pid=485) INFO 12-22 10:27:06 [default_loader.py:397] Loading weights took 10.73 seconds
+2026-12-22T10:27:06.806745700Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.807187600Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.807219870Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.807223180Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.807229440Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.807304660Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.807321760Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.807595770Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.807687270Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.807701010Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.808040720Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.808060240Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.808063590Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.808074340Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.808077000Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.808147530Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.808366700Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.808391550Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.808521420Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.808524800Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.808527730Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.808827960Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.808848000Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.808851530Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.809111290Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.809125290Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.809252910Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.809257460Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.809259180Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.809602300Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.809615040Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.809748050Z Warning: set_mempolicy failed for device 0 numaNode 0: Operation not permitted (errno=1). Continuing without NUMA mempolicy.
+2026-12-22T10:27:06.812302750Z Registered proxies for device 0 (high-throughput mode)
+2026-12-22T10:27:06.814336590Z libibverbs: Warning: couldn't load driver 'libzrdma-rdmav34.so': libzrdma-rdmav34.so: cannot open shared object file: No such file or directory
+2026-12-22T10:27:06.814352010Z libibverbs: Warning: couldn't load driver 'libhns-rdmav34.so': libhns-rdmav34.so: cannot open shared object file: No such file or directory
+2026-12-22T10:27:06.814381700Z libibverbs: Warning: couldn't load driver 'libmlx4-rdmav34.so': libmlx4-rdmav34.so: cannot open shared object file: No such file or directory
+2026-12-22T10:27:06.814717520Z libibverbs: Warning: couldn't load driver 'libmana-rdmav34.so': libmana-rdmav34.so: cannot open shared object file: No such file or directory
+2026-12-22T10:27:06.817377380Z libibverbs: Warning: couldn't load driver 'libxscale-rdmav34.so': libxscale-rdmav34.so: cannot open shared object file: No such file or directory
+2026-12-22T10:27:06.817592750Z libibverbs: Warning: couldn't load driver 'libefa-rdmav34.so': libefa-rdmav34.so: cannot open shared object file: No such file or directory
+2026-12-22T10:27:06.828265060Z [RDMA] Selected NIC rocep165s0f0 (index 0) for affinity rank 2, CUDA device 0, NUMA node 2
+2026-12-22T10:27:06.836106130Z [RDMA] Registered GPU memory via DMA-BUF (addr=0xe58200000, len=1073741824, fd_offset=0, rkey=0x183000)
+2026-12-22T10:27:06.836119250Z [RDMA] GPU MR registration path=dmabuf requested=dmabuf addr=0xe58200000 bytes=1073741824 rkey=0x183000 access=0x10000b ro_requested=1
+2026-12-22T10:27:06.836127990Z [RDMA] Thread 2 sharing NIC rocep165s0f0 context with 1 other thread(s) for affinity rank 2
+2026-12-22T10:27:06.836143790Z [RDMA] Thread 1 sharing NIC rocep165s0f0 context with 2 other thread(s) for affinity rank 2
+2026-12-22T10:27:06.836145690Z [RDMA] Thread 3 sharing NIC rocep165s0f0 context with 3 other thread(s) for affinity rank 2
+2026-12-22T10:27:06.837621800Z [RDMA] Registered GPU memory via DMA-BUF (addr=0xa05806c00, len=81960, fd_offset=27648, rkey=0x181fde)
+2026-12-22T10:27:06.837638960Z [RDMA] control MR registration requested=dmabuf addr=0xa05806c00 bytes=81960
+2026-12-22T10:27:06.837642360Z [Proxy] Registered atomic_buffer_ptr MR: addr=0xa05806c00, len=81960, rkey=0x181fde
+2026-12-22T10:27:06.837884090Z [RDMA] Registered GPU memory via DMA-BUF (addr=0xa05806c00, len=81960, fd_offset=27648, rkey=0x1826e5)
+2026-12-22T10:27:06.837897090Z [RDMA] control MR registration requested=dmabuf addr=0xa05806c00 bytes=81960
+2026-12-22T10:27:06.837899470Z [Proxy] Registered atomic_buffer_ptr MR: addr=0xa05806c00, len=81960, rkey=0x1826e5
+2026-12-22T10:27:06.838172800Z [RDMA] Registered GPU memory via DMA-BUF (addr=0xa05806c00, len=81960, fd_offset=27648, rkey=0x182bea)
+2026-12-22T10:27:06.838179150Z [RDMA] control MR registration requested=dmabuf addr=0xa05806c00 bytes=81960
+2026-12-22T10:27:06.838181170Z [Proxy] Registered atomic_buffer_ptr MR: addr=0xa05806c00, len=81960, rkey=0x182bea
+2026-12-22T10:27:06.838598590Z [RDMA] Registered GPU memory via DMA-BUF (addr=0xa05806c00, len=81960, fd_offset=27648, rkey=0x1816d5)
+2026-12-22T10:27:06.838614540Z [RDMA] control MR registration requested=dmabuf addr=0xa05806c00 bytes=81960
+2026-12-22T10:27:06.838617470Z [Proxy] Registered atomic_buffer_ptr MR: addr=0xa05806c00, len=81960, rkey=0x1816d5
+2026-12-22T10:27:06.850669480Z [create_per_thread_qp] Populated atomic buffer info: addr=0xa05806c00, len=81960, rkey=0x181fde
+2026-12-22T10:27:06.850886100Z [create_per_thread_qp] Populated atomic buffer info: addr=0xa05806c00, len=81960, rkey=0x1816d5
+2026-12-22T10:27:06.851304120Z [create_per_thread_qp] Populated atomic buffer info: addr=0xa05806c00, len=81960, rkey=0x1826e5
+2026-12-22T10:27:06.851785750Z [create_per_thread_qp] Populated atomic buffer info: addr=0xa05806c00, len=81960, rkey=0x182bea
+2026-12-22T10:27:06.857368060Z QP modified to INIT state
+2026-12-22T10:27:06.857387090Z QP modified to INIT state
+2026-12-22T10:27:06.857804520Z QP modified to INIT state
+2026-12-22T10:27:06.858196830Z QP modified to INIT state
+2026-12-22T10:27:06.909404920Z RoCE detected (Ethernet)
+2026-12-22T10:27:06.909424310Z RoCE detected (Ethernet)
+2026-12-22T10:27:06.909427150Z RoCE detected (Ethernet)
+2026-12-22T10:27:06.909429030Z Remote LID: 0x0, QPN: 778, PSN: 0
+2026-12-22T10:27:06.909430680Z Verifying port state:
+2026-12-22T10:27:06.909432290Z   link_layer: Ethernet (RoCE)
+2026-12-22T10:27:06.909433880Z   port_state: ACTIVE
+2026-12-22T10:27:06.909447200Z   max_mtu: 5
+2026-12-22T10:27:06.909448850Z   active_mtu: 5
+2026-12-22T10:27:06.909450360Z   lid: 0x0
+2026-12-22T10:27:06.909451800Z RoCE detected (Ethernet)
+2026-12-22T10:27:06.909453320Z Remote LID: 0x0, QPN: 779, PSN: 0
+2026-12-22T10:27:06.909454890Z Verifying port state:
+2026-12-22T10:27:06.909456330Z   link_layer: Ethernet (RoCE)
+2026-12-22T10:27:06.909457780Z   port_state: ACTIVE
+2026-12-22T10:27:06.909459240Z   max_mtu: 5
+2026-12-22T10:27:06.909460670Z   active_mtu: 5
+2026-12-22T10:27:06.909462130Z   lid: 0x0
+2026-12-22T10:27:06.909463600Z Remote LID: 0x0, QPN: 777, PSN: 0
+2026-12-22T10:27:06.909465120Z Verifying port state:
+2026-12-22T10:27:06.909466540Z   link_layer: Ethernet (RoCE)
+2026-12-22T10:27:06.909467980Z   port_state: ACTIVE
+2026-12-22T10:27:06.909469380Z   max_mtu: 5
+2026-12-22T10:27:06.909470770Z   active_mtu: 5
+2026-12-22T10:27:06.909472150Z   lid: 0x0
+2026-12-22T10:27:06.909473550Z Remote LID: 0x0, QPN: 776, PSN: 0
+2026-12-22T10:27:06.909474980Z Verifying port state:
+2026-12-22T10:27:06.909476430Z   link_layer: Ethernet (RoCE)
+2026-12-22T10:27:06.909477870Z   port_state: ACTIVE
+2026-12-22T10:27:06.909479250Z   max_mtu: 5
+2026-12-22T10:27:06.909480620Z   active_mtu: 5
+2026-12-22T10:27:06.909482020Z   lid: 0x0
+2026-12-22T10:27:06.915374970Z QP modified to RTR state
+2026-12-22T10:27:06.915392850Z QP modified to RTR state
+2026-12-22T10:27:06.915396350Z QP modified to RTR state
+2026-12-22T10:27:06.915398020Z QP modified to RTR state
+2026-12-22T10:27:06.916615670Z ACK-QP modified to RTR state
+2026-12-22T10:27:06.916630700Z ACK-QP modified to RTR state
+2026-12-22T10:27:06.916633630Z ACK-QP modified to RTR state
+2026-12-22T10:27:06.916635360Z ACK-QP modified to RTR state
+2026-12-22T10:27:06.920469120Z QP modified to RTS state
+2026-12-22T10:27:06.920480840Z QP modified to RTS state
+2026-12-22T10:27:06.920482630Z QP modified to RTS state
+2026-12-22T10:27:06.920484870Z QP modified to RTS state
+2026-12-22T10:27:06.921183370Z ACK-QP modified to RTS state
+2026-12-22T10:27:06.921201780Z ACK-QP modified to RTS state
+2026-12-22T10:27:06.921204670Z ACK-QP modified to RTS state
+2026-12-22T10:27:06.921207340Z ACK-QP modified to RTS state
+2026-12-22T10:27:06.921219050Z [Proxy] Remote atomic buffer info for peer 0: addr=0xa05806c00, len=81960, rkey=0x1800bf
+2026-12-22T10:27:06.921223100Z [Proxy] Remote atomic buffer info for peer 0: addr=0xa05806c00, len=81960, rkey=0x180ccb
+2026-12-22T10:27:06.921242010Z [Proxy] Remote atomic buffer info for peer 0: addr=0xa05806c00, len=81960, rkey=0x17e9a9
+2026-12-22T10:27:06.921243860Z [Proxy] Peer 0 has num_mr_chunks=0 (single MR: rkey=0x183400)
+2026-12-22T10:27:06.921245520Z [Proxy] Remote atomic buffer info for peer 0: addr=0xa05806c00, len=81960, rkey=0x17f5b4
+2026-12-22T10:27:09.820492070Z (Worker_DP1_EP1 pid=485) INFO 12-22 10:27:09 [unquantized.py:345] Using DeepEPHTPrepareAndFinalize
+2026-12-22T10:27:10.422196260Z (Worker_DP1_EP1 pid=485) INFO 12-22 10:27:10 [gpu_model_runner.py:4959] Model loading took 15.1 GiB memory and 14.637583 seconds
+2026-12-22T10:27:10.749300420Z 
+2026-12-22T10:27:10.749322590Z node4:485:485 [0] /workspace/out/Release/build/linux/aarch64/mccl/macaify/src/graph/search.cc:1252 MCCL WARN Could not find a path for pattern 4, falling back to simple order
+2026-12-22T10:27:10.752459780Z 
+2026-12-22T10:27:10.752475340Z node4:485:485 [0] /workspace/out/Release/build/linux/aarch64/mccl/macaify/src/graph/search.cc:1252 MCCL WARN Could not find a path for pattern 4, falling back to simple order
+2026-12-22T10:27:10.752478110Z 
+2026-12-22T10:27:10.752479440Z node4:485:485 [0] /workspace/out/Release/build/linux/aarch64/mccl/macaify/src/graph/search.cc:1252 MCCL WARN Could not find a path for pattern 3, falling back to simple order
+2026-12-22T10:27:18.501218650Z (Worker_DP1_EP1 pid=485) INFO 12-22 10:27:18 [backends.py:1089] Using cache directory: /work/run/cache/vllm/torch_compile_cache/70de19fe51/rank_0_1/backbone for vLLM's torch.compile
+2026-12-22T10:27:18.501792940Z (Worker_DP1_EP1 pid=485) INFO 12-22 10:27:18 [backends.py:1148] Dynamo bytecode transform time: 4.46 s
+2026-12-22T10:27:21.827068550Z (Worker_DP1_EP1 pid=485) INFO 12-22 10:27:21 [fix_compilation_backend.py:270] Cache the graph of compile range (1, 256) for later use
+2026-12-22T10:27:32.169262370Z (Worker_DP1_EP1 pid=485) INFO 12-22 10:27:32 [fix_compilation_backend.py:290] Compiling a graph for compile range (1, 256) takes 13.37 s
+2026-12-22T10:27:33.053274230Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":237946939153210,"op":"dispatch","seq":1,"shape":[256,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":false}
+2026-12-22T10:27:33.053319220Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"target","pid":485,"rank":"1","ns":237946939359500,"seq":1,"topk":4,"stride":4144,"send_tag":9891684,"recv_tag":20831844,"send_start":9871008,"remote_start":21358176,"start_slot":6,"max_bytes":24864}
+2026-12-22T10:28:11.487070030Z (EngineCore_DP1 pid=323) INFO 12-22 10:28:11 [shm_broadcast.py:681] No available shared memory broadcast block found in 60 seconds. This typically happens when some processes are hanging or doing some time-consuming work (e.g. compilation, weight/kv cache quantization).
+2026-12-22T10:29:11.547275260Z (EngineCore_DP1 pid=323) INFO 12-22 10:29:11 [shm_broadcast.py:681] No available shared memory broadcast block found in 60 seconds. This typically happens when some processes are hanging or doing some time-consuming work (e.g. compilation, weight/kv cache quantization).
+2026-12-22T10:29:39.540236950Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238073426113810,"op":"dispatch","seq":1}
+2026-12-22T10:29:39.544291280Z (Worker_DP1_EP1 pid=485) INFO 12-22 10:29:39 [fused_moe.py:1329] User defined config folder: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=2048
+2026-12-22T10:29:39.545374400Z (Worker_DP1_EP1 pid=485) WARNING 12-22 10:29:39 [fused_moe.py:1360] Using default MoE config. Performance might be sub-optimal! Config file not found at /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=2048/H=2048,E=30,N=1408,device_name=MetaX_C500.json, /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/E=30,N=1408,device_name=MetaX_C500.json
+2026-12-22T10:29:45.566334790Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238079452151990,"op":"combine","seq":1,"shape":[512,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":true}
+2026-12-22T10:30:11.607212400Z (EngineCore_DP1 pid=323) INFO 12-22 10:30:11 [shm_broadcast.py:681] No available shared memory broadcast block found in 60 seconds. This typically happens when some processes are hanging or doing some time-consuming work (e.g. compilation, weight/kv cache quantization).
+2026-12-22T10:30:47.911850170Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238141797677540,"op":"combine","seq":1}
+2026-12-22T10:30:49.419677130Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143305548510,"op":"dispatch","seq":2,"shape":[256,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":false}
+2026-12-22T10:30:49.419713510Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"target","pid":485,"rank":"1","ns":238143305718620,"seq":2,"topk":4,"stride":4144,"send_tag":9891684,"recv_tag":20831844,"send_start":9871008,"remote_start":21358176,"start_slot":6,"max_bytes":24864}
+2026-12-22T10:30:49.420750680Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143306631060,"op":"dispatch","seq":2}
+2026-12-22T10:30:49.423399480Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143309292600,"op":"combine","seq":2,"shape":[512,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":true}
+2026-12-22T10:30:49.423698570Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143309577160,"op":"combine","seq":2}
+2026-12-22T10:30:49.425241820Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143311132660,"op":"dispatch","seq":3,"shape":[256,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":false}
+2026-12-22T10:30:49.425254350Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"target","pid":485,"rank":"1","ns":238143311242960,"seq":3,"topk":4,"stride":4144,"send_tag":9891684,"recv_tag":20831844,"send_start":9871008,"remote_start":21358176,"start_slot":6,"max_bytes":24864}
+2026-12-22T10:30:49.426054930Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143311982980,"op":"dispatch","seq":3}
+2026-12-22T10:30:49.427941840Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143313823610,"op":"combine","seq":3,"shape":[512,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":true}
+2026-12-22T10:30:49.428220080Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143314145650,"op":"combine","seq":3}
+2026-12-22T10:30:49.429584540Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143315589930,"op":"dispatch","seq":4,"shape":[256,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":false}
+2026-12-22T10:30:49.429590990Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"target","pid":485,"rank":"1","ns":238143315720980,"seq":4,"topk":4,"stride":4144,"send_tag":9891684,"recv_tag":20831844,"send_start":9871008,"remote_start":21358176,"start_slot":6,"max_bytes":24864}
+2026-12-22T10:30:49.430652150Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143316537780,"op":"dispatch","seq":4}
+2026-12-22T10:30:49.432465910Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143318353610,"op":"combine","seq":4,"shape":[512,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":true}
+2026-12-22T10:30:49.432733710Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143318658470,"op":"combine","seq":4}
+2026-12-22T10:30:49.434130020Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143320074580,"op":"dispatch","seq":5,"shape":[256,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":false}
+2026-12-22T10:30:49.434156330Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"target","pid":485,"rank":"1","ns":238143320224580,"seq":5,"topk":4,"stride":4144,"send_tag":9891684,"recv_tag":20831844,"send_start":9871008,"remote_start":21358176,"start_slot":6,"max_bytes":24864}
+2026-12-22T10:30:49.436918540Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143322833200,"op":"dispatch","seq":5}
+2026-12-22T10:30:49.438736070Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143324631470,"op":"combine","seq":5,"shape":[512,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":true}
+2026-12-22T10:30:49.438947730Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143324885090,"op":"combine","seq":5}
+2026-12-22T10:30:49.440131970Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143326131940,"op":"dispatch","seq":6,"shape":[256,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":false}
+2026-12-22T10:30:49.440146890Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"target","pid":485,"rank":"1","ns":238143326241330,"seq":6,"topk":4,"stride":4144,"send_tag":9891684,"recv_tag":20831844,"send_start":9871008,"remote_start":21358176,"start_slot":6,"max_bytes":24864}
+2026-12-22T10:30:49.456424790Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143342312360,"op":"dispatch","seq":6}
+2026-12-22T10:30:49.458839270Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143344815490,"op":"combine","seq":6,"shape":[512,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":true}
+2026-12-22T10:30:49.459065550Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143345078350,"op":"combine","seq":6}
+2026-12-22T10:30:49.460385650Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143346381540,"op":"dispatch","seq":7,"shape":[256,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":false}
+2026-12-22T10:30:49.460395650Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"target","pid":485,"rank":"1","ns":238143346521920,"seq":7,"topk":4,"stride":4144,"send_tag":9891684,"recv_tag":20831844,"send_start":9871008,"remote_start":21358176,"start_slot":6,"max_bytes":24864}
+2026-12-22T10:30:49.472146820Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143358157590,"op":"dispatch","seq":7}
+2026-12-22T10:30:49.474665450Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143360540800,"op":"combine","seq":7,"shape":[512,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":true}
+2026-12-22T10:30:49.474883180Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143360804120,"op":"combine","seq":7}
+2026-12-22T10:30:49.476201610Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143362099370,"op":"dispatch","seq":8,"shape":[256,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":false}
+2026-12-22T10:30:49.476211740Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"target","pid":485,"rank":"1","ns":238143362208060,"seq":8,"topk":4,"stride":4144,"send_tag":9891684,"recv_tag":20831844,"send_start":9871008,"remote_start":21358176,"start_slot":6,"max_bytes":24864}
+2026-12-22T10:30:49.488454860Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143374202080,"op":"dispatch","seq":8}
+2026-12-22T10:30:49.490263850Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143376125700,"op":"combine","seq":8,"shape":[512,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":true}
+2026-12-22T10:30:49.490543100Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143376453280,"op":"combine","seq":8}
+2026-12-22T10:30:49.491891300Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143377770610,"op":"dispatch","seq":9,"shape":[256,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":false}
+2026-12-22T10:30:49.491911670Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"target","pid":485,"rank":"1","ns":238143377883800,"seq":9,"topk":4,"stride":4144,"send_tag":9891684,"recv_tag":20831844,"send_start":9871008,"remote_start":21358176,"start_slot":6,"max_bytes":24864}
+2026-12-22T10:30:49.504724970Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143390483290,"op":"dispatch","seq":9}
+2026-12-22T10:30:49.506518760Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143392401930,"op":"combine","seq":9,"shape":[512,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":true}
+2026-12-22T10:30:49.506753770Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143392674850,"op":"combine","seq":9}
+2026-12-22T10:30:49.508020000Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143393925270,"op":"dispatch","seq":10,"shape":[256,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":false}
+2026-12-22T10:30:49.508028720Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"target","pid":485,"rank":"1","ns":238143394029390,"seq":10,"topk":4,"stride":4144,"send_tag":9891684,"recv_tag":20831844,"send_start":9871008,"remote_start":21358176,"start_slot":6,"max_bytes":24864}
+2026-12-22T10:30:49.520364620Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143406464880,"op":"dispatch","seq":10}
+2026-12-22T10:30:49.522689920Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143408796340,"op":"combine","seq":10,"shape":[512,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":true}
+2026-12-22T10:30:49.522886760Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143409022260,"op":"combine","seq":10}
+2026-12-22T10:30:49.524196570Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143410197580,"op":"dispatch","seq":11,"shape":[256,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":false}
+2026-12-22T10:30:49.524208800Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"target","pid":485,"rank":"1","ns":238143410301260,"seq":11,"topk":4,"stride":4144,"send_tag":9891684,"recv_tag":20831844,"send_start":9871008,"remote_start":21358176,"start_slot":6,"max_bytes":24864}
+2026-12-22T10:30:49.540393650Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143426257560,"op":"dispatch","seq":11}
+2026-12-22T10:30:49.543240190Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143429148160,"op":"combine","seq":11,"shape":[512,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":true}
+2026-12-22T10:30:49.543468720Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143429398940,"op":"combine","seq":11}
+2026-12-22T10:30:49.544634660Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143430622310,"op":"dispatch","seq":12,"shape":[256,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":false}
+2026-12-22T10:30:49.544649200Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"target","pid":485,"rank":"1","ns":238143430728650,"seq":12,"topk":4,"stride":4144,"send_tag":9891684,"recv_tag":20831844,"send_start":9871008,"remote_start":21358176,"start_slot":6,"max_bytes":24864}
+2026-12-22T10:30:49.560409590Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143446256470,"op":"dispatch","seq":12}
+2026-12-22T10:30:49.562004890Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143448092710,"op":"combine","seq":12,"shape":[512,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":true}
+2026-12-22T10:30:49.562383320Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143448395460,"op":"combine","seq":12}
+2026-12-22T10:30:49.563669370Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143449683430,"op":"dispatch","seq":13,"shape":[256,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":false}
+2026-12-22T10:30:49.563677660Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"target","pid":485,"rank":"1","ns":238143449784250,"seq":13,"topk":4,"stride":4144,"send_tag":9891684,"recv_tag":20831844,"send_start":9871008,"remote_start":21358176,"start_slot":6,"max_bytes":24864}
+2026-12-22T10:30:49.580283030Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143466259720,"op":"dispatch","seq":13}
+2026-12-22T10:30:49.582520780Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143468529950,"op":"combine","seq":13,"shape":[512,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":true}
+2026-12-22T10:30:49.582734890Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143468774140,"op":"combine","seq":13}
+2026-12-22T10:30:49.584013880Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143470031350,"op":"dispatch","seq":14,"shape":[256,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":false}
+2026-12-22T10:30:49.584025010Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"target","pid":485,"rank":"1","ns":238143470132100,"seq":14,"topk":4,"stride":4144,"send_tag":9891684,"recv_tag":20831844,"send_start":9871008,"remote_start":21358176,"start_slot":6,"max_bytes":24864}
+2026-12-22T10:30:49.600289870Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143486292870,"op":"dispatch","seq":14}
+2026-12-22T10:30:49.603574690Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143489586450,"op":"combine","seq":14,"shape":[512,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":true}
+2026-12-22T10:30:49.603809620Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"returned","pid":485,"rank":"1","ns":238143489849070,"op":"combine","seq":14}
+2026-12-22T10:30:49.605188730Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"enter","pid":485,"rank":"1","ns":238143491115890,"op":"dispatch","seq":15,"shape":[256,2048],"dtype":"torch.bfloat16","async_finish":true,"dispatch":[20,24,256,6,132],"combine":[20,10,256,16,128],"handle":false}
+2026-12-22T10:30:49.605196420Z (Worker_DP1_EP1 pid=485) HT_DIAG {"event":"target","pid":485,"rank":"1","ns":238143491222790,"seq":15,"topk":4,"stride":4144,"send_tag":9891684,"recv_tag":20831844,"send_start":9871008,"remote_start":21358176,"start_
