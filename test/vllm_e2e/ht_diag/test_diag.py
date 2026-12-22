@@ -65,6 +65,32 @@ class Checks(unittest.TestCase):
             self.assertEqual(len(b["epochs"]), 1)
             self.assertIn("ch:9 rdma:1 src:0 token:10 slot:10 raw:0xbe14be87", b["epochs"][0])
 
+    def test_split_results(self):
+        from compare import BASE, compare
+        root = BASE.parent
+        a = review(root / "ht03_t01/rank0/evidence")
+        b = review(root / "ht03_t01/rank1/evidence")
+        self.assertEqual((a["last_api"][-1]["op"], a["last_api"][-1]["seq"]), ("dispatch",50))
+        self.assertEqual((b["last_api"][-1]["event"], b["last_api"][-1]["seq"]), ("returned",49))
+        self.assertIn("TAIL_VISIBLE_TAG_MISMATCH", b["flags"])
+        trace = review(root / "ht03_t02/rank0/evidence")
+        self.assertEqual(trace["events"]["returned"], 512)
+        self.assertIn("GPU_CONTEXT_DESTROYED_CHECK_TIMING", trace["notes"])
+        same = compare(BASE, BASE)
+        self.assertTrue(same["same_rank0_schedule"])
+        self.assertEqual(same["candidate"]["stages"]["decode_below_64"],
+                         dict(steps=37, ms=11670.72, ge_1s=4))
+
+    def test_urma_match(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            (path/"launch_env.txt").write_text("UCCL_EP_TRANSPORT=urma\nHT_VARIANT=c12\n")
+            (path/"service.log").write_text("[URMA] transport initialized\nusing device 1/2: udmac1d1e2")
+            self.assertIn("CONFIG_MISMATCH", review(path)["flags"])
+            with (path/"launch_env.txt").open("a") as f:
+                f.write("UCCL_EP_DISPATCH_CONFIG=20,24,256,12,132\nUCCL_EP_COMBINE_CONFIG=20,10,256,16,128\n")
+            self.assertFalse(review(path)["flags"])
+
     def test_fail_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)

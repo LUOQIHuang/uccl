@@ -16,9 +16,16 @@ case "$(hostname -s)" in
   node4) id=1; peer=192.168.1.45 ;;
   *) fail 'run on node3 or node4 only' ;;
 esac
-export UCCL_PEER_DATA_IP="$peer" UCCL_RDMA_GID_INDEX=3
-export UCCL_EP_VERBS_REG_MODE=dmabuf UCCL_EP_VERBS_RO=1
-init_case "$id" verbs off "$job"
+case "${HT_BACKEND:-verbs}" in
+  verbs)
+    export UCCL_PEER_DATA_IP="$peer" UCCL_RDMA_GID_INDEX=3
+    export UCCL_EP_VERBS_REG_MODE=dmabuf UCCL_EP_VERBS_RO=1 ;;
+  urma)
+    unset UCCL_PEER_DATA_IP UCCL_RDMA_GID_INDEX UCCL_EP_VERBS_RO UCCL_EP_VERBS_REG_MODE
+    [[ "$action" != probe ]] || fail 'probe currently validates verbs registration only' ;;
+  *) fail 'HT_BACKEND must be verbs or urma' ;;
+esac
+init_case "$id" "${HT_BACKEND:-verbs}" off "$job"
 ev="$rank_dir/evidence"
 # Use the original case layout, watchdog and device checks. Never act on a reused name.
 owned() {
@@ -54,7 +61,7 @@ done
 check_sha "$SO_SHA" "$BUILD_ROOT/out/runtime/$SO_REL"
 if [[ "$action" == check ]]; then
   echo "node=$node LOCAL_BOOT_ID=$(cat /proc/sys/kernel/random/boot_id) peer=$peer_node"
-  bash "$HT_PKG/preflight.sh" "$rank" verbs off "$job"
+  bash "$HT_PKG/preflight.sh" "$rank" "$backend" off "$job"
   exit
 fi
 : "${UCCL_PEER_BOOT_ID:?set the other node boot ID from check}"
@@ -63,10 +70,13 @@ tmp=$(mktemp)
 trap 'rm -f -- "$tmp"' EXIT
 python3 "$HT_TOOLS/prepare.py" "$action" "$variant" "${HT_PORT:-29637}" > "$tmp"
 bash -n "$tmp"
-bash "$tmp" "$rank" verbs off "$job"
+bash "$tmp" "$rank" "$backend" off "$job"
 printf '%s\n' "$action" > "$ev/ht_diag"
 owned
 printf 'EVIDENCE=%s\n' "$ev"
+# Only capture the allowlisted settings, never dump the container environment.
+"${DOCKER[@]}" inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$cid" |
+  grep -E '^(HT_MODE|HT_VARIANT|CUDA_VISIBLE_DEVICES|UCCL_EP_(TRANSPORT|COMBINE_CONFIG|DISPATCH_CONFIG|VERBS_REG|VERBS_RELAXED_ORDERING)|UCCL_URMA_(TM|DEV_NAME|WRITE_ORDER)|UCCL_METAX_URMA_HOST_ATOMICS)=' > "$ev/launch_env.txt"
 # Start saving logs immediately, even if the client disconnects or the guard stops the job.
 nohup "${DOCKER[@]}" logs -f --timestamps "$cid" > "$ev/live.log" 2>&1 </dev/null &
 if [[ "$action" == probe ]]; then

@@ -6,12 +6,21 @@ import re
 import sys
 
 
+def joined(path):
+    if path.is_file():
+        return path.read_bytes()
+    files = sorted(path.parent.glob(path.name + ".part-*"))
+    if [int(p.name.rsplit("-", 1)[1]) for p in files] != list(range(len(files))):
+        raise ValueError("nonconsecutive pieces for " + str(path))
+    return b"".join(p.read_bytes() for p in files)
+
+
 def read_logs(path):
     for name in ("service.log", "live.log", "container_full.log"):
-        if (path / name).exists():
-            return (path / name).read_text(encoding="utf8", errors="replace")
-    return b"".join(p.read_bytes() for p in sorted(path.glob("container_full.log.part-*"))).decode(
-        "utf8", "replace")
+        raw = joined(path / name)
+        if raw:
+            return raw.decode("utf8", "replace")
+    return ""
 
 
 def native(logs):
@@ -33,8 +42,8 @@ def review(path):
     state = json.loads((path / "state.json").read_text()) if (path / "state.json").exists() else {}
     events = []
     incomplete = 0
-    for file in path.glob("events-*.jsonl"):
-        for line in file.read_text(encoding="utf8").splitlines():
+    for name in sorted({p.name.split(".part-")[0] for p in path.glob("events-*.jsonl*")}):
+        for line in joined(path / name).splitlines():
             try:
                 events.append(json.loads(line))
             except ValueError:
@@ -46,6 +55,19 @@ def review(path):
     waits = sorted(set(re.findall(r"cmd:(\d+) label:-?\d+\] waiting .*?slot=(\d+)", logs)))
     mr = sorted(set(re.findall(r"GPU MR registration path=(\w+).*?ro_requested=(\d+)", logs)))
     reasons = []
+    notes = []
+    if has("mcErrorContextIsDestroyed"):
+        notes.append("GPU_CONTEXT_DESTROYED_CHECK_TIMING")
+    env_path = path / "launch_env.txt"
+    if env_path.exists():
+        env = dict(line.split("=", 1) for line in env_path.read_text().splitlines() if "=" in line)
+        if env.get("HT_VARIANT") == "c12" and (
+                env.get("UCCL_EP_DISPATCH_CONFIG") != "20,24,256,12,132" or
+                env.get("UCCL_EP_COMBINE_CONFIG") != "20,10,256,16,128"):
+            reasons.append("CONFIG_MISMATCH")
+        if env.get("UCCL_EP_TRANSPORT") == "urma" and not (
+                has("[URMA] transport initialized") and has("udmac1d1e2")):
+            reasons.append("URMA_NOT_CONFIRMED_YET")
     if (path / "guard_failed.txt").exists():
         reasons.append("GUARD")
     if (path / "timed_out.txt").exists():
@@ -78,7 +100,7 @@ def review(path):
     stages = [e for e in events if e["event"] in ("enter", "returned", "gpu_done", "error")]
     evidence = [e for e in events if e["event"] in
                 ("route", "target", "slot_sample", "reader_error", "reader_unavailable", "case")]
-    return dict(path=str(path), mode=mode, flags=reasons, mr=mr, epochs=tags, native=native(logs),
+    return dict(path=str(path), mode=mode, flags=reasons, notes=notes, mr=mr, epochs=tags, native=native(logs),
                 waits=[dict(cmd={"3":"QUIET", "4":"BARRIER"}.get(cmd, cmd), slot=s)
                        for cmd,s in waits], startup_seen=has("Application startup complete"),
                 container=state.get("Status"), events=dict(count), incomplete=incomplete,

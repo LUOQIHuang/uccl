@@ -142,8 +142,16 @@ def main():
     pending = [issue(case) for case in burst]
     for item in pending:
         verify(*item)
+    # Release outstanding tensors while their recorded EP streams still exist.
+    import gc
+    torch.cuda.synchronize()
+    del item, pending, burst
+    gc.collect()
+    torch.cuda.synchronize()
     dist.barrier()
     buffer.destroy()
+    del buffer
+    gc.collect()
     dist.destroy_process_group()
     emit("probe_pass", rounds=12)
 
