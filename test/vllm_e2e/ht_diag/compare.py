@@ -72,11 +72,14 @@ def load(root):
                             UCCL_URMA_DEV_NAME="udmac1d1e2", UCCL_URMA_TM="rc",
                             UCCL_URMA_WRITE_ORDER="relax", UCCL_METAX_URMA_HOST_ATOMICS="0")
             require(expected.items() <= env.items(), "unexpected URMA launch settings")
-        records.append(dict(backend=config["backend"], variant=config.get("variant", "unrecorded"),
+        records.append(dict(backend=config["backend"], profile=config.get("profile"), variant=config.get("variant", "unrecorded"),
                             gpu=config["gpu_bdf"], boot=config["boot_id"], image=config["image"],
                             ep=runtime["so_sha256"], maca=runtime["maca_runtime_sha256"], notes=diag["notes"]))
     require(records[0]["backend"] == records[1]["backend"] and records[0]["variant"] == records[1]["variant"],
             "ranks used different launch settings")
+    require(records[0]["profile"] == records[1]["profile"], "ranks used different optimization profiles")
+    if records[0]["profile"]:
+        require(records[0]["ep"] == records[1]["ep"], "HT05 requires one binary on both ranks")
     rows = steps(read_logs(rank(0) / "evidence"))
     fields = ("duration", "output_throughput", "mean_ttft_ms", "mean_tpot_ms", "mean_e2el_ms")
     return dict(ranks=records, stages=breakdown(rows), metrics={k: result[k] for k in fields}), payload, rows
@@ -96,4 +99,9 @@ def compare(base, candidate):
 
 
 if __name__ == "__main__":
-    print(json.dumps(compare(BASE, Path(sys.argv[1])), indent=2))
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("candidate", type=Path)
+    parser.add_argument("--reference", type=Path, default=BASE)
+    args = parser.parse_args()
+    print(json.dumps(compare(args.reference, args.candidate), indent=2))

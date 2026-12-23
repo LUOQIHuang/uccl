@@ -59,15 +59,31 @@ def review(path):
     if has("mcErrorContextIsDestroyed"):
         notes.append("GPU_CONTEXT_DESTROYED_CHECK_TIMING")
     env_path = path / "launch_env.txt"
+    env = {}
     if env_path.exists():
         env = dict(line.split("=", 1) for line in env_path.read_text().splitlines() if "=" in line)
         if env.get("HT_VARIANT") == "c12" and (
                 env.get("UCCL_EP_DISPATCH_CONFIG") != "20,24,256,12,132" or
                 env.get("UCCL_EP_COMBINE_CONFIG") != "20,10,256,16,128"):
             reasons.append("CONFIG_MISMATCH")
-        if env.get("UCCL_EP_TRANSPORT") == "urma" and not (
+        if env.get("UCCL_EP_TRANSPORT") == "urma" and "HT05_PROFILE" not in env and not (
                 has("[URMA] transport initialized") and has("udmac1d1e2")):
             reasons.append("URMA_NOT_CONFIRMED_YET")
+    cfg_path = path / "config.txt"
+    cfg = dict(line.split("=", 1) for line in cfg_path.read_text().splitlines()
+               if "=" in line) if cfg_path.exists() else {}
+    ht05 = "profile" in cfg or "HT05_PROFILE" in env or (path / "ht05.json").exists()
+    if ht05:
+        from ht05_verify import verify_worker
+        meta = path / "ht05.json"
+        if (path / "ht_diag").is_file() and (path / "ht_diag").read_text().strip() == "probe":
+            loaded = {sha for e in events if e["event"] == "runtime" for lib, sha in e["libs"].items()
+                      if "/uccl/ep." in lib}
+            if loaded != {cfg.get("so_sha256")}:
+                reasons.append("HT05_PROBE_BINARY_MISMATCH")
+        reasons.extend(verify_worker(env, cfg, json.loads(meta.read_text()) if meta.exists() else {}, logs))
+        if has("Trap Assert") or has("EP forwarder RDMA timeout") or has("DeepEP error:"):
+            reasons.append("HT05_RUNTIME_ERROR")
     if (path / "guard_failed.txt").exists():
         reasons.append("GUARD")
     if (path / "timed_out.txt").exists():
@@ -95,12 +111,14 @@ def review(path):
     if mode == "probe" and (not count["probe_pass"] or
                             [e["count"] for e in checks] != [10, 11, 12, 22]*3 or
                             state.get("Status") != "exited" or state.get("ExitCode") != 0 or
-                            ("dmabuf","1") not in mr or incomplete):
+                            (not ht05 and ("dmabuf","1") not in mr) or incomplete):
         reasons.append("PROBE_NOT_VERIFIED")
+    if mode == "probe" and ht05 and [e.get("rows") for e in events if e["event"]=="case"] != [256]*9+[128,64,1]:
+        reasons.append("HT05_TRANSITION_MISSING")
     stages = [e for e in events if e["event"] in ("enter", "returned", "gpu_done", "error")]
     evidence = [e for e in events if e["event"] in
                 ("route", "target", "slot_sample", "reader_error", "reader_unavailable", "case")]
-    return dict(path=str(path), mode=mode, flags=reasons, notes=notes, mr=mr, epochs=tags, native=native(logs),
+    return dict(path=str(path), mode=mode, profile=cfg.get("profile"), flags=reasons, notes=notes, mr=mr, epochs=tags, native=native(logs),
                 waits=[dict(cmd={"3":"QUIET", "4":"BARRIER"}.get(cmd, cmd), slot=s)
                        for cmd,s in waits], startup_seen=has("Application startup complete"),
                 container=state.get("Status"), events=dict(count), incomplete=incomplete,

@@ -22,7 +22,7 @@ case "${HT_BACKEND:-verbs}" in
     export UCCL_EP_VERBS_REG_MODE=dmabuf UCCL_EP_VERBS_RO=1 ;;
   urma)
     unset UCCL_PEER_DATA_IP UCCL_RDMA_GID_INDEX UCCL_EP_VERBS_RO UCCL_EP_VERBS_REG_MODE
-    [[ "$action" != probe ]] || fail 'probe currently validates verbs registration only' ;;
+    [[ "$action" != probe || -n ${HT05_PROFILE:-} ]] || fail 'probe currently validates verbs registration only' ;;
   *) fail 'HT_BACKEND must be verbs or urma' ;;
 esac
 init_case "$id" "${HT_BACKEND:-verbs}" off "$job"
@@ -68,7 +68,7 @@ fi
 [[ ${HT_LIMIT:-420} =~ ^[1-9][0-9]{1,4}$ ]] || fail 'invalid HT_LIMIT seconds'
 tmp=$(mktemp)
 trap 'rm -f -- "$tmp"' EXIT
-python3 "$HT_TOOLS/prepare.py" "$action" "$variant" "${HT_PORT:-29637}" > "$tmp"
+python3 "$HT_TOOLS/prepare.py" "$action" "$variant" "${HT_PORT:-29637}" "${HT05_PROFILE:-}" > "$tmp"
 bash -n "$tmp"
 bash "$tmp" "$rank" "$backend" off "$job"
 printf '%s\n' "$action" > "$ev/ht_diag"
@@ -76,7 +76,7 @@ owned
 printf 'EVIDENCE=%s\n' "$ev"
 # Only capture the allowlisted settings, never dump the container environment.
 "${DOCKER[@]}" inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$cid" |
-  grep -E '^(HT_MODE|HT_VARIANT|CUDA_VISIBLE_DEVICES|UCCL_EP_(TRANSPORT|COMBINE_CONFIG|DISPATCH_CONFIG|VERBS_REG|VERBS_RELAXED_ORDERING)|UCCL_URMA_(TM|DEV_NAME|WRITE_ORDER)|UCCL_METAX_URMA_HOST_ATOMICS)=' > "$ev/launch_env.txt"
+  grep -E '^(HT05_PROFILE|HT_MODE|HT_VARIANT|CUDA_VISIBLE_DEVICES|UCCL_EP_(TRANSPORT|COMBINE_CONFIG|DISPATCH_CONFIG|VERBS_REG|VERBS_RELAXED_ORDERING)|UCCL_URMA_(TM|DEV_NAME|WRITE_ORDER|NORMAL_(WRITE_ORDER|FADD_FENCE|COMPLETION|SUBMIT_SCHEDULE))|UCCL_METAX_URMA_HOST_ATOMICS)=' > "$ev/launch_env.txt"
 # Start saving logs immediately, even if the client disconnects or the guard stops the job.
 nohup "${DOCKER[@]}" logs -f --timestamps "$cid" > "$ev/live.log" 2>&1 </dev/null &
 if [[ "$action" == probe ]]; then

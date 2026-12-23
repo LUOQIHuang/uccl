@@ -53,6 +53,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("target", type=Path)
     parser.add_argument("--stage-only", action="store_true")
+    parser.add_argument("--ht05", action="store_true", help="URMA HT optimization instead of WR tracing")
     args = parser.parse_args()
     out = args.target.resolve()
     source = Path(os.environ.get("UCCL_BUILD_ROOT", "/home/f00955680/uccl-ep-env/build-ro-20261216")).resolve()
@@ -65,10 +66,14 @@ def main():
     for folder in ("ep/src", "ep/include", "include"):
         shutil.copytree(ROOT / folder, out / "tree" / folder)
     shutil.copy2(ROOT / "ep/setup.py", ep)
-    gpu, cpu = ep / "src/internode.cu", ep / "src/rdma.cpp"
-    g, c = patch(gpu.read_text(encoding="utf8"), cpu.read_text(encoding="utf8"))
-    gpu.write_text(g, encoding="utf8")
-    cpu.write_text(c, encoding="utf8")
+    if args.ht05:
+        import ht05_overlay
+        ht05_overlay.patch(ep)
+    else:
+        gpu, cpu = ep / "src/internode.cu", ep / "src/rdma.cpp"
+        g, c = patch(gpu.read_text(encoding="utf8"), cpu.read_text(encoding="utf8"))
+        gpu.write_text(g, encoding="utf8")
+        cpu.write_text(c, encoding="utf8")
     if args.stage_only:
         return
     env = os.environ.copy()
@@ -89,6 +94,19 @@ def main():
     shutil.copytree(source / "out/runtime", out / "out/runtime")
     shutil.copytree(source / "deps", out / "deps")
     shutil.copy2(module, out / "out/runtime" / dest)
+    if args.ht05:
+        import json
+        # Match the nanobind ABI and the Python caller. Keep the server package entry point.
+        for name in ("buffer.py", "utils.py"):
+            shutil.copy2(ROOT / "ep/bench" / name, out / "out/runtime/deep_ep" / name)
+        def sha(path):
+            return hashlib.sha256(path.read_bytes()).hexdigest()
+        manifest = dict(kind="ht05", ep=sha(module), original=sha(source / "out/runtime" / dest),
+                        sources={name: sha(ep / "src" / name) for name in
+                                 ("internode.cu","uccl_ep.cc","proxy.cpp","urma_transport.cpp")},
+                        python={name: sha(out / "out/runtime/deep_ep" / name) for name in
+                                ("buffer.py","utils.py")})
+        (out / "ht05.json").write_text(json.dumps(manifest, indent=2))
     print("Diagnostic build:", out)
     print("UCCL_EXPECTED_SO_SHA=" + hashlib.sha256(module.read_bytes()).hexdigest())
 

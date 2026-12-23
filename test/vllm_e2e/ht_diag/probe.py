@@ -8,10 +8,10 @@ import traceback
 from audit import emit, install
 
 
-def route(rank, count):
+def route(rank, count, size=256):
     # 256 tokens / 10 channels -> ch9 owns input rows 234..255.
     # Always send to self. Only the first count ch9 rows also go to the peer.
-    for i in range(256):
+    for i in range(size):
         local = [rank * 30 + (i + j) % 30 for j in range(4)]
         if i < 234 + count:
             local[2:] = [(1 - rank) * 30 + (i + j) % 30 for j in (2, 3)]
@@ -67,20 +67,22 @@ def main():
         raise RuntimeError("not an internode group")
     def prepare(seq, count):
         # CPU oracle independent of the EP layout and the order of received rows.
+        size = (256, 128, 64, 1)[seq-9] if seq > 8 and os.getenv("HT05_PROFILE") else 256
+
         def payload(src):
-            x = ((torch.arange(256 * 2048).view(256, 2048) + 19*seq + src*7) % 251)
+            x = ((torch.arange(size * 2048).view(size, 2048) + 19*seq + src*7) % 251)
             x[:, 0] = src
-            x[:, 1] = torch.arange(256)
+            x[:, 1] = torch.arange(size)
             return x.to(torch.bfloat16)
 
         x = payload(rank)
-        ids = torch.tensor(list(route(rank, count)), dtype=torch.int64, device="cuda")
-        weights = torch.full((256, 4), 0.25, dtype=torch.float32, device="cuda")
+        ids = torch.tensor(list(route(rank, count, size)), dtype=torch.int64, device="cuda")
+        weights = torch.full((size, 4), 0.25, dtype=torch.float32, device="cuda")
         return seq, count, x, x.cuda(), ids, weights, payload
 
     def issue(case):
         seq, count, x, gpu_x, ids, weights, payload = case
-        emit("case", seq=seq, count=count, burst=seq > 8)
+        emit("case", seq=seq, count=count, rows=len(x), burst=seq > 8)
         per, rdma, expert, mask, event = buffer.get_dispatch_layout(ids, 60, async_finish=True)
         event.current_stream_wait()
         if rdma is None:
@@ -111,9 +113,9 @@ def main():
         expected = []
         indices = []
         for src in range(2):
-            size = 256 if src == rank else 234 + count
+            size = len(x) if src == rank else min(len(x), 234 + count)
             expected.append(payload(src)[:size])
-            global_idx = torch.tensor(list(route(src, count)))[:size]
+            global_idx = torch.tensor(list(route(src, count, len(x))))[:size]
             indices.append(torch.where(global_idx // 30 == rank, global_idx % 30, -1))
         expected = torch.cat(expected)
         indices = torch.cat(indices)
