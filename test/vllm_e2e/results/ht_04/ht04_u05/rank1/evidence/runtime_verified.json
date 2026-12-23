@@ -1,0 +1,49 @@
+{
+  "verified_at": "2026-12-23T10:38:36+0800",
+  "container_id": "09de03f0db916724ba0f7a566b244ded8149ad0256cd947ef56ec762f275d435",
+  "backend": "urma",
+  "run_id": "ht04_u05",
+  "case": "urma_off",
+  "node": "node4",
+  "rank": 1,
+  "boot_id": "b704e20b-1d97-47e4-bd05-d71ac861d00c",
+  "so_sha256": "e4671d0d577609a68674cbd3537609aaaea6ed3307764013fdd30335977e2e0f",
+  "peer_boot_id": "d92b99aa-ad20-4d49-8a99-e9d788372e81",
+  "placement": {
+    "cpu_node": "0",
+    "cpuset_mems": "1",
+    "mem_distance": "15",
+    "topology": "GPU_S0_NIC_UDMA_S1_cross_socket"
+  },
+  "rdma_gid_index": "not_used",
+  "workers": [
+    {
+      "pid": 3721546,
+      "paths": [
+        "/opt/uccl-latest/uccl/ep.cpython-310-aarch64-linux-gnu.so",
+        "/opt/maca-3.7.0/lib/libmcruntime.so",
+        "/work/deps/lib/libibverbs.so.1.14.50.0",
+        "/work/deps/lib/libnuma.so.1.0.0",
+        "/work/umdk/lib/liburma.so.0.0.3",
+        "/work/umdk/lib/urma/liburma-udma.so"
+      ]
+    }
+  ],
+  "maca_runtime_sha256": "20935386e054c5eed3c1cd0683c5f83cf9c8f33b7bcb4fcffcd0c6ca8ec1bcc6",
+  "maca_source": "image-3.7",
+  "transport_log_lines": [
+    "2026-12-23T02:33:06.648924360Z [URMA] rank=2 thread=0 using device 1/2: udmac1d1e2",
+    "2026-12-23T02:33:06.651657770Z [URMA] rank=2 thread=3 using device 1/2: udmac1d1e2",
+    "2026-12-23T02:33:06.651679280Z [URMA] rank=2 thread=2 using device 1/2: udmac1d1e2",
+    "2026-12-23T02:33:06.651682010Z [URMA] rank=2 thread=1 using device 1/2: udmac1d1e2",
+    "2026-12-23T02:33:06.640945810Z [URMA] rank=2 thread=0 write_order=relax",
+    "2026-12-23T02:33:06.640957670Z [URMA] rank=2 thread=1 write_order=relax",
+    "2026-12-23T02:33:06.640960970Z [URMA] rank=2 thread=2 write_order=relax",
+    "2026-12-23T02:33:06.640963080Z [URMA] rank=2 thread=3 write_order=relax",
+    "2026-12-23T02:33:06.764889090Z [URMA] transport initialized (trans_mode=2)",
+    "2026-12-23T02:33:06.833087920Z [URMA] transport initialized (trans_mode=2)",
+    "2026-12-23T02:33:06.899914950Z [URMA] transport initialized (trans_mode=2)",
+    "2026-12-23T02:33:06.933217560Z [URMA] transport initialized (trans_mode=2)"
+  ],
+  "scope": "RO requested in MR/WR; hardware mkey and data correctness require their own evidence."
+}

@@ -1,0 +1,82 @@
+9b82f798 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_cpu.so)
+2026-12-23T02:42:06.190130600Z frame #2: c10d::TCPStore::check(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > const&) + 0x20c (0xffff9b8281ec in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_cpu.so)
+2026-12-23T02:42:06.190138490Z frame #3: c10d::ProcessGroupNCCL::HeartbeatMonitor::runLoop() + 0x2b0 (0xffff887f0830 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_cuda.so)
+2026-12-23T02:42:06.190144340Z frame #4: <unknown function> + 0xd43cc (0xffff9f9643cc in /usr/lib64/libstdc++.so.6)
+2026-12-23T02:42:06.190166980Z frame #5: <unknown function> + 0x7f874 (0xffffa1a3f874 in /usr/lib64/libc.so.6)
+2026-12-23T02:42:06.190173350Z frame #6: <unknown function> + 0xe7a9c (0xffffa1aa7a9c in /usr/lib64/libc.so.6)
+2026-12-23T02:42:06.190178890Z 
+2026-12-23T02:42:06.190182670Z [rank1]:[W1223 02:42:06.076081850 ProcessGroupNCCL.cpp:1789] [PG ID 0 PG GUID 0 Rank 1] Failed to check the "should dump" flag on TCPStore, (maybe TCPStore server has shut down too early), with error: Broken pipe
+2026-12-23T02:42:07.185820060Z 
+2026-12-23T02:42:07.185861510Z node4:485:674 [0] /workspace/out/Release/build/linux/aarch64/mccl/macaify/src/misc/socket.cc:567 MCCL WARN socketStartConnect: Connect to 141.61.10.45<34289> failed : Software caused connection abort
+2026-12-23T02:42:07.192067330Z [rank1]:[W1223 02:42:07.076190770 TCPStore.cpp:106] [c10d] sendBytes failed on SocketImpl(fd=9, addr=[::ffff:141.61.10.47]:43446, remote=[::ffff:141.61.10.45]:41969): Broken pipe
+2026-12-23T02:42:07.192092120Z Exception raised from sendBytes at /workspace/framework/mcPytorch/torch/csrc/distributed/c10d/Utils.hpp:653 (most recent call first):
+2026-12-23T02:42:07.192094790Z frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xb4 (0xffff87d48314 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libc10.so)
+2026-12-23T02:42:07.192098100Z frame #1: <unknown function> + 0x4fff798 (0xffff9b82f798 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_cpu.so)
+2026-12-23T02:42:07.192100250Z frame #2: c10d::TCPStore::check(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > const&) + 0x20c (0xffff9b8281ec in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_cpu.so)
+2026-12-23T02:42:07.192104260Z frame #3: c10d::ProcessGroupNCCL::HeartbeatMonitor::runLoop() + 0x2b0 (0xffff887f0830 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_cuda.so)
+2026-12-23T02:42:07.192106210Z frame #4: <unknown function> + 0xd43cc (0xffff9f9643cc in /usr/lib64/libstdc++.so.6)
+2026-12-23T02:42:07.192108310Z frame #5: <unknown function> + 0x7f874 (0xffffa1a3f874 in /usr/lib64/libc.so.6)
+2026-12-23T02:42:07.192109980Z frame #6: <unknown function> + 0xe7a9c (0xffffa1aa7a9c in /usr/lib64/libc.so.6)
+2026-12-23T02:42:07.192111550Z 
+2026-12-23T02:42:07.192113040Z [rank1]:[W1223 02:42:07.078099730 ProcessGroupNCCL.cpp:1789] [PG ID 0 PG GUID 0 Rank 1] Failed to check the "should dump" flag on TCPStore, (maybe TCPStore server has shut down too early), with error: Broken pipe
+2026-12-23T02:42:08.187421570Z 
+2026-12-23T02:42:08.187458680Z node4:485:674 [0] /workspace/out/Release/build/linux/aarch64/mccl/macaify/src/misc/socket.cc:567 MCCL WARN socketStartConnect: Connect to 141.61.10.45<34289> failed : Software caused connection abort
+2026-12-23T02:42:08.194573150Z [rank1]:[W1223 02:42:08.078212270 TCPStore.cpp:106] [c10d] sendBytes failed on SocketImpl(fd=9, addr=[::ffff:141.61.10.47]:43446, remote=[::ffff:141.61.10.45]:41969): Broken pipe
+2026-12-23T02:42:08.194610320Z Exception raised from sendBytes at /workspace/framework/mcPytorch/torch/csrc/distributed/c10d/Utils.hpp:653 (most recent call first):
+2026-12-23T02:42:08.194614250Z frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xb4 (0xffff87d48314 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libc10.so)
+2026-12-23T02:42:08.194617360Z frame #1: <unknown function> + 0x4fff798 (0xffff9b82f798 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_cpu.so)
+2026-12-23T02:42:08.194619720Z frame #2: c10d::TCPStore::check(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > const&) + 0x20c (0xffff9b8281ec in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_cpu.so)
+2026-12-23T02:42:08.194622780Z frame #3: c10d::ProcessGroupNCCL::HeartbeatMonitor::runLoop() + 0x2b0 (0xffff887f0830 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_cuda.so)
+2026-12-23T02:42:08.194624900Z frame #4: <unknown function> + 0xd43cc (0xffff9f9643cc in /usr/lib64/libstdc++.so.6)
+2026-12-23T02:42:08.194626670Z frame #5: <unknown function> + 0x7f874 (0xffffa1a3f874 in /usr/lib64/libc.so.6)
+2026-12-23T02:42:08.194628360Z frame #6: <unknown function> + 0xe7a9c (0xffffa1aa7a9c in /usr/lib64/libc.so.6)
+2026-12-23T02:42:08.194629970Z 
+2026-12-23T02:42:08.194632440Z [rank1]:[W1223 02:42:08.080504750 ProcessGroupNCCL.cpp:1789] [PG ID 0 PG GUID 0 Rank 1] Failed to check the "should dump" flag on TCPStore, (maybe TCPStore server has shut down too early), with error: Broken pipe
+2026-12-23T02:42:08.232043470Z INFO 12-23 02:42:08 [serve.py:226] Waiting up to 0 seconds for processes to exit
+2026-12-23T02:42:08.232409910Z (EngineCore_DP1 pid=323) INFO 12-23 02:42:08 [core.py:1242] Shutdown initiated (timeout=0)
+2026-12-23T02:42:08.232930960Z (EngineCore_DP1 pid=323) INFO 12-23 02:42:08 [core.py:1265] Shutdown complete
+2026-12-23T02:42:08.232955170Z (Worker_DP1_EP1 pid=485) INFO 12-23 02:42:08 [multiproc_executor.py:775] Parent process exited, terminating worker queues
+2026-12-23T02:42:08.233004840Z (Worker_DP1_EP1 pid=485) INFO 12-23 02:42:08 [multiproc_executor.py:872] WorkerProc shutting down.
+2026-12-23T02:42:10.213285680Z [02:42:10.213][MCR][E]mc_runtime_api.cpp       :807 : 485  : [ffffa1d01020] mcEventRecord: Returned mcErrorContextIsDestroyed
+2026-12-23T02:42:10.214156080Z terminate called after throwing an instance of 'c10::AcceleratorError'
+2026-12-23T02:42:10.215783740Z   what():  CUDA error: context is destroyed
+2026-12-23T02:42:10.215807490Z CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+2026-12-23T02:42:10.215811340Z For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+2026-12-23T02:42:10.215830140Z Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+2026-12-23T02:42:10.215832050Z 
+2026-12-23T02:42:10.215833810Z Exception raised from c10_cuda_check_implementation at /workspace/framework/mcPytorch/c10/cuda/CUDAException.cpp:42 (most recent call first):
+2026-12-23T02:42:10.215836640Z frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xb4 (0xffff87d48314 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libc10.so)
+2026-12-23T02:42:10.215839700Z frame #1: c10::cuda::c10_cuda_check_implementation(int, char const*, char const*, int, bool) + 0x28c (0xffff87e24c1c in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libc10_cuda.so)
+2026-12-23T02:42:10.215842450Z frame #2: <unknown function> + 0x20ed4 (0xffff87df0ed4 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libc10_cuda.so)
+2026-12-23T02:42:10.215844430Z frame #3: <unknown function> + 0x21e70 (0xffff87df1e70 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libc10_cuda.so)
+2026-12-23T02:42:10.215846530Z frame #4: <unknown function> + 0x221bc (0xffff87df21bc in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libc10_cuda.so)
+2026-12-23T02:42:10.215848320Z frame #5: <unknown function> + 0x3c4c74 (0xffff9deb4c74 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_python.so)
+2026-12-23T02:42:10.215850420Z frame #6: <unknown function> + 0x7d364 (0xffff87d2d364 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libc10.so)
+2026-12-23T02:42:10.215852200Z frame #7: c10::TensorImpl::~TensorImpl() + 0x254 (0xffff87d26a4c in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libc10.so)
+2026-12-23T02:42:10.215854320Z frame #8: c10::TensorImpl::~TensorImpl() + 0x14 (0xffff87d26b4c in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libc10.so)
+2026-12-23T02:42:10.215857330Z frame #9: <unknown function> + 0x6ff554 (0xffff9e1ef554 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_python.so)
+2026-12-23T02:42:10.215859520Z frame #10: <unknown function> + 0x6ff8f0 (0xffff9e1ef8f0 in /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/torch/lib/libtorch_python.so)
+2026-12-23T02:42:10.215861300Z frame #11: <unknown function> + 0x2c27a4 (0xaaaadff527a4 in VLLM::Worker_DP1_EP1)
+2026-12-23T02:42:10.215863270Z frame #12: <unknown function> + 0x2a0474 (0xaaaadff30474 in VLLM::Worker_DP1_EP1)
+2026-12-23T02:42:10.215864880Z frame #13: <unknown function> + 0x2b20c0 (0xaaaadff420c0 in VLLM::Worker_DP1_EP1)
+2026-12-23T02:42:10.215866770Z frame #14: <unknown function> + 0x2c4cdc (0xaaaadff54cdc in VLLM::Worker_DP1_EP1)
+2026-12-23T02:42:10.215868360Z frame #15: <unknown function> + 0x2b2084 (0xaaaadff42084 in VLLM::Worker_DP1_EP1)
+2026-12-23T02:42:10.215870280Z frame #16: <unknown function> + 0x2c4cdc (0xaaaadff54cdc in VLLM::Worker_DP1_EP1)
+2026-12-23T02:42:10.215873870Z frame #17: <unknown function> + 0x2b2084 (0xaaaadff42084 in VLLM::Worker_DP1_EP1)
+2026-12-23T02:42:10.215875790Z frame #18: <unknown function> + 0x2c4cdc (0xaaaadff54cdc in VLLM::Worker_DP1_EP1)
+2026-12-23T02:42:10.215877760Z frame #19: <unknown function> + 0x2b20c0 (0xaaaadff420c0 in VLLM::Worker_DP1_EP1)
+2026-12-23T02:42:10.215879670Z frame #20: <unknown function> + 0x3bce40 (0xaaaae004ce40 in VLLM::Worker_DP1_EP1)
+2026-12-23T02:42:10.215881250Z frame #21: <unknown function> + 0x33d7e4 (0xaaaadffcd7e4 in VLLM::Worker_DP1_EP1)
+2026-12-23T02:42:10.215882790Z frame #22: <unknown function> + 0x41bfb0 (0xaaaae00abfb0 in VLLM::Worker_DP1_EP1)
+2026-12-23T02:42:10.215884340Z frame #23: Py_FinalizeEx + 0x218 (0xaaaae00aa298 in VLLM::Worker_DP1_EP1)
+2026-12-23T02:42:10.215885870Z frame #24: Py_Exit + 0x14 (0xaaaadfe5a014 in VLLM::Worker_DP1_EP1)
+2026-12-23T02:42:10.215887380Z frame #25: <unknown function> + 0x1cc964 (0xaaaadfe5c964 in VLLM::Worker_DP1_EP1)
+2026-12-23T02:42:10.215888950Z frame #26: <unknown function> + 0x1cb86c (0xaaaadfe5b86c in VLLM::Worker_DP1_EP1)
+2026-12-23T02:42:10.215890500Z frame #27: PyRun_SimpleStringFlags + 0x188 (0xaaaae00b05fc in VLLM::Worker_DP1_EP1)
+2026-12-23T02:42:10.215892070Z frame #28: Py_RunMain + 0x164 (0xaaaae00bbb98 in VLLM::Worker_DP1_EP1)
+2026-12-23T02:42:10.215893620Z frame #29: <unknown function> + 0x15802c (0xaaaadfde802c in VLLM::Worker_DP1_EP1)
+2026-12-23T02:42:10.215895190Z frame #30: <unknown function> + 0x276c4 (0xffffa19e76c4 in /usr/lib64/libc.so.6)
+2026-12-23T02:42:10.215896750Z frame #31: __libc_start_main + 0x98 (0xffffa19e77a8 in /usr/lib64/libc.so.6)
+2026-12-23T02:42:10.215898310Z frame #32: <unknown function> + 0x35c398 (0xaaaadffec398 in VLLM::Worker_DP1_EP1)
+2026-12-23T02:42:10.215899870Z 
+2026-12-23T02:42:13.236474220Z INFO 12-23 02:42:13 [serve.py:228] Shutting down.

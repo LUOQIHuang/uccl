@@ -1,0 +1,42 @@
+{
+  "pass_basic_checks": true,
+  "request_count": 128,
+  "metric_mismatches": {},
+  "missing_or_invalid_metrics": [],
+  "checks": {
+    "invalid_record": 0,
+    "request_failed": 0,
+    "sent_input_mismatch": 0,
+    "returned_input_mismatch_or_missing": 0,
+    "output_token_count_or_type_mismatch": 0,
+    "arithmetic_answer_mismatch_or_missing": 0,
+    "missing_request_id": 0,
+    "duplicate_request_id": 0,
+    "output_differs_from_historical_reference": 0
+  },
+  "output_token_sha256_counts": {
+    "72c51ff80c04132ba12047813a3143b5db1d9e01a678472b2a41c74d9135e80e": 128
+  },
+  "metrics": {
+    "duration": 65.61194684999646,
+    "request_throughput": 1.9508642274041426,
+    "output_throughput": 249.71062110773025,
+    "mean_ttft_ms": 15394.194179298665,
+    "p50_ttft_ms": 15219.646830009879,
+    "p99_ttft_ms": 22128.224500521028,
+    "mean_tpot_ms": 329.7453272133336,
+    "p50_tpot_ms": 330.3463981496253,
+    "p99_tpot_ms": 342.01365467471,
+    "mean_itl_ms": 329.7453284442577,
+    "p50_itl_ms": 325.9975900000427,
+    "p99_itl_ms": 1231.9351489873952,
+    "mean_e2el_ms": 57271.850735392036
+  },
+  "scope": "Fixed-prompt request and example-answer checks; historical token differences require investigation and do not alone establish corruption.",
+  "sources": {
+    "result": "/home/h00918771/vllm-ht-4547/ht04_u05/urma_off/rank0/metrics/performance/result.json",
+    "tokens": "/home/h00918771/vllm-ht-4547/ht04_u05/urma_off/rank0/metrics/performance/tokens.json",
+    "prompt": "/home/h00918771/vllm-ht-4547/pkg/fixed_prompt.json",
+    "reference": "/home/h00918771/vllm-ht-4547/pkg/expected_output_tokens.json"
+  }
+}
