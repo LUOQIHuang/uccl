@@ -1,0 +1,547 @@
+t = self._forward_entry(
+            moe_forward_shared = torch.ops.vllm.moe_forward_shared(view_1, linear_1, view_1, None, 'from_forward_context', 0);  view_1 = linear_1 = None
+            getitem_2: "bf16[s72, 2048]" = moe_forward_shared[0]
+            getitem_3: "bf16[s72, 2048]" = moe_forward_shared[1];  moe_forward_shared = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/fused_moe/runner/moe_runner.py:679 in forward, code: result = shared_output + fused_output
+            add: "bf16[s72, 2048]" = getitem_2 + getitem_3;  getitem_2 = getitem_3 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/fused_moe/runner/moe_runner.py:416 in _maybe_reduce_final_output, code: return states[..., :trunc_size]
+            getitem_4: "bf16[s72, 2048]" = add[(Ellipsis, slice(None, 2048, None))];  add = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/models/qwen2_moe.py:193 in forward, code: return final_hidden_states.view(orig_shape)
+            view_2: "bf16[s72, 2048]" = getitem_4.view(sym_size_int, 2048);  getitem_4 = sym_size_int = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/layernorm.py:99 in forward_native, code: self.weight.data if self.pass_weight_add else None,
+            _get_data_attr_1: "bf16[2048]" = torch._C._autograd._get_data_attr(l_self_modules_layers_modules_20_modules_input_layernorm_parameters_weight_);  l_self_modules_layers_modules_20_modules_input_layernorm_parameters_weight_ = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/ir/op.py:463 in __call__, code: return self.torch_op(*args, **kwargs)
+            fused_add_rms_norm_maybe_inplace_1 = torch.ops.vllm_ir.fused_add_rms_norm.maybe_inplace(view_2, getitem_1, _get_data_attr_1, 1e-06, None);  view_2 = getitem_1 = _get_data_attr_1 = None
+            getitem_5: "bf16[s72, 2048]" = fused_add_rms_norm_maybe_inplace_1[0]
+            getitem_6: "bf16[s72, 2048]" = fused_add_rms_norm_maybe_inplace_1[1];  fused_add_rms_norm_maybe_inplace_1 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/parameter.py:126 in __torch_function__, code: return super().__torch_function__(func, types, args, kwargs)
+            linear_2: "bf16[s72, 6144]" = torch._C._nn.linear(getitem_5, l_self_modules_layers_modules_20_modules_self_attn_modules_qkv_proj_parameters_weight_, l_self_modules_layers_modules_20_modules_self_attn_modules_qkv_proj_parameters_bias_);  getitem_5 = l_self_modules_layers_modules_20_modules_self_attn_modules_qkv_proj_parameters_weight_ = l_self_modules_layers_modules_20_modules_self_attn_modules_qkv_proj_parameters_bias_ = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/models/qwen2_moe.py:278 in forward, code: q, k, v = qkv.split([self.q_size, self.kv_size, self.kv_size], dim=-1)
+            split = linear_2.split([2048, 2048, 2048], dim = -1);  linear_2 = None
+            getitem_7: "bf16[s72, 2048]" = split[0]
+            
+            # No stacktrace found for following nodes
+            sym_size_int_1: "Sym(s72)" = torch.ops.aten.sym_size.int(getitem_7, 0)
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/models/qwen2_moe.py:278 in forward, code: q, k, v = qkv.split([self.q_size, self.kv_size, self.kv_size], dim=-1)
+            getitem_8: "bf16[s72, 2048]" = split[1]
+            
+            # No stacktrace found for following nodes
+            sym_size_int_2: "Sym(s72)" = torch.ops.aten.sym_size.int(getitem_8, 0)
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/models/qwen2_moe.py:278 in forward, code: q, k, v = qkv.split([self.q_size, self.kv_size, self.kv_size], dim=-1)
+            getitem_9: "bf16[s72, 2048]" = split[2];  split = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:150 in forward_static, code: positions = positions.flatten()
+            flatten: "i64[s72]" = l_positions_.flatten();  l_positions_ = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:152 in forward_static, code: cos_sin = cos_sin_cache.index_select(0, positions)
+            index_select: "bf16[s72, 128]" = l_self_modules_layers_modules_0_modules_self_attn_modules_rotary_emb_buffers_cos_sin_cache_.index_select(0, flatten);  l_self_modules_layers_modules_0_modules_self_attn_modules_rotary_emb_buffers_cos_sin_cache_ = flatten = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:153 in forward_static, code: cos, sin = cos_sin.chunk(2, dim=-1)
+            chunk = index_select.chunk(2, dim = -1);  index_select = None
+            getitem_10: "bf16[s72, 64]" = chunk[0]
+            getitem_11: "bf16[s72, 64]" = chunk[1];  chunk = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:156 in forward_static, code: query = query.view(num_tokens, -1, head_size)
+            view_3: "bf16[s72, 16, 128]" = getitem_7.view(s72, -1, 128);  getitem_7 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:157 in forward_static, code: query_rot = query[..., :rotary_dim]
+            getitem_12: "bf16[s72, 16, 128]" = view_3[(Ellipsis, slice(None, 128, None))]
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:158 in forward_static, code: query_pass = query[..., rotary_dim:]
+            getitem_13: "bf16[s72, 16, 0]" = view_3[(Ellipsis, slice(128, None, None))];  view_3 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:163 in forward_static, code: cos = cos.unsqueeze(-2).to(x.dtype)
+            unsqueeze: "bf16[s72, 1, 64]" = getitem_10.unsqueeze(-2)
+            to: "bf16[s72, 1, 64]" = unsqueeze.to(torch.bfloat16);  unsqueeze = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:164 in forward_static, code: sin = sin.unsqueeze(-2).to(x.dtype)
+            unsqueeze_1: "bf16[s72, 1, 64]" = getitem_11.unsqueeze(-2)
+            to_1: "bf16[s72, 1, 64]" = unsqueeze_1.to(torch.bfloat16);  unsqueeze_1 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:167 in forward_static, code: x1, x2 = torch.chunk(x, 2, dim=-1)
+            chunk_1 = torch.chunk(getitem_12, 2, dim = -1);  getitem_12 = None
+            getitem_14: "bf16[s72, 16, 64]" = chunk_1[0]
+            getitem_15: "bf16[s72, 16, 64]" = chunk_1[1];  chunk_1 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:172 in forward_static, code: o1 = x1 * cos - x2 * sin
+            mul: "bf16[s72, 16, 64]" = getitem_14 * to
+            mul_1: "bf16[s72, 16, 64]" = getitem_15 * to_1
+            sub: "bf16[s72, 16, 64]" = mul - mul_1;  mul = mul_1 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:173 in forward_static, code: o2 = x2 * cos + x1 * sin
+            mul_2: "bf16[s72, 16, 64]" = getitem_15 * to;  getitem_15 = to = None
+            mul_3: "bf16[s72, 16, 64]" = getitem_14 * to_1;  getitem_14 = to_1 = None
+            add_1: "bf16[s72, 16, 64]" = mul_2 + mul_3;  mul_2 = mul_3 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:176 in forward_static, code: output = torch.cat((o1, o2), dim=-1)
+            cat: "bf16[s72, 16, 128]" = torch.cat((sub, add_1), dim = -1);  sub = add_1 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:165 in forward_static, code: query = torch.cat((query_rot, query_pass), dim=-1).reshape(query_shape)
+            cat_1: "bf16[s72, 16, 128]" = torch.cat((cat, getitem_13), dim = -1);  cat = getitem_13 = None
+            reshape: "bf16[s72, 2048]" = cat_1.reshape(sym_size_int_1, 2048);  cat_1 = sym_size_int_1 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:170 in forward_static, code: key = key.view(num_tokens, -1, head_size)
+            view_4: "bf16[s72, 16, 128]" = getitem_8.view(s72, -1, 128);  getitem_8 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:171 in forward_static, code: key_rot = key[..., :rotary_dim]
+            getitem_16: "bf16[s72, 16, 128]" = view_4[(Ellipsis, slice(None, 128, None))]
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:172 in forward_static, code: key_pass = key[..., rotary_dim:]
+            getitem_17: "bf16[s72, 16, 0]" = view_4[(Ellipsis, slice(128, None, None))];  view_4 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:163 in forward_static, code: cos = cos.unsqueeze(-2).to(x.dtype)
+            unsqueeze_2: "bf16[s72, 1, 64]" = getitem_10.unsqueeze(-2);  getitem_10 = None
+            to_2: "bf16[s72, 1, 64]" = unsqueeze_2.to(torch.bfloat16);  unsqueeze_2 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:164 in forward_static, code: sin = sin.unsqueeze(-2).to(x.dtype)
+            unsqueeze_3: "bf16[s72, 1, 64]" = getitem_11.unsqueeze(-2);  getitem_11 = None
+            to_3: "bf16[s72, 1, 64]" = unsqueeze_3.to(torch.bfloat16);  unsqueeze_3 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:167 in forward_static, code: x1, x2 = torch.chunk(x, 2, dim=-1)
+            chunk_2 = torch.chunk(getitem_16, 2, dim = -1);  getitem_16 = None
+            getitem_18: "bf16[s72, 16, 64]" = chunk_2[0]
+            getitem_19: "bf16[s72, 16, 64]" = chunk_2[1];  chunk_2 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:172 in forward_static, code: o1 = x1 * cos - x2 * sin
+            mul_4: "bf16[s72, 16, 64]" = getitem_18 * to_2
+            mul_5: "bf16[s72, 16, 64]" = getitem_19 * to_3
+            sub_1: "bf16[s72, 16, 64]" = mul_4 - mul_5;  mul_4 = mul_5 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:173 in forward_static, code: o2 = x2 * cos + x1 * sin
+            mul_6: "bf16[s72, 16, 64]" = getitem_19 * to_2;  getitem_19 = to_2 = None
+            mul_7: "bf16[s72, 16, 64]" = getitem_18 * to_3;  getitem_18 = to_3 = None
+            add_2: "bf16[s72, 16, 64]" = mul_6 + mul_7;  mul_6 = mul_7 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:176 in forward_static, code: output = torch.cat((o1, o2), dim=-1)
+            cat_2: "bf16[s72, 16, 128]" = torch.cat((sub_1, add_2), dim = -1);  sub_1 = add_2 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:179 in forward_static, code: key = torch.cat((key_rot, key_pass), dim=-1).reshape(key_shape)
+            cat_3: "bf16[s72, 16, 128]" = torch.cat((cat_2, getitem_17), dim = -1);  cat_2 = getitem_17 = None
+            reshape_1: "bf16[s72, 2048]" = cat_3.reshape(sym_size_int_2, 2048);  cat_3 = sym_size_int_2 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/attention/attention.py:450 in forward, code: output = torch.empty(output_shape, dtype=output_dtype, device=query.device)
+            size = torch.Size([s72, 2048]);  s72 = None
+            empty: "bf16[s72, 2048]" = torch.empty(size, dtype = torch.bfloat16, device = device(type='cuda', index=0));  size = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/attention/attention.py:455 in forward, code: query = query.view(-1, self.num_heads, self.head_size)
+            view_5: "bf16[s72, 16, 128]" = reshape.view(-1, 16, 128);  reshape = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/attention/attention.py:456 in forward, code: output = output.view(-1, self.num_heads, self.head_size_v)
+            view_6: "bf16[s72, 16, 128]" = empty.view(-1, 16, 128);  empty = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/attention/attention.py:458 in forward, code: key = key.view(-1, self.num_kv_heads, self.head_size)
+            view_7: "bf16[s72, 16, 128]" = reshape_1.view(-1, 16, 128);  reshape_1 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/attention/attention.py:460 in forward, code: value = value.view(-1, self.num_kv_heads, self.head_size_v)
+            view_8: "bf16[s72, 16, 128]" = getitem_9.view(-1, 16, 128);  getitem_9 = None
+            return (view_7, view_8, view_5, view_6, getitem_6)
+            
+    class submod_41(torch.nn.Module):
+        def forward(self, key_62: "bf16[s72, 16, 128]", s72: "Sym(s72)", value_20: "bf16[s72, 16, 128]", query_62: "bf16[s72, 16, 128]", output_103: "bf16[s72, 16, 128]"):
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/attention/attention.py:490 in forward, code: kv_cache_dummy_dep = torch.ops.vllm.unified_kv_cache_update(
+            unified_kv_cache_update: "bf16[0]" = torch.ops.vllm.unified_kv_cache_update(key_62, value_20, 'model.layers.20.self_attn.attn')
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/attention/attention.py:493 in forward, code: torch.ops.vllm.unified_attention_with_output(
+            unified_attention_with_output = torch.ops.vllm.unified_attention_with_output(query_62, key_62, value_20, output_103, 'model.layers.20.self_attn.attn', kv_cache_dummy_dep = unified_kv_cache_update);  query_62 = key_62 = value_20 = output_103 = unified_kv_cache_update = unified_attention_with_output = None
+            return ()
+            
+    class submod_42(torch.nn.Module):
+        def forward(self, output_103: "bf16[s72, 16, 128]", s72: "Sym(s72)", l_self_modules_layers_modules_20_modules_self_attn_modules_o_proj_parameters_weight_: "bf16[2048, 2048]", l_self_modules_layers_modules_20_modules_post_attention_layernorm_parameters_weight_: "bf16[2048]", residual_39: "bf16[s72, 2048]", l_self_modules_layers_modules_20_modules_mlp_modules_gate_parameters_weight_: "bf16[60, 2048]", l_self_modules_layers_modules_21_modules_input_layernorm_parameters_weight_: "bf16[2048]", l_self_modules_layers_modules_21_modules_self_attn_modules_qkv_proj_parameters_weight_: "bf16[6144, 2048]", l_self_modules_layers_modules_21_modules_self_attn_modules_qkv_proj_parameters_bias_: "bf16[6144]", l_positions_: "i64[s72]", l_self_modules_layers_modules_0_modules_self_attn_modules_rotary_emb_buffers_cos_sin_cache_: "bf16[32768, 128]"):
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/attention/attention.py:501 in forward, code: return output.view(-1, hidden_size)
+            view: "bf16[s72, 2048]" = output_103.view(-1, 2048);  output_103 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/parameter.py:126 in __torch_function__, code: return super().__torch_function__(func, types, args, kwargs)
+            linear: "bf16[s72, 2048]" = torch._C._nn.linear(view, l_self_modules_layers_modules_20_modules_self_attn_modules_o_proj_parameters_weight_, None);  view = l_self_modules_layers_modules_20_modules_self_attn_modules_o_proj_parameters_weight_ = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/layernorm.py:99 in forward_native, code: self.weight.data if self.pass_weight_add else None,
+            _get_data_attr: "bf16[2048]" = torch._C._autograd._get_data_attr(l_self_modules_layers_modules_20_modules_post_attention_layernorm_parameters_weight_);  l_self_modules_layers_modules_20_modules_post_attention_layernorm_parameters_weight_ = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/ir/op.py:463 in __call__, code: return self.torch_op(*args, **kwargs)
+            fused_add_rms_norm_maybe_inplace = torch.ops.vllm_ir.fused_add_rms_norm.maybe_inplace(linear, residual_39, _get_data_attr, 1e-06, None);  linear = residual_39 = _get_data_attr = None
+            getitem: "bf16[s72, 2048]" = fused_add_rms_norm_maybe_inplace[0]
+            
+            # No stacktrace found for following nodes
+            sym_size_int: "Sym(s72)" = torch.ops.aten.sym_size.int(getitem, 0)
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/ir/op.py:463 in __call__, code: return self.torch_op(*args, **kwargs)
+            getitem_1: "bf16[s72, 2048]" = fused_add_rms_norm_maybe_inplace[1];  fused_add_rms_norm_maybe_inplace = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/models/qwen2_moe.py:185 in forward, code: hidden_states = hidden_states.view(-1, hidden_dim)
+            view_1: "bf16[s72, 2048]" = getitem.view(-1, 2048);  getitem = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/parameter.py:126 in __torch_function__, code: return super().__torch_function__(func, types, args, kwargs)
+            linear_1: "bf16[s72, 60]" = torch._C._nn.linear(view_1, l_self_modules_layers_modules_20_modules_mlp_modules_gate_parameters_weight_, None);  l_self_modules_layers_modules_20_modules_mlp_modules_gate_parameters_weight_ = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/fused_moe/runner/moe_runner.py:642 in forward, code: result = self._forward_entry(
+            moe_forward_shared = torch.ops.vllm.moe_forward_shared(view_1, linear_1, view_1, None, 'from_forward_context', 0);  view_1 = linear_1 = None
+            getitem_2: "bf16[s72, 2048]" = moe_forward_shared[0]
+            getitem_3: "bf16[s72, 2048]" = moe_forward_shared[1];  moe_forward_shared = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/fused_moe/runner/moe_runner.py:679 in forward, code: result = shared_output + fused_output
+            add: "bf16[s72, 2048]" = getitem_2 + getitem_3;  getitem_2 = getitem_3 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/fused_moe/runner/moe_runner.py:416 in _maybe_reduce_final_output, code: return states[..., :trunc_size]
+            getitem_4: "bf16[s72, 2048]" = add[(Ellipsis, slice(None, 2048, None))];  add = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/models/qwen2_moe.py:193 in forward, code: return final_hidden_states.view(orig_shape)
+            view_2: "bf16[s72, 2048]" = getitem_4.view(sym_size_int, 2048);  getitem_4 = sym_size_int = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/layernorm.py:99 in forward_native, code: self.weight.data if self.pass_weight_add else None,
+            _get_data_attr_1: "bf16[2048]" = torch._C._autograd._get_data_attr(l_self_modules_layers_modules_21_modules_input_layernorm_parameters_weight_);  l_self_modules_layers_modules_21_modules_input_layernorm_parameters_weight_ = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/ir/op.py:463 in __call__, code: return self.torch_op(*args, **kwargs)
+            fused_add_rms_norm_maybe_inplace_1 = torch.ops.vllm_ir.fused_add_rms_norm.maybe_inplace(view_2, getitem_1, _get_data_attr_1, 1e-06, None);  view_2 = getitem_1 = _get_data_attr_1 = None
+            getitem_5: "bf16[s72, 2048]" = fused_add_rms_norm_maybe_inplace_1[0]
+            getitem_6: "bf16[s72, 2048]" = fused_add_rms_norm_maybe_inplace_1[1];  fused_add_rms_norm_maybe_inplace_1 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/parameter.py:126 in __torch_function__, code: return super().__torch_function__(func, types, args, kwargs)
+            linear_2: "bf16[s72, 6144]" = torch._C._nn.linear(getitem_5, l_self_modules_layers_modules_21_modules_self_attn_modules_qkv_proj_parameters_weight_, l_self_modules_layers_modules_21_modules_self_attn_modules_qkv_proj_parameters_bias_);  getitem_5 = l_self_modules_layers_modules_21_modules_self_attn_modules_qkv_proj_parameters_weight_ = l_self_modules_layers_modules_21_modules_self_attn_modules_qkv_proj_parameters_bias_ = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/models/qwen2_moe.py:278 in forward, code: q, k, v = qkv.split([self.q_size, self.kv_size, self.kv_size], dim=-1)
+            split = linear_2.split([2048, 2048, 2048], dim = -1);  linear_2 = None
+            getitem_7: "bf16[s72, 2048]" = split[0]
+            
+            # No stacktrace found for following nodes
+            sym_size_int_1: "Sym(s72)" = torch.ops.aten.sym_size.int(getitem_7, 0)
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/models/qwen2_moe.py:278 in forward, code: q, k, v = qkv.split([self.q_size, self.kv_size, self.kv_size], dim=-1)
+            getitem_8: "bf16[s72, 2048]" = split[1]
+            
+            # No stacktrace found for following nodes
+            sym_size_int_2: "Sym(s72)" = torch.ops.aten.sym_size.int(getitem_8, 0)
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/models/qwen2_moe.py:278 in forward, code: q, k, v = qkv.split([self.q_size, self.kv_size, self.kv_size], dim=-1)
+            getitem_9: "bf16[s72, 2048]" = split[2];  split = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:150 in forward_static, code: positions = positions.flatten()
+            flatten: "i64[s72]" = l_positions_.flatten();  l_positions_ = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:152 in forward_static, code: cos_sin = cos_sin_cache.index_select(0, positions)
+            index_select: "bf16[s72, 128]" = l_self_modules_layers_modules_0_modules_self_attn_modules_rotary_emb_buffers_cos_sin_cache_.index_select(0, flatten);  l_self_modules_layers_modules_0_modules_self_attn_modules_rotary_emb_buffers_cos_sin_cache_ = flatten = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:153 in forward_static, code: cos, sin = cos_sin.chunk(2, dim=-1)
+            chunk = index_select.chunk(2, dim = -1);  index_select = None
+            getitem_10: "bf16[s72, 64]" = chunk[0]
+            getitem_11: "bf16[s72, 64]" = chunk[1];  chunk = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:156 in forward_static, code: query = query.view(num_tokens, -1, head_size)
+            view_3: "bf16[s72, 16, 128]" = getitem_7.view(s72, -1, 128);  getitem_7 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:157 in forward_static, code: query_rot = query[..., :rotary_dim]
+            getitem_12: "bf16[s72, 16, 128]" = view_3[(Ellipsis, slice(None, 128, None))]
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:158 in forward_static, code: query_pass = query[..., rotary_dim:]
+            getitem_13: "bf16[s72, 16, 0]" = view_3[(Ellipsis, slice(128, None, None))];  view_3 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:163 in forward_static, code: cos = cos.unsqueeze(-2).to(x.dtype)
+            unsqueeze: "bf16[s72, 1, 64]" = getitem_10.unsqueeze(-2)
+            to: "bf16[s72, 1, 64]" = unsqueeze.to(torch.bfloat16);  unsqueeze = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:164 in forward_static, code: sin = sin.unsqueeze(-2).to(x.dtype)
+            unsqueeze_1: "bf16[s72, 1, 64]" = getitem_11.unsqueeze(-2)
+            to_1: "bf16[s72, 1, 64]" = unsqueeze_1.to(torch.bfloat16);  unsqueeze_1 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:167 in forward_static, code: x1, x2 = torch.chunk(x, 2, dim=-1)
+            chunk_1 = torch.chunk(getitem_12, 2, dim = -1);  getitem_12 = None
+            getitem_14: "bf16[s72, 16, 64]" = chunk_1[0]
+            getitem_15: "bf16[s72, 16, 64]" = chunk_1[1];  chunk_1 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:172 in forward_static, code: o1 = x1 * cos - x2 * sin
+            mul: "bf16[s72, 16, 64]" = getitem_14 * to
+            mul_1: "bf16[s72, 16, 64]" = getitem_15 * to_1
+            sub: "bf16[s72, 16, 64]" = mul - mul_1;  mul = mul_1 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:173 in forward_static, code: o2 = x2 * cos + x1 * sin
+            mul_2: "bf16[s72, 16, 64]" = getitem_15 * to;  getitem_15 = to = None
+            mul_3: "bf16[s72, 16, 64]" = getitem_14 * to_1;  getitem_14 = to_1 = None
+            add_1: "bf16[s72, 16, 64]" = mul_2 + mul_3;  mul_2 = mul_3 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:176 in forward_static, code: output = torch.cat((o1, o2), dim=-1)
+            cat: "bf16[s72, 16, 128]" = torch.cat((sub, add_1), dim = -1);  sub = add_1 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:165 in forward_static, code: query = torch.cat((query_rot, query_pass), dim=-1).reshape(query_shape)
+            cat_1: "bf16[s72, 16, 128]" = torch.cat((cat, getitem_13), dim = -1);  cat = getitem_13 = None
+            reshape: "bf16[s72, 2048]" = cat_1.reshape(sym_size_int_1, 2048);  cat_1 = sym_size_int_1 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:170 in forward_static, code: key = key.view(num_tokens, -1, head_size)
+            view_4: "bf16[s72, 16, 128]" = getitem_8.view(s72, -1, 128);  getitem_8 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:171 in forward_static, code: key_rot = key[..., :rotary_dim]
+            getitem_16: "bf16[s72, 16, 128]" = view_4[(Ellipsis, slice(None, 128, None))]
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:172 in forward_static, code: key_pass = key[..., rotary_dim:]
+            getitem_17: "bf16[s72, 16, 0]" = view_4[(Ellipsis, slice(128, None, None))];  view_4 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:163 in forward_static, code: cos = cos.unsqueeze(-2).to(x.dtype)
+            unsqueeze_2: "bf16[s72, 1, 64]" = getitem_10.unsqueeze(-2);  getitem_10 = None
+            to_2: "bf16[s72, 1, 64]" = unsqueeze_2.to(torch.bfloat16);  unsqueeze_2 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:164 in forward_static, code: sin = sin.unsqueeze(-2).to(x.dtype)
+            unsqueeze_3: "bf16[s72, 1, 64]" = getitem_11.unsqueeze(-2);  getitem_11 = None
+            to_3: "bf16[s72, 1, 64]" = unsqueeze_3.to(torch.bfloat16);  unsqueeze_3 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:167 in forward_static, code: x1, x2 = torch.chunk(x, 2, dim=-1)
+            chunk_2 = torch.chunk(getitem_16, 2, dim = -1);  getitem_16 = None
+            getitem_18: "bf16[s72, 16, 64]" = chunk_2[0]
+            getitem_19: "bf16[s72, 16, 64]" = chunk_2[1];  chunk_2 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:172 in forward_static, code: o1 = x1 * cos - x2 * sin
+            mul_4: "bf16[s72, 16, 64]" = getitem_18 * to_2
+            mul_5: "bf16[s72, 16, 64]" = getitem_19 * to_3
+            sub_1: "bf16[s72, 16, 64]" = mul_4 - mul_5;  mul_4 = mul_5 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:173 in forward_static, code: o2 = x2 * cos + x1 * sin
+            mul_6: "bf16[s72, 16, 64]" = getitem_19 * to_2;  getitem_19 = to_2 = None
+            mul_7: "bf16[s72, 16, 64]" = getitem_18 * to_3;  getitem_18 = to_3 = None
+            add_2: "bf16[s72, 16, 64]" = mul_6 + mul_7;  mul_6 = mul_7 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:176 in forward_static, code: output = torch.cat((o1, o2), dim=-1)
+            cat_2: "bf16[s72, 16, 128]" = torch.cat((sub_1, add_2), dim = -1);  sub_1 = add_2 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:179 in forward_static, code: key = torch.cat((key_rot, key_pass), dim=-1).reshape(key_shape)
+            cat_3: "bf16[s72, 16, 128]" = torch.cat((cat_2, getitem_17), dim = -1);  cat_2 = getitem_17 = None
+            reshape_1: "bf16[s72, 2048]" = cat_3.reshape(sym_size_int_2, 2048);  cat_3 = sym_size_int_2 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/attention/attention.py:450 in forward, code: output = torch.empty(output_shape, dtype=output_dtype, device=query.device)
+            size = torch.Size([s72, 2048]);  s72 = None
+            empty: "bf16[s72, 2048]" = torch.empty(size, dtype = torch.bfloat16, device = device(type='cuda', index=0));  size = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/attention/attention.py:455 in forward, code: query = query.view(-1, self.num_heads, self.head_size)
+            view_5: "bf16[s72, 16, 128]" = reshape.view(-1, 16, 128);  reshape = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/attention/attention.py:456 in forward, code: output = output.view(-1, self.num_heads, self.head_size_v)
+            view_6: "bf16[s72, 16, 128]" = empty.view(-1, 16, 128);  empty = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/attention/attention.py:458 in forward, code: key = key.view(-1, self.num_kv_heads, self.head_size)
+            view_7: "bf16[s72, 16, 128]" = reshape_1.view(-1, 16, 128);  reshape_1 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/attention/attention.py:460 in forward, code: value = value.view(-1, self.num_kv_heads, self.head_size_v)
+            view_8: "bf16[s72, 16, 128]" = getitem_9.view(-1, 16, 128);  getitem_9 = None
+            return (view_7, view_8, view_5, view_6, getitem_6)
+            
+    class submod_43(torch.nn.Module):
+        def forward(self, key_65: "bf16[s72, 16, 128]", s72: "Sym(s72)", value_21: "bf16[s72, 16, 128]", query_65: "bf16[s72, 16, 128]", output_108: "bf16[s72, 16, 128]"):
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/attention/attention.py:490 in forward, code: kv_cache_dummy_dep = torch.ops.vllm.unified_kv_cache_update(
+            unified_kv_cache_update: "bf16[0]" = torch.ops.vllm.unified_kv_cache_update(key_65, value_21, 'model.layers.21.self_attn.attn')
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/attention/attention.py:493 in forward, code: torch.ops.vllm.unified_attention_with_output(
+            unified_attention_with_output = torch.ops.vllm.unified_attention_with_output(query_65, key_65, value_21, output_108, 'model.layers.21.self_attn.attn', kv_cache_dummy_dep = unified_kv_cache_update);  query_65 = key_65 = value_21 = output_108 = unified_kv_cache_update = unified_attention_with_output = None
+            return ()
+            
+    class submod_44(torch.nn.Module):
+        def forward(self, output_108: "bf16[s72, 16, 128]", s72: "Sym(s72)", l_self_modules_layers_modules_21_modules_self_attn_modules_o_proj_parameters_weight_: "bf16[2048, 2048]", l_self_modules_layers_modules_21_modules_post_attention_layernorm_parameters_weight_: "bf16[2048]", residual_41: "bf16[s72, 2048]", l_self_modules_layers_modules_21_modules_mlp_modules_gate_parameters_weight_: "bf16[60, 2048]", l_self_modules_layers_modules_22_modules_input_layernorm_parameters_weight_: "bf16[2048]", l_self_modules_layers_modules_22_modules_self_attn_modules_qkv_proj_parameters_weight_: "bf16[6144, 2048]", l_self_modules_layers_modules_22_modules_self_attn_modules_qkv_proj_parameters_bias_: "bf16[6144]", l_positions_: "i64[s72]", l_self_modules_layers_modules_0_modules_self_attn_modules_rotary_emb_buffers_cos_sin_cache_: "bf16[32768, 128]"):
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/attention/attention.py:501 in forward, code: return output.view(-1, hidden_size)
+            view: "bf16[s72, 2048]" = output_108.view(-1, 2048);  output_108 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/parameter.py:126 in __torch_function__, code: return super().__torch_function__(func, types, args, kwargs)
+            linear: "bf16[s72, 2048]" = torch._C._nn.linear(view, l_self_modules_layers_modules_21_modules_self_attn_modules_o_proj_parameters_weight_, None);  view = l_self_modules_layers_modules_21_modules_self_attn_modules_o_proj_parameters_weight_ = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/layernorm.py:99 in forward_native, code: self.weight.data if self.pass_weight_add else None,
+            _get_data_attr: "bf16[2048]" = torch._C._autograd._get_data_attr(l_self_modules_layers_modules_21_modules_post_attention_layernorm_parameters_weight_);  l_self_modules_layers_modules_21_modules_post_attention_layernorm_parameters_weight_ = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/ir/op.py:463 in __call__, code: return self.torch_op(*args, **kwargs)
+            fused_add_rms_norm_maybe_inplace = torch.ops.vllm_ir.fused_add_rms_norm.maybe_inplace(linear, residual_41, _get_data_attr, 1e-06, None);  linear = residual_41 = _get_data_attr = None
+            getitem: "bf16[s72, 2048]" = fused_add_rms_norm_maybe_inplace[0]
+            
+            # No stacktrace found for following nodes
+            sym_size_int: "Sym(s72)" = torch.ops.aten.sym_size.int(getitem, 0)
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/ir/op.py:463 in __call__, code: return self.torch_op(*args, **kwargs)
+            getitem_1: "bf16[s72, 2048]" = fused_add_rms_norm_maybe_inplace[1];  fused_add_rms_norm_maybe_inplace = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/models/qwen2_moe.py:185 in forward, code: hidden_states = hidden_states.view(-1, hidden_dim)
+            view_1: "bf16[s72, 2048]" = getitem.view(-1, 2048);  getitem = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/parameter.py:126 in __torch_function__, code: return super().__torch_function__(func, types, args, kwargs)
+            linear_1: "bf16[s72, 60]" = torch._C._nn.linear(view_1, l_self_modules_layers_modules_21_modules_mlp_modules_gate_parameters_weight_, None);  l_self_modules_layers_modules_21_modules_mlp_modules_gate_parameters_weight_ = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/fused_moe/runner/moe_runner.py:642 in forward, code: result = self._forward_entry(
+            moe_forward_shared = torch.ops.vllm.moe_forward_shared(view_1, linear_1, view_1, None, 'from_forward_context', 0);  view_1 = linear_1 = None
+            getitem_2: "bf16[s72, 2048]" = moe_forward_shared[0]
+            getitem_3: "bf16[s72, 2048]" = moe_forward_shared[1];  moe_forward_shared = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/fused_moe/runner/moe_runner.py:679 in forward, code: result = shared_output + fused_output
+            add: "bf16[s72, 2048]" = getitem_2 + getitem_3;  getitem_2 = getitem_3 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/fused_moe/runner/moe_runner.py:416 in _maybe_reduce_final_output, code: return states[..., :trunc_size]
+            getitem_4: "bf16[s72, 2048]" = add[(Ellipsis, slice(None, 2048, None))];  add = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/models/qwen2_moe.py:193 in forward, code: return final_hidden_states.view(orig_shape)
+            view_2: "bf16[s72, 2048]" = getitem_4.view(sym_size_int, 2048);  getitem_4 = sym_size_int = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/layernorm.py:99 in forward_native, code: self.weight.data if self.pass_weight_add else None,
+            _get_data_attr_1: "bf16[2048]" = torch._C._autograd._get_data_attr(l_self_modules_layers_modules_22_modules_input_layernorm_parameters_weight_);  l_self_modules_layers_modules_22_modules_input_layernorm_parameters_weight_ = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/ir/op.py:463 in __call__, code: return self.torch_op(*args, **kwargs)
+            fused_add_rms_norm_maybe_inplace_1 = torch.ops.vllm_ir.fused_add_rms_norm.maybe_inplace(view_2, getitem_1, _get_data_attr_1, 1e-06, None);  view_2 = getitem_1 = _get_data_attr_1 = None
+            getitem_5: "bf16[s72, 2048]" = fused_add_rms_norm_maybe_inplace_1[0]
+            getitem_6: "bf16[s72, 2048]" = fused_add_rms_norm_maybe_inplace_1[1];  fused_add_rms_norm_maybe_inplace_1 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/parameter.py:126 in __torch_function__, code: return super().__torch_function__(func, types, args, kwargs)
+            linear_2: "bf16[s72, 6144]" = torch._C._nn.linear(getitem_5, l_self_modules_layers_modules_22_modules_self_attn_modules_qkv_proj_parameters_weight_, l_self_modules_layers_modules_22_modules_self_attn_modules_qkv_proj_parameters_bias_);  getitem_5 = l_self_modules_layers_modules_22_modules_self_attn_modules_qkv_proj_parameters_weight_ = l_self_modules_layers_modules_22_modules_self_attn_modules_qkv_proj_parameters_bias_ = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/models/qwen2_moe.py:278 in forward, code: q, k, v = qkv.split([self.q_size, self.kv_size, self.kv_size], dim=-1)
+            split = linear_2.split([2048, 2048, 2048], dim = -1);  linear_2 = None
+            getitem_7: "bf16[s72, 2048]" = split[0]
+            
+            # No stacktrace found for following nodes
+            sym_size_int_1: "Sym(s72)" = torch.ops.aten.sym_size.int(getitem_7, 0)
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/models/qwen2_moe.py:278 in forward, code: q, k, v = qkv.split([self.q_size, self.kv_size, self.kv_size], dim=-1)
+            getitem_8: "bf16[s72, 2048]" = split[1]
+            
+            # No stacktrace found for following nodes
+            sym_size_int_2: "Sym(s72)" = torch.ops.aten.sym_size.int(getitem_8, 0)
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/models/qwen2_moe.py:278 in forward, code: q, k, v = qkv.split([self.q_size, self.kv_size, self.kv_size], dim=-1)
+            getitem_9: "bf16[s72, 2048]" = split[2];  split = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:150 in forward_static, code: positions = positions.flatten()
+            flatten: "i64[s72]" = l_positions_.flatten();  l_positions_ = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:152 in forward_static, code: cos_sin = cos_sin_cache.index_select(0, positions)
+            index_select: "bf16[s72, 128]" = l_self_modules_layers_modules_0_modules_self_attn_modules_rotary_emb_buffers_cos_sin_cache_.index_select(0, flatten);  l_self_modules_layers_modules_0_modules_self_attn_modules_rotary_emb_buffers_cos_sin_cache_ = flatten = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:153 in forward_static, code: cos, sin = cos_sin.chunk(2, dim=-1)
+            chunk = index_select.chunk(2, dim = -1);  index_select = None
+            getitem_10: "bf16[s72, 64]" = chunk[0]
+            getitem_11: "bf16[s72, 64]" = chunk[1];  chunk = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:156 in forward_static, code: query = query.view(num_tokens, -1, head_size)
+            view_3: "bf16[s72, 16, 128]" = getitem_7.view(s72, -1, 128);  getitem_7 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:157 in forward_static, code: query_rot = query[..., :rotary_dim]
+            getitem_12: "bf16[s72, 16, 128]" = view_3[(Ellipsis, slice(None, 128, None))]
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:158 in forward_static, code: query_pass = query[..., rotary_dim:]
+            getitem_13: "bf16[s72, 16, 0]" = view_3[(Ellipsis, slice(128, None, None))];  view_3 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:163 in forward_static, code: cos = cos.unsqueeze(-2).to(x.dtype)
+            unsqueeze: "bf16[s72, 1, 64]" = getitem_10.unsqueeze(-2)
+            to: "bf16[s72, 1, 64]" = unsqueeze.to(torch.bfloat16);  unsqueeze = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:164 in forward_static, code: sin = sin.unsqueeze(-2).to(x.dtype)
+            unsqueeze_1: "bf16[s72, 1, 64]" = getitem_11.unsqueeze(-2)
+            to_1: "bf16[s72, 1, 64]" = unsqueeze_1.to(torch.bfloat16);  unsqueeze_1 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:167 in forward_static, code: x1, x2 = torch.chunk(x, 2, dim=-1)
+            chunk_1 = torch.chunk(getitem_12, 2, dim = -1);  getitem_12 = None
+            getitem_14: "bf16[s72, 16, 64]" = chunk_1[0]
+            getitem_15: "bf16[s72, 16, 64]" = chunk_1[1];  chunk_1 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:172 in forward_static, code: o1 = x1 * cos - x2 * sin
+            mul: "bf16[s72, 16, 64]" = getitem_14 * to
+            mul_1: "bf16[s72, 16, 64]" = getitem_15 * to_1
+            sub: "bf16[s72, 16, 64]" = mul - mul_1;  mul = mul_1 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:173 in forward_static, code: o2 = x2 * cos + x1 * sin
+            mul_2: "bf16[s72, 16, 64]" = getitem_15 * to;  getitem_15 = to = None
+            mul_3: "bf16[s72, 16, 64]" = getitem_14 * to_1;  getitem_14 = to_1 = None
+            add_1: "bf16[s72, 16, 64]" = mul_2 + mul_3;  mul_2 = mul_3 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:176 in forward_static, code: output = torch.cat((o1, o2), dim=-1)
+            cat: "bf16[s72, 16, 128]" = torch.cat((sub, add_1), dim = -1);  sub = add_1 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:165 in forward_static, code: query = torch.cat((query_rot, query_pass), dim=-1).reshape(query_shape)
+            cat_1: "bf16[s72, 16, 128]" = torch.cat((cat, getitem_13), dim = -1);  cat = getitem_13 = None
+            reshape: "bf16[s72, 2048]" = cat_1.reshape(sym_size_int_1, 2048);  cat_1 = sym_size_int_1 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:170 in forward_static, code: key = key.view(num_tokens, -1, head_size)
+            view_4: "bf16[s72, 16, 128]" = getitem_8.view(s72, -1, 128);  getitem_8 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:171 in forward_static, code: key_rot = key[..., :rotary_dim]
+            getitem_16: "bf16[s72, 16, 128]" = view_4[(Ellipsis, slice(None, 128, None))]
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:172 in forward_static, code: key_pass = key[..., rotary_dim:]
+            getitem_17: "bf16[s72, 16, 0]" = view_4[(Ellipsis, slice(128, None, None))];  view_4 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:163 in forward_static, code: cos = cos.unsqueeze(-2).to(x.dtype)
+            unsqueeze_2: "bf16[s72, 1, 64]" = getitem_10.unsqueeze(-2);  getitem_10 = None
+            to_2: "bf16[s72, 1, 64]" = unsqueeze_2.to(torch.bfloat16);  unsqueeze_2 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:164 in forward_static, code: sin = sin.unsqueeze(-2).to(x.dtype)
+            unsqueeze_3: "bf16[s72, 1, 64]" = getitem_11.unsqueeze(-2);  getitem_11 = None
+            to_3: "bf16[s72, 1, 64]" = unsqueeze_3.to(torch.bfloat16);  unsqueeze_3 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:167 in forward_static, code: x1, x2 = torch.chunk(x, 2, dim=-1)
+            chunk_2 = torch.chunk(getitem_16, 2, dim = -1);  getitem_16 = None
+            getitem_18: "bf16[s72, 16, 64]" = chunk_2[0]
+            getitem_19: "bf16[s72, 16, 64]" = chunk_2[1];  chunk_2 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:172 in forward_static, code: o1 = x1 * cos - x2 * sin
+            mul_4: "bf16[s72, 16, 64]" = getitem_18 * to_2
+            mul_5: "bf16[s72, 16, 64]" = getitem_19 * to_3
+            sub_1: "bf16[s72, 16, 64]" = mul_4 - mul_5;  mul_4 = mul_5 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:173 in forward_static, code: o2 = x2 * cos + x1 * sin
+            mul_6: "bf16[s72, 16, 64]" = getitem_19 * to_2;  getitem_19 = to_2 = None
+            mul_7: "bf16[s72, 16, 64]" = getitem_18 * to_3;  getitem_18 = to_3 = None
+            add_2: "bf16[s72, 16, 64]" = mul_6 + mul_7;  mul_6 = mul_7 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/common.py:176 in forward_static, code: output = torch.cat((o1, o2), dim=-1)
+            cat_2: "bf16[s72, 16, 128]" = torch.cat((sub_1, add_2), dim = -1);  sub_1 = add_2 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/rotary_embedding/base.py:179 in forward_static, code: key = torch.cat((key_rot, key_pass), dim=-1).reshape(key_shape)
+            cat_3: "bf16[s72, 16, 128]" = torch.cat((cat_2, getitem_17), dim = -1);  cat_2 = getitem_17 = None
+            reshape_1: "bf16[s72, 2048]" = cat_3.reshape(sym_size_int_2, 2048);  cat_3 = sym_size_int_2 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/attention/attention.py:450 in forward, code: output = torch.empty(output_shape, dtype=output_dtype, device=query.device)
+            size = torch.Size([s72, 2048]);  s72 = None
+            empty: "bf16[s72, 2048]" = torch.empty(size, dtype = torch.bfloat16, device = device(type='cuda', index=0));  size = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/attention/attention.py:455 in forward, code: query = query.view(-1, self.num_heads, self.head_size)
+            view_5: "bf16[s72, 16, 128]" = reshape.view(-1, 16, 128);  reshape = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/attention/attention.py:456 in forward, code: output = output.view(-1, self.num_heads, self.head_size_v)
+            view_6: "bf16[s72, 16, 128]" = empty.view(-1, 16, 128);  empty = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/attention/attention.py:458 in forward, code: key = key.view(-1, self.num_kv_heads, self.head_size)
+            view_7: "bf16[s72, 16, 128]" = reshape_1.view(-1, 16, 128);  reshape_1 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/attention/attention.py:460 in forward, code: value = value.view(-1, self.num_kv_heads, self.head_size_v)
+            view_8: "bf16[s72, 16, 128]" = getitem_9.view(-1, 16, 128);  getitem_9 = None
+            return (view_7, view_8, view_5, view_6, getitem_6)
+            
+    class submod_45(torch.nn.Module):
+        def forward(self, key_68: "bf16[s72, 16, 128]", s72: "Sym(s72)", value_22: "bf16[s72, 16, 128]", query_68: "bf16[s72, 16, 128]", output_113: "bf16[s72, 16, 128]"):
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/attention/attention.py:490 in forward, code: kv_cache_dummy_dep = torch.ops.vllm.unified_kv_cache_update(
+            unified_kv_cache_update: "bf16[0]" = torch.ops.vllm.unified_kv_cache_update(key_68, value_22, 'model.layers.22.self_attn.attn')
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/attention/attention.py:493 in forward, code: torch.ops.vllm.unified_attention_with_output(
+            unified_attention_with_output = torch.ops.vllm.unified_attention_with_output(query_68, key_68, value_22, output_113, 'model.layers.22.self_attn.attn', kv_cache_dummy_dep = unified_kv_cache_update);  query_68 = key_68 = value_22 = output_113 = unified_kv_cache_update = unified_attention_with_output = None
+            return ()
+            
+    class submod_46(torch.nn.Module):
+        def forward(self, output_113: "bf16[s72, 16, 128]", s72: "Sym(s72)", l_self_modules_layers_modules_22_modules_self_attn_modules_o_proj_parameters_weight_: "bf16[2048, 2048]", l_self_modules_layers_modules_22_modules_post_attention_layernorm_parameters_weight_: "bf16[2048]", residual_43: "bf16[s72, 2048]", l_self_modules_layers_modules_22_modules_mlp_modules_gate_parameters_weight_: "bf16[60, 2048]", l_self_modules_layers_modules_23_modules_input_layernorm_parameters_weight_: "bf16[2048]", l_self_modules_layers_modules_23_modules_self_attn_modules_qkv_proj_parameters_weight_: "bf16[6144, 2048]", l_self_modules_layers_modules_23_modules_self_attn_modules_qkv_proj_parameters_bias_: "bf16[6144]", l_positions_: "i64[s72]", l_self_modules_layers_modules_0_modules_self_attn_modules_rotary_emb_buffers_cos_sin_cache_: "bf16[32768, 128]"):
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/attention/attention.py:501 in forward, code: return output.view(-1, hidden_size)
+            view: "bf16[s72, 2048]" = output_113.view(-1, 2048);  output_113 = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/parameter.py:126 in __torch_function__, code: return super().__torch_function__(func, types, args, kwargs)
+            linear: "bf16[s72, 2048]" = torch._C._nn.linear(view, l_self_modules_layers_modules_22_modules_self_attn_modules_o_proj_parameters_weight_, None);  view = l_self_modules_layers_modules_22_modules_self_attn_modules_o_proj_parameters_weight_ = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/layers/layernorm.py:99 in forward_native, code: self.weight.data if self.pass_weight_add else None,
+            _get_data_attr: "bf16[2048]" = torch._C._autograd._get_data_attr(l_self_modules_layers_modules_22_modules_post_attention_layernorm_parameters_weight_);  l_self_modules_layers_modules_22_modules_post_attention_layernorm_parameters_weight_ = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/ir/op.py:463 in __call__, code: return self.torch_op(*args, **kwargs)
+            fused_add_rms_norm_maybe_inplace = torch.ops.vllm_ir.fused_add_rms_norm.maybe_inplace(linear, residual_43, _get_data_attr, 1e-06, None);  linear = residual_43 = _get_data_attr = None
+            getitem: "bf16[s72, 2048]" = fused_add_rms_norm_maybe_inplace[0]
+            
+            # No stacktrace found for following nodes
+            sym_size_int: "Sym(s72)" = torch.ops.aten.sym_size.int(getitem, 0)
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/ir/op.py:463 in __call__, code: return self.torch_op(*args, **kwargs)
+            getitem_1: "bf16[s72, 2048]" = fused_add_rms_norm_maybe_inplace[1];  fused_add_rms_norm_maybe_inplace = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/models/qwen2_moe.py:185 in forward, code: hidden_states = hidden_states.view(-1, hidden_dim)
+            view_1: "bf16[s72, 2048]" = getitem.view(-1, 2048);  getitem = None
+            
+             # File: /home/z00970444/vllm-arm-build/env-0.21.0/lib/python3.10/site-packages/vllm/model_executor/parameter.py:126 in __torch_function__, code: return super().__torch_function__(func, types, args, k
