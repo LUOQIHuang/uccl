@@ -1,0 +1,49 @@
+{
+  "verified_at": "2026-12-24T15:53:35+0800",
+  "container_id": "185ba28814a41280ed0dac212c8715a89a65d75de3075ec95628e6bca1e083f9",
+  "backend": "urma",
+  "run_id": "ht05_f01",
+  "case": "urma_off",
+  "node": "node4",
+  "rank": 1,
+  "boot_id": "d05c7452-9355-48f2-9704-8bde6fbf9b55",
+  "so_sha256": "7729d509f0c7e8059bcf16ef22736b1c7f17e9db37145690050340e88f7e6cc5",
+  "peer_boot_id": "4a67edcf-45fb-4283-8cfe-67693c325669",
+  "placement": {
+    "cpu_node": "0",
+    "cpuset_mems": "1",
+    "mem_distance": "15",
+    "topology": "GPU_S0_NIC_UDMA_S1_cross_socket"
+  },
+  "rdma_gid_index": "not_used",
+  "workers": [
+    {
+      "pid": 2755461,
+      "paths": [
+        "/opt/uccl-latest/uccl/ep.cpython-310-aarch64-linux-gnu.so",
+        "/opt/maca-3.7.0/lib/libmcruntime.so",
+        "/work/deps/lib/libibverbs.so.1.14.50.0",
+        "/work/deps/lib/libnuma.so.1.0.0",
+        "/work/umdk/lib/liburma.so.0.0.3",
+        "/work/umdk/lib/urma/liburma-udma.so"
+      ]
+    }
+  ],
+  "maca_runtime_sha256": "20935386e054c5eed3c1cd0683c5f83cf9c8f33b7bcb4fcffcd0c6ca8ec1bcc6",
+  "maca_source": "image-3.7",
+  "transport_log_lines": [
+    "2026-12-24T07:43:56.869117880Z [URMA] rank=2 thread=3 using device 0/2: udmac1d1e2",
+    "2026-12-24T07:43:56.869716200Z [URMA] rank=2 thread=2 using device 0/2: udmac1d1e2",
+    "2026-12-24T07:43:56.869723440Z [URMA] rank=2 thread=0 using device 0/2: udmac1d1e2",
+    "2026-12-24T07:43:56.869728850Z [URMA] rank=2 thread=1 using device 0/2: udmac1d1e2",
+    "2026-12-24T07:43:56.982543050Z [URMA] mode=normal channels=8 endpoints=9 batch=linked capacity=1024 wire=2 write_order=relax ",
+    "2026-12-24T07:43:57.110094380Z [URMA] mode=normal channels=8 endpoints=9 batch=linked capacity=1024 wire=2 write_order=relax ",
+    "2026-12-24T07:43:57.305266830Z [URMA] mode=normal channels=8 endpoints=9 batch=linked capacity=1024 wire=2 write_order=relax ",
+    "2026-12-24T07:43:57.339365590Z [URMA] mode=normal channels=8 endpoints=9 batch=linked capacity=1024 wire=2 write_order=relax ",
+    "2026-12-24T07:43:57.368869190Z [Proxy] UCCL_EP_TRANSPORT=urma initialized for rank 1 thread 2",
+    "2026-12-24T07:43:57.374338530Z [Proxy] UCCL_EP_TRANSPORT=urma initialized for rank 1 thread 1",
+    "2026-12-24T07:43:57.377642600Z [Proxy] UCCL_EP_TRANSPORT=urma initialized for rank 1 thread 0",
+    "2026-12-24T07:43:57.379478400Z [Proxy] UCCL_EP_TRANSPORT=urma initialized for rank 1 thread 3"
+  ],
+  "scope": "RO requested in MR/WR; hardware mkey and data correctness require their own evidence."
+}
