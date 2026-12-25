@@ -1,6 +1,6 @@
 # ht_03 · 双机 vLLM HT 的 verbs Dispatch 超时排查
 
-**ht_03 和 ht_04 已完成。下一轮直接执行 [ht_05 URMA 端到端组合优化](HT05.zh-CN.md)。历史对照见 [ht_04 URMA c12](HT04.zh-CN.md)。**
+**本轮请执行 [HT05 control 同库补测](HT05_CONTROL.zh-CN.md)。** 首次构建与历史对照见 [HT05 full](HT05.zh-CN.md) 和 [HT04 URMA c12](HT04.zh-CN.md)。
 
 **复现 ht_03 时先跑第 1、2 节。** 两端都用原来的 ht_02 容器和 EP 库，第一轮不编译、不加载模型。用短测试确认是否能在 vLLM 以外复现，再按第 3 节决定下一条命令。只有短测试通过的配置才进入完整服务验收。
 
