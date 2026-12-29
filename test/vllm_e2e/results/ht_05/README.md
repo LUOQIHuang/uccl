@@ -2,6 +2,8 @@
 
 依据 `test/vllm_e2e/ht_diag/HT05.zh-CN.md` 完成 **full** 配置的单轮端到端测试：两端 c12 Dispatch/Combine 配置不变，在新隔离 EP 库（HT05 overlay）上启用 guard4（每同步点向 4 个 Proxy 各收一条 QUIET 确认）并关闭 node4/rank1 的 tail FADD fence。正确性全部通过，但**整轮性能相对上轮 ht04_u05 为回退**，未按预期提升。
 
+> 2026-12-29 补测：同库 control 复测（`ht05_c33`）已完成，吞吐恢复并超过 ht04_u05，见文末「control 补测」一节。
+
 ## 结果
 
 固定 128 请求压测（128 in/out tokens、并发 128、temperature 0、ignore_eos、request_rate inf），通过 check.json 基础校验：
@@ -42,3 +44,50 @@
 
 - 两端机器均已重启（node3 boot `4a67edcf…`，node4 boot `d05c7452…`），重启后需重新设置 PCIe AtomicOp Requester 位。
 - 服务停止后证据目录保留在 `/home/h00918771/vllm-ht-4547/ht05_f01/`（rank0/rank1）。
+
+---
+
+# control 补测（ht05_c33）
+
+依据 `test/vllm_e2e/ht_diag/HT05_CONTROL.zh-CN.md`，复用与 `ht05_f01` 完全相同的 EP 库（SHA `7729d509f0c7e8059bcf16ef22736b1c7f17e9db37145690050340e88f7e6cc5`）、容器镜像、模型与服务器工具，恢复两项原始行为后重测：Dispatch 每处 QUIET 恢复 32 条原路径（不再使用 guard4），node3/node4 发送侧 tail FADD fence 均恢复为开。短测 `ht05_pc01`，正式任务 `ht05_c33`（文档示例名 `ht05_c01` 已被占用，按文档提示改用未用名）。
+
+## 结果
+
+固定 128 请求压测（参数与 full 轮一致：128 in/out tokens、并发 128、temperature 0、ignore_eos、request_rate inf、预热 0），128/128 成功、`pass_basic_checks=true`、`output_differs_from_historical_reference=0`：
+
+| 指标 | ht04_u05 (URMA 原版 c12) | ht05_f01 (full) | **ht05_c33 (control)** | control vs full | control vs u05 |
+|---|---|---|---|---|---|
+| output_throughput (tok/s) | 249.71 | 228.73 | **279.83** | **+22.34%** | **+12.06%** |
+| request_throughput (req/s) | 1.95 | 1.79 | **2.19** | | |
+| mean_ttft_ms | 15390 | 14586.6 | **15590.4** | +6.88% | +1.27% |
+| mean_tpot_ms | 329.75 | 380.96 | **288.82** | **-24.18%** | **-12.41%** |
+| mean_e2el_ms | 57270 | 62968.1 | **52270.8** | -16.99% | -8.73% |
+| duration (s) | 65.6 | 71.6 | **58.5** | -18.26% | -10.76% |
+
+`compare.py` 两次对照均 `same_rank0_schedule=true`（38 context_or_mixed / 90 decode_64 / 37 decode_below_64 步完全一致），rank0 阶段耗时差（control − 参考）：
+
+- vs ht05_f01：`context_or_mixed` +2863.75 ms，`decode_64` **-10240.16 ms**，`decode_below_64` -5759.81 ms
+- vs ht04_u05：`context_or_mixed` +1079.77 ms，`decode_64` -4543.46 ms，`decode_below_64` -3629.12 ms
+
+**快速解码步重新出现**：`decode_64` 90 步中低于 200 ms 的步数 —— ht04_u05 为 27 步、ht05_f01（full）为 0 步、**ht05_c33（control）为 39 步**；对应 `decode_below_64` 依次为 6 / 2 / 27 步。
+
+## 正确性
+
+- 预检：两端 `PREFLIGHT_OK`，`ATOMIC_CTL=0060`（node3 boot `33f36649…`，node4 boot `8a41512c…`，与本轮 boot ID 一致）。
+- 短测 `ht05_pc01`：两端 `[HT05] profile=control`、`checked:12`、`probe_pass:1`、`flags:[]`、退出码 0。
+- 服务 `ht05_c33`：两端 `[HT05] profile=control fifos=32 quiet_per_site=32`，本轮无 `[HT05_DRAIN]`；`[URMA_FADD_ROLE]` 两端 head/tail 均 `fence=on order=strong`；`[HT05_CONFIG]` dispatch=20,24,256,12,132 / combine=20,10,256,16,128。
+- request 验收：两条请求均返回 42（`exact_42=true`）。
+- runtime verify 两端通过、pair verify `pass=true`，`so_sha256=7729d509…` 两端一致（与 full 轮同一份库）。
+
+## 排障记录（node4 libtpsa 版本被替换）
+
+- 现象：首轮 serve 启动时 node4 侧反复 `urma_bind_jetty failed: rc=4096`，无法建链；node4 `ubse` journal 每 3 秒报 `uvs_set_topo_info[139] node size not match`（urma=92392, ubse=166228）。
+- 根因：node4 `/usr/lib64/libtpsa.so.0.0.3` 被替换为不兼容版本（125008 字节；原版 67560 字节、md5 `2b7002b6…`），与 12 月 11 日的原版 `ubse` 二进制不匹配，导致 sentry 无法配置。
+- 处置：从 node3 拷回原版 libtpsa（被替换的版本备份于 node4:`/root/libtpsa.so.0.0.3.bak-20261229`），`systemctl restart ubse` 后 sentry 配置恢复（16 EID、`client_jetty_id:1000`），两端 `urma_perftest` RC=0，建链正常。
+- 说明：此为本轮环境问题，与 HT05 代码及开关无关。
+
+## 结论与说明
+
+- **结论（方向性，单轮）**：固定同一 EP 库后，恢复 QUIET 原路径 + 两端 tail fence，吞吐恢复到 279.83 tok/s，超过 ht04_u05（+12.06%），满并发 `decode_64` 阶段快速解码步重新出现（full 为 0 步 <200ms，control 为 39 步）。按 HT05_CONTROL §6，满足"下一步单独验证 guard4"的前提；本轮不区分两项开关各自的影响。
+- 两端 boot ID 与 full 轮不同（期间发生过重启），单轮差值仅作方向筛选，不将差值单独归因给某一项开关。
+- 服务停止后的证据目录（rank0/rank1）保留在 `/home/h00918771/vllm-ht-4547/ht05_c33/`（短测 `ht05_pc01/`）；仓库内 >50KB 文件沿用 60KB 分片，`cat <前缀>part-* > <原名>` 可还原，原始 SHA256 见同目录 `SPLIT_NOTE_*.txt`。
